@@ -1,45 +1,28 @@
 ---
 name: pencil-design
-description: Use this skill for any pencil.dev work — designing UI in a .pen file, editing an open Pencil canvas, sketching or mocking screens, instantiating components from a .lib.pen library, reading an existing design system from a .pen or .lib.pen file, fixing batch_design schema errors, or recovering from Pencil MCP host-not-connected issues. Pick it on any mention of pencil.dev, .pen, .lib.pen, "the Pencil MCP", "the Pencil canvas", or a design-system/ folder in a Pencil context — even when the user phrases it casually, mid-sentence, or doesn't name the tool. This is the canonical skill for all Pencil tasks; reach for it before any general design or frontend skill when Pencil signals are present.
-license: MIT
-compatibility: Any AI coding tool with the Pencil MCP server configured (Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor). Headless workflows (CI, batch generation, scripted exports) are supported via the `@pencil.dev/cli` package, which the agent uses when explicitly directed; see `references/pencil-cli.md` for the When CLI vs MCP decision table and the no-auto-fall-back policy.
-metadata:
-  version: "0.8.0"
-permissions:
-  mcp:
-    - pencil:get_editor_state
-    - pencil:get_guidelines
-    - pencil:batch_get
-    - pencil:batch_design
-    - pencil:snapshot_layout
-    - pencil:get_screenshot
-    - pencil:get_variables
-    - pencil:set_variables
-    - pencil:export_nodes
-    - pencil:export_html
-  shell: none
-  filesystem: project-only  # reads ./design-system/ if present; assets/design-system/ holds optional templates for users to adapt
-  network: none
+description: Use this skill for any pen.dev work (formerly pencil.dev) — designing UI in a .pen file, editing an open Pen canvas, sketching or mocking screens, instantiating components from a .lib.pen library, reading an existing design system from a .pen or .lib.pen file, fixing batch_design schema errors, or recovering from Pen MCP host-not-connected issues. Pick it on any mention of pen.dev, pencil.dev, .pen, .lib.pen, "the Pen MCP", "the Pencil MCP", "the Pen canvas", or a design-system/ folder in a Pen context — even when the user phrases it casually, mid-sentence, or doesn't name the tool. This is the canonical skill for all Pen tasks; reach for it before any general design or frontend skill when Pen signals are present.
+disable-model-invocation: true
 ---
 
-# Pencil Design Skill
+# Pen Design Skill
 
 ## Compatibility & behavior notes
 
 These facts override any contradicting guidance elsewhere in this skill or its references.
 
 - **Use full op names in `batch_design`.** The server exposes `Insert`, `Copy`, `Replace`, `Update`, `Generate`, `Delete`, `Move`, `FindEmptySpace`. Single-letter aliases (`I`, `C`, `R`, `U`, `G`, `D`, `M`) are not defined and fail with `ReferenceError: 'I' is not defined`. Always write the full name.
-- **Tools available.** The Pencil MCP server exposes `get_editor_state`, `get_guidelines`, `batch_get`, `batch_design`, `snapshot_layout`, `get_screenshot`, `get_variables`, `export_nodes`, plus `set_variables` (on the `@pencil.dev/cli` MCP binary) or `export_html` (on the Pencil Desktop MCP server, 1.1.65+). Availability of those last two differs between the two servers — run `tools/list` once if you're unsure which you're connected to. `open_document`, `find_empty_space_on_canvas`, `search_all_unique_properties`, and `replace_all_matching_properties` are not exposed on either and will error — don't call them.
-- **`filePath` is accepted but ignored.** Every operation runs against the active document. There is no MCP call to target or switch files; the user must focus the intended file in Pencil Desktop.
+- **Tools available.** The Pen MCP server exposes `get_editor_state`, `get_guidelines`, `batch_get`, `batch_design`, `snapshot_layout`, `get_screenshot`, `get_variables`, `export_nodes`, plus `set_variables` (on the `@pen.dev/cli` MCP binary) or `export_html` (on the pen.dev desktop MCP server, 1.1.65+). Availability of those last two differs between the two servers — run `tools/list` once if you're unsure which you're connected to. `open_document`, `find_empty_space_on_canvas`, `search_all_unique_properties`, and `replace_all_matching_properties` are not exposed on either and will error — don't call them.
+- **Rebrand compatibility.** The canonical CLI package and command are `@pen.dev/cli` and `pen`. The older `@pencil.dev/cli` package remains available, and `pencil` remains a supported command alias.
+- **`filePath` is accepted but ignored.** Every operation runs against the active document. There is no MCP call to target or switch files; the user must focus the intended file in the pen.dev desktop app.
 - **One active document at a time.** Multiple concurrent connections coexist and all edit the same active document (collaborative-canvas). True multi-file concurrency — different agents on different files at once — is not supported; work on multiple files sequentially.
-- **Prefer live editing.** Default to editing the active Pencil Desktop canvas in small chunks so the user can watch the design take shape. Use headless generation only when explicitly requested.
-- **`.pen` files are opaque.** Access them only through the Pencil MCP tools — never read or hand-edit the JSON directly.
-- **Trust `get_editor_state`, not the CLI banner.** `pencil interactive --app desktop --in <file>` does not switch the file Desktop has open; `get_editor_state` reports the true active document.
-- **The CLI parser ignores unknown flags silently.** Only the flags in `pencil --help` are real. Export with `pencil --in in.pen --export out.png --export-scale 2`.
+- **Prefer live editing.** Default to editing the active pen.dev desktop canvas in small chunks so the user can watch the design take shape. Use headless generation only when explicitly requested.
+- **`.pen` files are opaque.** Access them only through the Pen MCP tools — never read or hand-edit the JSON directly.
+- **Trust `get_editor_state`, not the CLI banner.** `pen interactive --app desktop --in <file>` does not switch the file the desktop app has open; `get_editor_state` reports the true active document.
+- **The CLI parser ignores unknown flags silently.** Only the flags in `pen --help` are real. Export with `pen --in in.pen --export out.png --export-scale 2`.
 
 ### Enabling `export_html`
 
-`export_html` lives on the Pencil **Desktop** MCP server (1.1.65+), not the `@pencil.dev/cli` MCP binary. To use it, your agent's `pencil` MCP server must point at the Desktop app's binary, not the CLI's. This skill ships a cross-platform resolver for that: [`scripts/pencil-server.sh`](scripts/pencil-server.sh) (Linux + macOS, arch-aware; finds the binary by name so it survives Pencil updates).
+`export_html` lives on the pen.dev **desktop** MCP server (1.1.65+), not the `@pen.dev/cli` MCP binary. To use it, your agent's `pencil` MCP server must point at the desktop app's binary, not the CLI's. This skill ships a cross-platform resolver for that: [`scripts/pencil-server.sh`](scripts/pencil-server.sh) (Linux + macOS, arch-aware; finds the binary by name so it survives Pen updates).
 
 Wire it as the `pencil` MCP server in your agent's MCP config, using the **absolute** path to the script inside this skill directory:
 
@@ -51,19 +34,19 @@ Wire it as the `pencil` MCP server in your agent's MCP config, using the **absol
 }
 ```
 
-(In Pi that file is `~/.pi/agent/mcp.json`.) Restart your agent after editing. Requires Pencil Desktop to be running. If `export_html` is still missing, you're on the CLI binary — re-point to the resolver.
+(In Pi that file is `~/.pi/agent/mcp.json`.) Restart your agent after editing. Requires the pen.dev desktop app (formerly Pencil) to be running. If `export_html` is still missing, you're on the CLI binary — re-point to the resolver.
 
 ## Mental model: what .pen files are
 
-`.pen` files are JSON. They conform to a [published schema](https://docs.pencil.dev/for-developers/the-pen-format), `Document` with `version`, optional `themes`, `imports`, `variables`, and a required `children` array. Every node extends an `Entity` with a unique `id` (no slashes), a `type`, and an optional `name`. Pencil itself describes them as "version-controllable, works with Git like any code file."
+`.pen` files are JSON. They conform to a [published schema](https://docs.pen.dev/for-developers/the-pen-format), `Document` with `version`, optional `themes`, `imports`, `variables`, and a required `children` array. Every node extends an `Entity` with a unique `id` (no slashes), a `type`, and an optional `name`. Pen itself describes them as "version-controllable, works with Git like any code file."
 
-**You can technically read a `.pen` with file tools, but in this skill you don't.** All reads and writes go through the Pencil MCP server because:
+**You can technically read a `.pen` with file tools, but in this skill you don't.** All reads and writes go through the Pen MCP server because:
 
 1. **Schema validation**, `batch_design` rejects malformed nodes before they corrupt the file. A hand-edit can.
 2. **Live screenshots**, `get_screenshot` is the only way to see what the design actually looks like; the JSON tells you structure, not aesthetics.
 3. **Editor sync**, when the user has the file open, the MCP path keeps your changes and theirs in agreement. File-tool edits race the editor.
 
-**Note:** The Pencil server treats `.pen` files as opaque and reports them as encrypted — access them only through the Pencil MCP tools, never by reading or hand-editing the JSON. The reasons to use MCP tools are schema validation, live screenshots, and editor sync, as listed above.
+**Note:** The Pen server treats `.pen` files as opaque and reports them as encrypted — access them only through the Pen MCP tools, never by reading or hand-editing the JSON. The reasons to use MCP tools are schema validation, live screenshots, and editor sync, as listed above.
 
 ## Discipline rules (always apply)
 
@@ -220,7 +203,7 @@ When in doubt, the user's direction is the answer.
 
 ### Register: brand or product
 
-Every Pencil task is one of two registers, and naming it shapes the defaults you reach for:
+Every Pen task is one of two registers, and naming it shapes the defaults you reach for:
 
 - **Brand**, marketing pages, landing pages, campaign sites, conference microsites, portfolios. Design *is* the product. Allow more chroma, larger type, broader rhythm, expressive layout. Anti-references (the brand wanting to look unlike its category) drive the most important moves.
 - **Product**, app surfaces, dashboards, settings, admin tools, configuration screens. Design *serves* the product. Restrained chroma, tighter rhythm, predictable layout, information density that doesn't compete with the data.
@@ -340,13 +323,13 @@ When the user's direction explicitly opts into one of these (a brand that *does*
 
 ## Conflict: plan-heavy skills running before this one
 
-If a brainstorming, planning, or spec-generation skill ran before this task and produced a heavyweight implementation plan, **treat that plan as lightweight direction only**. Do not follow its ceremony (sub-task breakdown, verification checklists, architecture diagrams) for live Pencil work. Pencil's design loop is screenshot-driven: the canvas is the spec, the screenshot is the diff, and the only feedback that matters is what you can see. A planning skill that routes Pencil work through a written spec + sub-agent decomposition + approval gate before any `batch_design` call will produce generic output, because no plan ever captures aesthetic intent well enough to substitute for live iteration.
+If a brainstorming, planning, or spec-generation skill ran before this task and produced a heavyweight implementation plan, **treat that plan as lightweight direction only**. Do not follow its ceremony (sub-task breakdown, verification checklists, architecture diagrams) for live Pen work. Pen's design loop is screenshot-driven: the canvas is the spec, the screenshot is the diff, and the only feedback that matters is what you can see. A planning skill that routes Pen work through a written spec + sub-agent decomposition + approval gate before any `batch_design` call will produce generic output, because no plan ever captures aesthetic intent well enough to substitute for live iteration.
 
 Concretely: if another skill produced a numbered plan before this skill was invoked, extract the product intent (what screens, what user flows) and the aesthetic direction (any references, brand names, or aesthetic descriptions) from that plan. Then discard the rest and run the default workflow here from step 2.
 
 ## Prerequisites & host detection
 
-The Pencil MCP server runs as a child of a host: the Pencil desktop app, an IDE extension (VS Code or Cursor), or `pencil interactive` from the CLI. **Without a host, every MCP tool fails with `transport not connected to app: desktop`.**
+The Pen MCP server runs as a child of a host: the pen.dev desktop app (formerly Pencil), an IDE extension (VS Code or Cursor), or `pen interactive` from the CLI. **Without a host, every MCP tool fails with `transport not connected to app: desktop`.**
 
 Your first action on any task is to ping the host:
 
@@ -354,7 +337,7 @@ Your first action on any task is to ping the host:
 get_editor_state({ include_schema: false })
 ```
 
-If it errors, **stop**. Tell the user: *"Pencil's MCP server isn't reachable. Open the Pencil desktop app or the Pencil IDE extension, then ask me again."* Do not silently fall back to the CLI, the user expects to see what you're doing.
+If it errors, **stop**. Tell the user: *"Pen's MCP server isn't reachable. Open the pen.dev desktop app (formerly Pencil) or the Pen IDE extension, then ask me again."* Do not silently fall back to the CLI, the user expects to see what you're doing.
 
 If it succeeds, note: which `.pen` file is open (if any), what is selected, what schema version the document declares.
 
@@ -462,8 +445,8 @@ The default workflow assumes a fresh, end-to-end design. Most tasks aren't that.
 - **User asks for an error, 404, 500, offline, or empty screen.** Load `references/states.md` before planning. It owns the screen-level fault state taxonomy and the empty-state taxonomy (first-use / no-results / no-permission / post-action). See `assets/examples/example-error-screen.md` for a worked walkthrough.
 - **User asks for a multi-step form, wizard, signup, onboarding, or any flow that crosses screens.** Load `references/flows.md` before planning. It owns validation timing, modal-vs-page decisions, the back-stack model, and multi-step confirmation anatomy. See `assets/examples/example-form-flow.md` for a worked walkthrough.
 - **User mentions container queries, fluid type, AI UI affordances, optimistic updates, real-time presence, or "modern" patterns.** Load `references/modern-patterns.md`. It surfaces the patterns the model under-uses by default and flags the AI defaults (glassmorphism, three-card grids, parallax-everywhere) that read as already-dated.
-- **User wants to use a Pencil MCP tool you haven't touched recently** (`get_variables`, `set_variables`, `search_all_unique_properties`, `replace_all_matching_properties`, `find_empty_space_on_canvas`, `export_nodes`). Load `references/mcp-tools.md` — it's a per-tool cookbook with worked invocations and composite recipes (token audit, greenfield bootstrap, library smoke test).
-- **User mentions headless / CI / batch / scripted / `pencil` command / `@pencil.dev/cli` / one-shot generation, OR explicitly asks for design without opening the editor, OR is in a CI environment with no desktop app available.** Load `references/pencil-cli.md`. It owns the `@pencil.dev/cli` reference (install, agent mode `--prompt`, interactive mode, batch `--tasks`, `--export` for headless artifact generation, auth via `PENCIL_CLI_KEY` / `ANTHROPIC_API_KEY`) and the When CLI vs MCP decision table. The default policy stays no-auto-fall-back: when MCP isn't connected, stop and ask the user; only invoke the CLI when the user explicitly directs it or the context is unambiguously headless.
+- **User wants to use a Pen MCP tool you haven't touched recently** (`get_variables`, `set_variables`, `search_all_unique_properties`, `replace_all_matching_properties`, `find_empty_space_on_canvas`, `export_nodes`). Load `references/mcp-tools.md` — it's a per-tool cookbook with worked invocations and composite recipes (token audit, greenfield bootstrap, library smoke test).
+- **User mentions headless / CI / batch / scripted / `pen` command (also supported as `pencil`) / `@pen.dev/cli` (or the older `@pencil.dev/cli`) / one-shot generation, OR explicitly asks for design without opening the editor, OR is in a CI environment with no desktop app available.** Load `references/pencil-cli.md`. It owns the `@pen.dev/cli` reference (install, agent mode `--prompt`, interactive mode, batch `--tasks`, `--export` for headless artifact generation, auth via `PENCIL_CLI_KEY` / `ANTHROPIC_API_KEY`) and the When CLI vs MCP decision table. The default policy stays no-auto-fall-back: when MCP isn't connected, stop and ask the user; only invoke the CLI when the user explicitly directs it or the context is unambiguously headless.
 - **Request is open-ended (no reference image, no description of who uses it, no `design-system/` to follow).** Before step 4 (Plan), ask three quick questions: *(1) Who uses this and what problem does it solve? (2) Atmosphere: any words, references, or brand direction? (3) Hard constraints (stack, responsive targets, dark-mode-only, mobile-first)?* Skip the questions if the `.pen` file already has variables and components (steps 1–3 of the Design source priority rule); those answer them. Also skip if the project has a populated `design-system/` folder with intent documented. Skip if the user gave a reference image or a clear domain signal. Don't ask twice in the same session.
 - **User wants a form, signup, multi-field input, validation, or anything the user types into.** Load `references/forms.md`. Forms have their own dense vocabulary (Enter-to-submit, focus-first-error-on-submit, autocomplete attributes, password-manager friendliness, mobile font-size to defeat iOS zoom) that's easy to skip and hard to retrofit.
 - **User mentions keyboard nav, hit targets, focus management, ellipsis conventions, destructive actions, URL-as-state, or interaction discipline.** Load `references/interactions.md`. It owns the patterns that make a design *feel* like a real app rather than a screenshot.
@@ -571,8 +554,8 @@ Four concrete cases. Detect, respond, do not improvise.
 
 | # | Case | Detection signal | Response |
 |---|------|------------------|----------|
-| 1 | MCP not connected | `get_editor_state` errors with `transport not connected to app: desktop` (or any connection-refused message) | Stop. Tell the user: *"Pencil's MCP server isn't reachable. Open the Pencil desktop app or the Pencil IDE extension, then ask me again."* Do not fall back to the CLI silently. |
-| 2 | No .pen file open | `get_editor_state` succeeds but reports no active document | Ask the user: *"No `.pen` file is open in Pencil Desktop. Please open an existing one or create a new one (File → New) in Pencil Desktop, then tell me."* There is **no `open_document` MCP tool on this server** (see override #6), so the user must open/create the file in the app. Wait for them to confirm. |
+| 1 | MCP not connected | `get_editor_state` errors with `transport not connected to app: desktop` (or any connection-refused message) | Stop. Tell the user: *"Pen's MCP server isn't reachable. Open the pen.dev desktop app (formerly Pencil) or the Pen IDE extension, then ask me again."* Do not fall back to the CLI silently. |
+| 2 | No .pen file open | `get_editor_state` succeeds but reports no active document | Ask the user: *"No `.pen` file is open in the pen.dev desktop app. Please open an existing one or create a new one (File → New) in the pen.dev desktop app, then tell me."* There is **no `open_document` MCP tool on this server** (see override #6), so the user must open/create the file in the app. Wait for them to confirm. |
 | 3 | No variables or components in the `.pen` | `get_variables()` returns empty AND `batch_get({ patterns: [{ reusable: true }] })` returns nothing AND no `.lib.pen` in `imports` | The live file has no design system yet. Ask the user once: *"This file doesn't have any variables or components yet. Should I (a) establish a token set and visual style now so the design stays consistent, or (b) start designing and formalise the system as patterns emerge?"* If they want markdown docs as a reference, point them to `assets/design-system/` — optional templates they can copy and adapt to their project. Do not auto-copy anything. Do not ask again this session. |
 | 4 | Conflicting `design-system/` | Folder exists but contains code files (`.tsx`, `.ts`, `package.json`, `index.js`, etc.) | Do not overwrite. Ask where to place docs instead: `design-system/docs/`, `docs/design-system/`, `.pencil/design-system/`, or a custom path. |
 | 5 | .lib.pen import missing | `design-system/design-system.md` names a library path; the open doc's `imports` doesn't include it (or the file at the path doesn't exist) | If the file exists: add the `imports` entry via `batch_design` `U` op on the document root. If the file doesn't exist: tell the user the path in `design-system.md` is stale, ask whether to update the path or create the library. Don't silently invent. |
@@ -581,7 +564,7 @@ Four concrete cases. Detect, respond, do not improvise.
 
 ## Platform-specific tool names
 
-The Pencil MCP tool names (`get_editor_state`, `batch_design`, etc.) are identical across all platforms. Where this skill mentions Claude Code-specific tool names like `Read` or `Bash`, see:
+The Pen MCP tool names (`get_editor_state`, `batch_design`, etc.) are identical across all platforms. Where this skill mentions Claude Code-specific tool names like `Read` or `Bash`, see:
 
 - **OpenAI Codex:** `references/codex-tools.md`
 
@@ -606,12 +589,12 @@ The Pencil MCP tool names (`get_editor_state`, `batch_design`, etc.) are identic
 - `references/font-pairings.md`: 30+ typography pairings (Google Fonts + a few commercial) with weights, mood, industry fit; recipe menu, agent commits picks to `tokens.md` as `$fontBody` / `$fontMono` tokens
 - `references/pen-schema.md` — full `.pen` data model: every node type, properties, layout/sizing/variables, theme axes, components, slots
 - `references/batch-design-grammar.md` — complete `batch_design` op syntax and chunking rules
-- `references/mcp-tools.md` — cookbook for all 13 Pencil MCP tools, the 8 `get_guidelines` categories, composite recipes (token audit, greenfield bootstrap, library smoke test), and a tool-cost cheatsheet
+- `references/mcp-tools.md` — cookbook for all 13 Pen MCP tools, the 8 `get_guidelines` categories, composite recipes (token audit, greenfield bootstrap, library smoke test), and a tool-cost cheatsheet
 - `references/states.md` — component states (default/hover/focus/pressed/disabled/loading/error/success/skeleton/empty/partial-failure) and screen-level fault states (404/403/500/503/408/429/offline/partial-failure) plus the empty-state taxonomy
 - `references/flows.md` — transitions across screens: modal-vs-page, validation timing (sync/async/submit-time), multi-step wizards, back-stack model, optimistic UI, real-time/presence, deep links, plausible content
 - `references/accessibility.md`: beyond the SKILL baseline. ARIA, focus order, keyboard nav, screen-reader content, deeper-cut contrast (incl. APCA), `prefers-*` media queries, dynamic type, RTL & internationalisation, motor accessibility; WCAG 2.2 (ISO/IEC 40500:2025) baseline
 - `references/modern-patterns.md`: patterns the model under-uses by default. Container queries, fluid type, AI-UI affordances (incl. command palette / cmd+K), animation & motion timing, perceived performance (skeleton, optimistic UI, LQIP), modern dark mode; plus dated defaults to avoid
-- `references/pencil-cli.md` — full `@pencil.dev/cli` reference: install, agent mode, interactive mode, every flag, headless/CI workflows, auth troubleshooting, when CLI vs MCP. Preserves the no-auto-fall-back policy.
+- `references/pencil-cli.md` — full `@pen.dev/cli` reference: install, agent mode, interactive mode, every flag, headless/CI workflows, auth troubleshooting, when CLI vs MCP. Preserves the no-auto-fall-back policy.
 - `assets/examples/example-login-screen.md` — worked example: greenfield design from prompt
 - `assets/examples/example-import-library.md` — worked example: importing a `.lib.pen` and instantiating its components
 - `assets/examples/example-scaffold-system.md` — worked example: scaffolding `design-system/` into a fresh project

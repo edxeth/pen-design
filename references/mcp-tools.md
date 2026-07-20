@@ -1,12 +1,12 @@
-# Pencil MCP tools, cookbook
+# Pen MCP tools, cookbook
 
 > ## Tool availability
 >
-> The Pencil MCP server exposes `get_editor_state`, `get_guidelines`, `batch_get`, `batch_design`, `snapshot_layout`, `get_screenshot`, `get_variables`, `export_nodes`, plus `set_variables` (on the `@pencil.dev/cli` MCP binary) or `export_html` (on the Pencil Desktop MCP server, 1.1.65+). Run `tools/list` if unsure which server you're on. The tools marked **not available** below (`open_document`, `find_empty_space_on_canvas`, `search_all_unique_properties`, `replace_all_matching_properties`) are not exposed on either and will error — use the alternatives noted.
+> The Pen MCP server exposes `get_editor_state`, `get_guidelines`, `batch_get`, `batch_design`, `snapshot_layout`, `get_screenshot`, `get_variables`, `export_nodes`, plus `set_variables` (on the `@pen.dev/cli` MCP binary) or `export_html` (on the pen.dev desktop MCP server, 1.1.65+). Run `tools/list` if unsure which server you're on. The tools marked **not available** below (`open_document`, `find_empty_space_on_canvas`, `search_all_unique_properties`, `replace_all_matching_properties`) are not exposed on either and will error — use the alternatives noted.
 >
-> `filePath` is accepted by several tools but ignored: operations always target the active document. There is no MCP call to open or switch files; the user must focus the intended file in Pencil Desktop.
+> `filePath` is accepted by several tools but ignored: operations always target the active document. There is no MCP call to open or switch files; the user must focus the intended file in the pen.dev desktop app.
 
-The full surface of the Pencil MCP server: nine tools (on this build), what each is for, when to reach for it, when not, and a worked invocation. Load this when you need a tool you haven't used before, when a tool errors in a way you don't recognise, or when planning a multi-step task and you want to pick the cheapest path.
+The full surface of the Pen MCP server: nine tools (on this build), what each is for, when to reach for it, when not, and a worked invocation. Load this when you need a tool you haven't used before, when a tool errors in a way you don't recognise, or when planning a multi-step task and you want to pick the cheapest path.
 
 This file does **not** restate `batch_design`'s op grammar, that lives in [`batch-design-grammar.md`](batch-design-grammar.md). The `batch_design` section here is a stub that points out.
 
@@ -14,7 +14,7 @@ This file does **not** restate `batch_design`'s op grammar, that lives in [`batc
 
 For each tool: a one-line purpose, a "when to reach for it" line, a "when not to" line, a worked call, and pitfalls. Tools are grouped by phase of work, *connect, read, write, verify, audit, export*.
 
-**All Pencil MCP tools accept an optional `filePath`.** Omit it to target the active editor; pass an absolute path (or a path relative to the editor's working directory) to target a specific `.pen` file. Examples in this file omit `filePath` to focus on each tool's own shape, add it any time you're operating on a non-active file or want to be explicit.
+**All Pen MCP tools accept an optional `filePath`.** Omit it to target the active editor; pass an absolute path (or a path relative to the editor's working directory) to target a specific `.pen` file. Examples in this file omit `filePath` to focus on each tool's own shape, add it any time you're operating on a non-active file or want to be explicit.
 
 | Phase | Tools |
 |-------|-------|
@@ -48,13 +48,13 @@ Pass `include_schema: true` on the **first** call of every conversation. The ser
 
 ### `open_document` — not available
 
-This tool does **not exist** on the Pencil MCP server. There is no MCP call to open, create, or switch documents. To work on a specific file, have the user open or create it in Pencil Desktop so it becomes the active document, then operate on it with the other tools. `filePath` is accepted by several tools but ignored — it does not switch the active document.
+This tool does **not exist** on the Pen MCP server. There is no MCP call to open, create, or switch documents. To work on a specific file, have the user open or create it in the pen.dev desktop app so it becomes the active document, then operate on it with the other tools. `filePath` is accepted by several tools but ignored — it does not switch the active document.
 
 ## Reference
 
 ### `get_guidelines`
 
-**Purpose.** Load Pencil's built-in design guidelines for a category (typography rules, color guidance, mobile patterns, etc.). These are server-maintained and load fresh per task.
+**Purpose.** Load Pen's built-in design guidelines for a category (typography rules, color guidance, mobile patterns, etc.). These are server-maintained and load fresh per task.
 
 **Reach for it.** Step 3 of the workflow, before planning any design. Different task shapes need different categories, a marketing landing page draws on different guidelines than a settings page.
 
@@ -449,7 +449,7 @@ export_nodes({
 
 **Purpose.** Convert canvas nodes to clean HTML on disk — no LLM involved, takes a second or two. The dev-handoff path when the user wants code, not an image.
 
-**Availability.** Pencil Desktop MCP server, version 1.1.65+. Not present on the `@pencil.dev/cli` MCP binary (0.2.7). If `export_html` is missing, you're on the CLI server — fall back to `export_nodes` for an image, or tell the user the Desktop MCP server is needed for HTML.
+**Availability.** pen.dev desktop MCP server, version 1.1.65+. Not present on the `@pen.dev/cli` MCP binary (0.3.0). If `export_html` is missing, you're on the CLI server — fall back to `export_nodes` for an image, or tell the user the desktop MCP server is needed for HTML.
 
 **Reach for it.** When the user asks to "export as HTML", "give me the code", "turn this into a web page", or wants to hand a design to engineering as markup rather than a screenshot. Also useful when you want to feed the design to an LLM later as structured HTML (with layer names as `data-*` attributes for reference).
 
@@ -480,7 +480,7 @@ export_html({
 
 - `outputPath` is a file path (single HTML file). One file is written per call regardless of how many `nodeIds` you pass — confirm with the user if they expect one file per node.
 - Images in the design are handled per the build's default (embedded vs referenced). If the user cares, tell them the current behaviour and let them confirm.
-- The output is a static structural export — it does not preserve interactions, component instances collapse to their rendered markup, and Pencil's flexbox layout maps to CSS/Tailwind approximations. Treat it as a high-fidelity starting point, not production-ready code.
+- The output is a static structural export — it does not preserve interactions, component instances collapse to their rendered markup, and Pen's flexbox layout maps to CSS/Tailwind approximations. Treat it as a high-fidelity starting point, not production-ready code.
 
 
 ### Token audit & cleanup
@@ -515,7 +515,7 @@ The `search` → review → `replace` workflow:
 
 Setting up a brand-new `.pen`:
 
-1. Have the user create a new `.pen` in Pencil Desktop (File → New) so it's the active document — there is no `open_document` MCP tool.
+1. Have the user create a new `.pen` in the pen.dev desktop app (File → New) so it's the active document — there is no `open_document` MCP tool.
 2. `Update(document, { themes: { mode: ["light", "dark"] } })` via `batch_design` — declare the theme axis first.
 3. `set_variables({ variables: { ... }, replace: false })` — declare the full token suite.
 4. First `batch_design` — page frame + skeleton (≤10 ops).
@@ -556,7 +556,7 @@ Order roughly cheapest → most expensive in tokens / context:
 | `batch_get` | Full node JSON | Medium → large with depth and `resolveInstances` |
 | `get_editor_state` | Document/selection metadata | Small (large with `include_schema: true`) |
 | `get_guidelines` | Markdown text | Medium per category |
-| `open_document` | *(not available — user opens/creates the file in Pencil Desktop)* | — |
+| `open_document` | *(not available — user opens/creates the file in the pen.dev desktop app)* | — |
 | `export_nodes` | File paths written | Small (the files themselves are on disk) |
 | `get_screenshot` | PNG image | **Expensive**, image input to the model |
 

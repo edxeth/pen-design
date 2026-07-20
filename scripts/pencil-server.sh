@@ -1,8 +1,8 @@
 #!/bin/sh
-# pencil-server.sh — resolve and run the Pencil Desktop app's bundled MCP server.
+# pencil-server.sh — resolve and run the pen.dev desktop app's bundled MCP server.
 #
 # Why this exists: `export_html` (and the live-editing MCP surface) ship in the
-# Pencil DESKTOP app, not in the `@pencil.dev/cli` npm package (which lags behind).
+# pen.dev's desktop app (formerly Pencil), not in the `@pen.dev/cli` npm package (which lags behind).
 # The Desktop app's MCP binary is the one you want wired as your agent's `pencil`
 # MCP server. Its location depends on OS + architecture, so this script finds it.
 #
@@ -13,7 +13,7 @@
 #     "directTools": true
 #   }
 #
-# Requires Pencil Desktop to be running (the binary connects to its editor socket).
+# Requires the pen.dev desktop app (formerly Pencil) to be running (the binary connects to its editor socket).
 
 set -eu
 
@@ -24,17 +24,17 @@ case "$(uname -s)" in
       aarch64|arm64) NAME="mcp-server-linux-arm64" ;;
       *)             NAME="mcp-server-linux-x64" ;;
     esac
-    # Pencil on Linux is an AppImage; while running it is mounted under /tmp/.mount_pencil*/
-    BIN=$(find /tmp/.mount_pencil* -type f -name "$NAME" 2>/dev/null | head -n 1 || true)
+    # The pen.dev desktop app is an AppImage on Linux; while running it is mounted under /tmp/.mount_*/
+    BIN=$(find /tmp/.mount_* -type f -name "$NAME" 2>/dev/null | head -n 1 || true)
     ;;
   Darwin)
     case "$(uname -m)" in
       arm64) NAME="mcp-server-darwin-arm64" ;;
       *)     NAME="mcp-server-darwin-x64" ;;
     esac
-    # Pencil on macOS is Pencil.app; discover the binary by name (layout-agnostic).
+    # The pen.dev desktop app is Pen.app (formerly Pencil.app) on macOS; discover the binary by name (layout-agnostic).
     BIN=""
-    for APP in /Applications/Pencil.app "$HOME/Applications/Pencil.app"; do
+    for APP in /Applications/Pen.app /Applications/Pencil.app "$HOME/Applications/Pen.app" "$HOME/Applications/Pencil.app"; do
       [ -d "$APP" ] || continue
       BIN=$(find "$APP" -type f -name "$NAME" 2>/dev/null | head -n 1 || true)
       [ -n "$BIN" ] && break
@@ -47,9 +47,9 @@ case "$(uname -s)" in
 esac
 
 if [ -z "${BIN:-}" ] || [ ! -x "$BIN" ]; then
-  echo "pencil-server: could not find Pencil Desktop's MCP binary ('$NAME')." >&2
-  echo "  Is Pencil Desktop installed and running? (Linux: the AppImage must be open;" >&2
-  echo "   macOS: Pencil.app must be present.)" >&2
+  echo "pencil-server: could not find the MCP binary '$NAME' for the pen.dev desktop app (formerly Pencil)." >&2
+  echo "  Is the pen.dev desktop app (formerly Pencil) installed and running? (Linux: the AppImage must be open;" >&2
+  echo "   macOS: Pen.app or Pencil.app must be present.)" >&2
   exit 1
 fi
 
