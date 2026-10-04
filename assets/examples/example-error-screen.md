@@ -4,17 +4,17 @@ A worked walkthrough of the seven-step workflow for the prompt:
 
 > *"Design a 404 page and an offline screen for our web app."*
 
-Assume: Pencil desktop running, a `.pen` already open with a populated canvas, and a `design/system.lib.pen` library that includes `ButtonPrimary` and `LinkText` but no dedicated `ErrorBlock` component yet.
+Assume: the pen.dev desktop app is running, a `.pen` is already open with a populated canvas, and a `design/system.lib.pen` library is attached with `ButtonPrimary` and `LinkText` but no dedicated `ErrorBlock` component yet. Code blocks are `execute` snippets; each call also carries the document's `filePath`.
 
 ---
 
-## Step 1: Detect host
+> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
 
-```
-get_editor_state({ include_schema: false })
-```
+## Step 1: Discover the runtime
 
-Result: succeeds. Active document is `./design/screens.pen`. No selection. The canvas already has `LoginPage` and `DashboardPage` as top-level frames.
+List the server's tools, call `get_app_state()`, then load the runtime docs with `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`.
+
+Result: `get_app_state` succeeds. Active document is `./design/screens.pen`. No selection. The canvas already has `LoginPage` and `DashboardPage` as top-level frames.
 
 ## Step 2: Understand aesthetic direction
 
@@ -22,16 +22,14 @@ Existing screens (`LoginPage`, `DashboardPage`) already on the canvas. The error
 
 Announced direction: *"match the existing product shell — plain `$surface` background, muted grey icon (not danger red), de-emphasised error code, calm copy."*
 
-## Step 3: Load guidelines + inventory components
+## Step 3: Load guides + inventory components
 
-Call `get_guidelines()`, then load `Web App`. The skill's own [`references/states.md`](../../references/states.md) is the playbook for screen-level fault states.
-
-Call `get_guidelines()` to confirm the live category list, then load `Web App`.
+Read `read_skill({ path: "guide/web-app.md" })`. The skill's own [`references/states.md`](../../references/states.md) is the playbook for screen-level fault states.
 
 Inventory components:
 
-```
-batch_get({ filePath: "./design/system.lib.pen", patterns: [{ reusable: true }], readDepth: 2 })
+```js
+Get(n => n.reusable && Print(n.id, n.name))
 ```
 
 Library contains `ButtonPrimary`, `ButtonSecondary`, `LinkText`, `Input`, `Card`. No `ErrorBlock` yet. Build it as a regular frame for now and flag it at the end. Promotion to library is a user-owned decision.
@@ -44,23 +42,22 @@ Library contains `ButtonPrimary`, `ButtonSecondary`, `LinkText`, `Input`, `Card`
 
 The plan mentions `$illustration`. Confirm before binding:
 
-```
-get_variables()
+```js
+Print(GetVariables())
 ```
 
-Returns the doc's variables. `$textMuted`, `$danger`, `$primary` are present. `$illustration` is **not** declared. Add it:
+Prints the doc's variables. `$textMuted`, `$danger`, `$primary` are present. `$illustration` is **not** declared. Add it:
 
-```
-set_variables({
-  variables: {
-    illustration: { type: "color", value: [
-      { value: "#A1A1AA", theme: { mode: "light" } },
-      { value: "#52525B", theme: { mode: "dark"  } }
-    ] }
-  },
-  replace: false
+```js
+SetVariables({
+  illustration: { type: "color", value: [
+    { value: "#A1A1AA", theme: { mode: "light" } },
+    { value: "#52525B", theme: { mode: "dark"  } }
+  ] }
 })
 ```
+
+Only the missing name is passed, so no existing token is overwritten.
 
 The icon colour is now theme-aware and centrally controllable.
 
@@ -68,70 +65,75 @@ The icon colour is now theme-aware and centrally controllable.
 
 Existing frames occupy part of the canvas. To avoid overlap:
 
-```
-find_empty_space_on_canvas({ width: 1440, height: 900, padding: 80, direction: "right" })
+```js
+pos404=FindEmptySpace({ width: 1440, height: 900, padding: 80, direction: "right" })
+Print(pos404)
 ```
 
-Returns coordinates `(x404, y404)`. Place `Page_404` there. Find space for `Page_Offline` immediately to the right or below.
+Returns coordinates `{ x, y }`. Place `Page_404` there. Find space for `Page_Offline` next, anchored to the 404 frame with `nodeId`, so the two pages sit side by side.
 
-## Step 5: First batch_design (404 page + shared lockup)
+## Step 5: First `execute` call (404 page + shared lockup)
 
-```
-page404=Insert("doc", { type: "frame", name: "Page_404", layout: "vertical", justifyContent: "center", alignItems: "center", x: <x404>, y: <y404>, width: 1440, height: 900, padding: "$space-8", fill: [{ type: "color", color: "$surface" }] })
+```js
+pos404={ x: 0, y: 0 }
+page404=Insert(document, { type: "frame", name: "Page_404", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos404.x, y: pos404.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
 block=Insert(page404, { type: "frame", name: "ErrorBlock", layout: "vertical", justifyContent: "center", alignItems: "center", gap: "$space-5", padding: "$space-8", width: 480 })
-icon=Insert(block, { type: "icon_font", name: "ErrorIcon", iconFontName: "circle-alert", iconFontFamily: "lucide", width: 64, height: 64, fill: [{ type: "color", color: "$illustration" }] })
-title=Insert(block, { type: "text", name: "Title", content: "This page doesn't exist.", fontSize: "$text2xl", fontWeight: 700, textAlign: "center", fill: [{ type: "color", color: "$textPrimary" }] })
-desc=Insert(block, { type: "text", name: "Description", content: "The link may be broken, or the page may have moved. Head back to the dashboard.", fontSize: "$textBase", textAlign: "center", fill: [{ type: "color", color: "$textMuted" }] })
-cta=Insert(block, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Go to dashboard" } } })
-code=Insert(block, { type: "text", name: "ErrorCode", content: "404", fontSize: "$textXs", textAlign: "center", fill: [{ type: "color", color: "$textMuted" }] })
+icon=Insert(block, { type: "icon", name: "ErrorIcon", library: "lucide", icon: "circle-alert", width: 64, height: 64, fill: "$illustration" })
+title=Insert(block, { type: "text", name: "Title", content: "This page doesn't exist.", textGrowth: "fixed-width", width: "fill_container", fontSize: "$text2xl", fontWeight: "700", textAlign: "center", fill: "$textPrimary" })
+desc=Insert(block, { type: "text", name: "Description", content: "The link may be broken, or the page may have moved. Head back to the dashboard.", textGrowth: "fixed-width", width: "fill_container", fontSize: "$textBase", textAlign: "center", fill: "$textMuted" })
+cta=Insert(block, { type: "ref", ref: "ButtonPrimary", name: "PrimaryAction", descendants: { label: { content: "Go to dashboard" } } })
+code=Insert(block, { type: "text", name: "ErrorCode", content: "404", fontSize: "$textXs", textAlign: "center", fill: "$textMuted" })
+Update(page404, { placeholder: false })
 ```
 
-7 ops.
+Seven nodes.
 
-## Step 6a: Screenshot and verify structure (404)
+## Step 6a: Verify structure and screenshot (404)
 
-```
-snapshot_layout({ parentId: "page404", maxDepth: 2 })
-get_screenshot({ nodeId: "page404" })
+```js
+page404="ID_OF_PAGE404"
+Get(page404, (n, c) => Print(n.name, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 2 })
+TakeScreenshot([page404])
 ```
 
 Narrate:
 
 > *"404 page on canvas. Direction match: centred block with muted grey icon, plain `$surface` background — calm, not alarming. Two non-obvious decisions. First: the icon is `$illustration` (muted grey), not `$danger` (red). Error pages in `$danger` look like alerts requiring immediate action. This page is a navigational dead end, not an emergency. `$illustration` says 'contextual' not 'urgent'. The generic default puts the icon in `$primary` or `$danger`; both are wrong. Second: the HTTP code '404' is `$textXs` at the bottom, not a large headline. The code is developer metadata. Users don't know what 404 means; what they need is the copy. Showing '404' prominently makes the error number the headline, not the resolution instruction. Drift signal: no shadow on the block. Good."*
 
-If the title or description text grows beyond the block width, fix with an explicit width:
+If the description does not wrap inside the block, the text node is missing `textGrowth: "fixed-width"`. Wrapping needs `textGrowth` plus a width; a bare `width` is ignored:
 
+```js
+desc="ID_OF_DESC"
+Update(desc, { textGrowth: "fixed-width", width: "fill_container" })
 ```
-Update("desc", { width: 480 })   // forces wrap within the block
-```
 
-## Step 5b: Second batch_design (offline page, copying the ErrorBlock)
+## Step 5b: Second `execute` call (offline page, copying the ErrorBlock)
 
-The lockup is identical. Use `C` (copy) with descendants overrides:
+The lockup is identical. Use `Copy` and override the copy's descendants in the same call. The copy's descendants get new ids, so overrides must travel inside the `Copy` itself; later `Update` calls with the old ids would fail. Descendant keys can be unique names:
 
-```
-pageOffline=Insert("doc", { type: "frame", name: "Page_Offline", layout: "vertical", justifyContent: "center", alignItems: "center", x: <xOffline>, y: <yOffline>, width: 1440, height: 900, padding: "$space-8", fill: [{ type: "color", color: "$surface" }] })
-blockCopy=Copy(block, pageOffline, { descendants: {
-  ErrorIcon:    { iconFontName: "cloud-off" },
-  Title:        { content: "You're offline." },
-  Description:  { content: "We can't reach the server. Check your connection and try again." },
-  ErrorCode:    { content: "" }
+```js
+page404="ID_OF_PAGE404"
+block="ID_OF_BLOCK"
+posOffline=FindEmptySpace({ width: 1440, height: 900, padding: 80, direction: "right", nodeId: page404 })
+pageOffline=Insert(document, { type: "frame", name: "Page_Offline", layout: "vertical", justifyContent: "center", alignItems: "center", x: posOffline.x, y: posOffline.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
+Copy(block, pageOffline, { descendants: {
+  ErrorIcon:     { icon: "cloud-off" },
+  Title:         { content: "You're offline." },
+  Description:   { content: "We can't reach the server. Check your connection and try again." },
+  ErrorCode:     { enabled: false },
+  PrimaryAction: { descendants: { label: { content: "Try again" } } }
 } })
+Update(pageOffline, { placeholder: false })
 ```
 
-The CTA label needs changing too. If the copy preserves child ids on copy:
+The error code is switched off with `enabled: false` rather than set to an empty string. If a key does not resolve, read the copy with `Get` and use the ids it returns.
 
-```
-Update(`${blockCopy}/cta`, { descendants: { label: { content: "Try again" } } })
-```
+## Step 6b: Verify structure and screenshot (offline)
 
-If not, resolve via `batch_get` first, then `U`.
-
-## Step 6b: Verify structure (offline)
-
-```
-snapshot_layout({ parentId: "pageOffline", maxDepth: 2 })
-get_screenshot({ nodeId: "pageOffline" })
+```js
+pageOffline="ID_OF_PAGE_OFFLINE"
+Get(pageOffline, (n, c) => Print(n.name, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 2 })
+TakeScreenshot([pageOffline])
 ```
 
 Narrate:
@@ -162,8 +164,8 @@ If yes: mark the `block` node `reusable: true`. If no: leave as-is. Two-instance
 
 - **Shared lockup for structurally identical problems.** 404 and offline are the same design problem: "we can't show you what you asked for." Separate lockups for each would require double maintenance for what is the same pattern. Copy-with-overrides encodes the insight that these are variants of one thing.
 
-- **`get_variables` before adding tokens.** Checking what exists before adding `$illustration` prevents duplicate tokens with different values. The variable system is the source of truth; don't add to it without reading it first.
+- **`GetVariables` before adding tokens.** Checking what exists before adding `$illustration` prevents duplicate tokens with different values. The variable system is the source of truth; don't add to it without reading it first.
 
-- **`find_empty_space_on_canvas` on a populated canvas.** Placing new frames at arbitrary coordinates risks invisible overlaps with existing work. The canvas tool returns safe coordinates; use it every time the canvas already has content.
+- **`FindEmptySpace` on a populated canvas.** Placing new frames at arbitrary coordinates risks invisible overlaps with existing work. `FindEmptySpace` returns safe coordinates; use it every time the canvas already has content.
 
 For the screen-state taxonomy and the full fault-state matrix, see [`references/states.md`](../../references/states.md).

@@ -4,22 +4,24 @@
 
 This example walks through the full cycle: discover → inspect → understand → instantiate in three ways → set a state. Reference `references/component-anatomy.md` for the rules behind each step.
 
+Code blocks are `execute` snippets (each call also carries the document's `filePath`). Component ids such as `CardPrimary` are readable placeholders: real ids are random strings that the app generates, so copy them from the inventory output and keep them in variables.
+
 ---
+
+> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
 
 ## Step 1: Inventory — find what's available
 
-```
-batch_get({ patterns: [{ reusable: true }], readDepth: 2 })
+```js
+Get(n => n.reusable && Print(n.id, n.name))
 ```
 
 **Response (excerpt):**
 
-```jsonc
-[
-  { "id": "CardPrimary", "type": "frame", "reusable": true, "name": "Card / Primary" },
-  { "id": "ImageBlock",  "type": "frame", "reusable": true, "name": "Image / Block" },
-  { "id": "ButtonPrimary", "type": "frame", "reusable": true, "name": "Button / Primary" }
-]
+```text
+CardPrimary Card / Primary
+ImageBlock Image / Block
+ButtonPrimary Button / Primary
 ```
 
 `CardPrimary` looks like a match. The user said "card component" and `CardPrimary` is the only card here. `ImageBlock` is also available — relevant because `CardPrimary` may have an image slot.
@@ -28,10 +30,10 @@ batch_get({ patterns: [{ reusable: true }], readDepth: 2 })
 
 ## Step 2: Deep read — understand the component before using it
 
-`readDepth: 2` from inventory only shows top-level fields. Before instantiating, read deeply enough to see all the children that become valid `descendants` keys:
+The inventory prints only ids and names. Before instantiating, read deeply enough to see all the children that become valid `descendants` keys:
 
-```
-batch_get({ nodeIds: ["CardPrimary"], readDepth: 4 })
+```js
+Print(Get("CardPrimary", { depth: 4 }))
 ```
 
 **Response:**
@@ -78,7 +80,7 @@ From the response above:
 
 | What you see | What it means |
 |-------------|---------------|
-| `thumbnail` has `slot: ["ImageBlock"]` | This is a content hole — fill it via `descendants` |
+| `thumbnail` has `slot: ["ImageBlock"]` | This is a content hole — fill it by replacing the slot node in the instance |
 | `body/title` is a `text` node | Override `content` to change the label |
 | `body/subtitle` is a `text` node | Same — override `content` |
 | `footer/cta` is nested under `footer` | Path is `"footer/cta"`, not `"cta"` alone |
@@ -87,7 +89,7 @@ From the response above:
 **Valid `descendants` paths for this component:**
 
 ```
-"thumbnail"       → the slot frame (fill its children)
+"thumbnail"       → the slot frame (replace it to fill the slot)
 "body"            → the body container
 "body/title"      → the title text
 "body/subtitle"   → the subtitle text
@@ -103,20 +105,19 @@ From the response above:
 
 The most common case: you only need to change text values.
 
-```
-listings=Insert(page, {
-  type: "frame", layout: "horizontal", gap: 16,
-  children: []
-})
+```js
+page="ID_OF_PAGE"
+listings=Insert(page, { type: "frame", name: "Listings", layout: "horizontal", gap: 16 })
 
 card1=Insert(listings, {
-  type: "ref", ref: "CardPrimary",
+  type: "ref", ref: "CardPrimary", name: "EspressoMakerCard",
   descendants: {
     "body/title":    { content: "Espresso Maker" },
     "body/subtitle": { content: "$89.99" },
     "footer/cta":    { content: "Shop now" }
   }
 })
+TakeScreenshot([card1])
 ```
 
 No image in this instance — the slot stays empty.
@@ -125,27 +126,23 @@ No image in this instance — the slot stays empty.
 
 ### Pattern 2 — filling a slot
 
-Put `ImageBlock` into the `thumbnail` slot. Set `children` on the slot's id in `descendants`:
+Put `ImageBlock` into the `thumbnail` slot. A slot is filled by replacing the slot node inside the instance with a container, then inserting into that container. Insert the instance first, then read the ids you need from the component:
 
-```
+```js
+listings="ID_OF_LISTINGS"
 card2=Insert(listings, {
-  type: "ref", ref: "CardPrimary",
+  type: "ref", ref: "CardPrimary", name: "FrenchPressCard",
   descendants: {
-    thumbnail: {
-      children: [
-        {
-          type: "ref", ref: "ImageBlock",
-          descendants: { img: { src: "$frenchPressImage" } }
-        }
-      ]
-    },
     "body/title":    { content: "French Press" },
     "body/subtitle": { content: "$34.99" }
   }
 })
+thumbFill=Replace(card2 + "/thumbnail", { type: "frame", name: "Thumbnail", width: 320, height: 200 })
+Insert(thumbFill, { type: "ref", ref: "ImageBlock", name: "FrenchPressImage" })
+TakeScreenshot([card2])
 ```
 
-`children: [...]` on the slot's descendant entry injects content into the hole. The `ImageBlock` ref inside also uses `descendants` to set its own `img.src`.
+`Replace` on the instance path swaps the slot node for a new container; the `ImageBlock` ref then goes inside it with a plain `Insert`. Set the image on the `ImageBlock`'s own image-bearing child (a fill of `type: "image"`, never a `src` property). If a descendant key such as `thumbnail` is a name that is not unique in the component, use the node's id instead.
 
 ---
 
@@ -153,21 +150,17 @@ card2=Insert(listings, {
 
 Use the `/` path syntax to reach `footer/cta` — a node two levels deep:
 
-```
+```js
+listings="ID_OF_LISTINGS"
 card3=Insert(listings, {
-  type: "ref", ref: "CardPrimary",
+  type: "ref", ref: "CardPrimary", name: "ColdBrewCard",
   descendants: {
-    thumbnail: {
-      children: [
-        { type: "ref", ref: "ImageBlock",
-          descendants: { img: { src: "$coldBrewImage" } } }
-      ]
-    },
     "body/title":    { content: "Cold Brew Kit" },
     "body/subtitle": { content: "$52.00" },
     "footer/cta":    { content: "Add to cart" }
   }
 })
+TakeScreenshot([card3])
 ```
 
 `"footer/cta"` works because `cta` is a child of `footer`. Using `"cta"` alone would fail — it's not a direct child of `CardPrimary`.
@@ -178,11 +171,13 @@ card3=Insert(listings, {
 
 When the product data is loading, show the card in `loading` state. The component has `theme: { state: "default" }` in its definition, which means it has a `state` axis. Pass `theme` on the ref node:
 
-```
+```js
+listings="ID_OF_LISTINGS"
 cardLoading=Insert(listings, {
-  type: "ref", ref: "CardPrimary",
+  type: "ref", ref: "CardPrimary", name: "LoadingCard",
   theme: { state: "loading" }
 })
+TakeScreenshot([cardLoading])
 ```
 
 No `descendants` needed — the component's `loading` state is a designed variant that handles its own visual treatment. Don't mix state with content overrides unless you've verified the component handles it (check the design-system docs or the component structure for a `skeleton` child).
@@ -193,10 +188,10 @@ No `descendants` needed — the component's `loading` state is a designed varian
 
 | Concept | Where shown |
 |---------|-------------|
-| Inventory with `readDepth: 2` | Step 1 |
-| Deep read with `readDepth: 4` | Step 2 |
+| Inventory with a `Get` visitor | Step 1 |
+| Deep read with `Get(..., { depth: 4 })` | Step 2 |
 | Reading the tree to find slot, paths, states | Step 3 |
 | Content-only override | Pattern 1 |
-| Slot fill with `children: [...]` | Pattern 2 |
+| Slot fill with `Replace` on the instance path, then `Insert` | Pattern 2 |
 | Nested `/` path syntax | Pattern 3 |
 | Activating a theme state on a ref | Step 5 |

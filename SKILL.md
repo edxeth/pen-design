@@ -1,52 +1,36 @@
 ---
-name: pencil-design
-description: Use this skill for any pen.dev work (formerly pencil.dev) — designing UI in a .pen file, editing an open Pen canvas, sketching or mocking screens, instantiating components from a .lib.pen library, reading an existing design system from a .pen or .lib.pen file, fixing batch_design schema errors, or recovering from Pen MCP host-not-connected issues. Pick it on any mention of pen.dev, pencil.dev, .pen, .lib.pen, "the Pen MCP", "the Pencil MCP", "the Pen canvas", or a design-system/ folder in a Pen context — even when the user phrases it casually, mid-sentence, or doesn't name the tool. This is the canonical skill for all Pen tasks; reach for it before any general design or frontend skill when Pen signals are present.
-disable-model-invocation: true
+name: pen-design
+metadata:
+  version: "2.0.0"
+description: Use this skill for any pen.dev work (formerly pencil.dev) — designing UI in a .pen file, editing an open Pen canvas, sketching or mocking screens, instantiating components from a .lib.pen library, reading an existing design system from a .pen or .lib.pen file, fixing Pen `execute` errors, or recovering from Pen MCP not-connected and no-document-open states. Pick it on any mention of pen.dev, pencil.dev, .pen, .lib.pen, "the Pen MCP", "the Pencil MCP", "the Pen canvas", or a design-system/ folder in a Pen context — even when the user phrases it casually, mid-sentence, or doesn't name the tool. This is the canonical skill for all Pen tasks; reach for it before any general design or frontend skill when Pen signals are present.
 ---
 
 # Pen Design Skill
 
-## Compatibility & behavior notes
+## How this skill relates to the Pen runtime
 
-These facts override any contradicting guidance elsewhere in this skill or its references.
+The pen.dev desktop app ships its own MCP server and its own agent documentation, and both change between releases. This skill does not freeze them. It owns the **process, taste, and review discipline** of designing in Pen. The connected server owns the **tool list, the node schema, and the editing API**.
 
-- **Use full op names in `batch_design`.** The server exposes `Insert`, `Copy`, `Replace`, `Update`, `Generate`, `Delete`, `Move`, `FindEmptySpace`. Single-letter aliases (`I`, `C`, `R`, `U`, `G`, `D`, `M`) are not defined and fail with `ReferenceError: 'I' is not defined`. Always write the full name.
-- **Tools available.** The Pen MCP server exposes `get_editor_state`, `get_guidelines`, `batch_get`, `batch_design`, `snapshot_layout`, `get_screenshot`, `get_variables`, `export_nodes`, plus `set_variables` (on the `@pen.dev/cli` MCP binary) or `export_html` (on the pen.dev desktop MCP server, 1.1.65+). Availability of those last two differs between the two servers — run `tools/list` once if you're unsure which you're connected to. `open_document`, `find_empty_space_on_canvas`, `search_all_unique_properties`, and `replace_all_matching_properties` are not exposed on either and will error — don't call them.
-- **Rebrand compatibility.** The canonical CLI package and command are `@pen.dev/cli` and `pen`. The older `@pencil.dev/cli` package remains available, and `pencil` remains a supported command alias.
-- **`filePath` is accepted but ignored.** Every operation runs against the active document. There is no MCP call to target or switch files; the user must focus the intended file in the pen.dev desktop app.
-- **One active document at a time.** Multiple concurrent connections coexist and all edit the same active document (collaborative-canvas). True multi-file concurrency — different agents on different files at once — is not supported; work on multiple files sequentially.
-- **Prefer live editing.** Default to editing the active pen.dev desktop canvas in small chunks so the user can watch the design take shape. Use headless generation only when explicitly requested.
-- **`.pen` files are opaque.** Access them only through the Pen MCP tools — never read or hand-edit the JSON directly.
-- **Trust `get_editor_state`, not the CLI banner.** `pen interactive --app desktop --in <file>` does not switch the file the desktop app has open; `get_editor_state` reports the true active document.
-- **The CLI parser ignores unknown flags silently.** Only the flags in `pen --help` are real. Export with `pen --in in.pen --export out.png --export-scale 2`.
-
-### Enabling `export_html`
-
-`export_html` lives on the pen.dev **desktop** MCP server (1.1.65+), not the `@pen.dev/cli` MCP binary. To use it, your agent's `pencil` MCP server must point at the desktop app's binary, not the CLI's. This skill ships a cross-platform resolver for that: [`scripts/pencil-server.sh`](scripts/pencil-server.sh) (Linux + macOS, arch-aware; finds the binary by name so it survives Pen updates).
-
-Wire it as the `pencil` MCP server in your agent's MCP config, using the **absolute** path to the script inside this skill directory:
-
-```json
-"pencil": {
-  "command": "sh",
-  "args": ["<absolute-path-to-this-skill>/scripts/pencil-server.sh", "--app", "desktop"],
-  "directTools": true
-}
-```
-
-(In Pi that file is `~/.pi/agent/mcp.json`.) Restart your agent after editing. Requires the pen.dev desktop app (formerly Pencil) to be running. If `export_html` is still missing, you're on the CLI binary — re-point to the resolver.
+- **Tested baseline.** Release 2.0.0 was tested against specific app and CLI versions, listed in [`README.md`](README.md#tested-versions). Treat them as a reference point, not a requirement: discovery below decides what is actually true.
+- **Discover, do not assume.** Start every Pen task with the entry protocol in [`references/runtime-tools.md`](references/runtime-tools.md): list the tools the server exposes, call `get_app_state`, then load the runtime docs with `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`. If this skill and the runtime disagree about syntax or schema, the runtime wins. Say so and continue.
+- **Edit live, in small visual chunks.** Default to editing the open pen.dev desktop canvas so the user can watch the design take shape. After each visual chunk, take a screenshot of the affected subtree, say what you see, then continue or adjust. See [Default workflow](#default-workflow).
+- **Headless only when asked.** Use the CLI (`pen`, package `@pen.dev/cli`) only when the user explicitly asks for headless work or the context is unambiguously headless. Never fall back to it silently when the desktop server is unreachable. See [`references/pen-cli.md`](references/pen-cli.md).
+- **Target files deliberately.** `execute` requires a `filePath`. Pass the document you mean to edit, normally the one `get_app_state` reports as active, and name it to the user before the first write. Never invent a path.
+- **Never clobber user tokens.** Read existing variables before writing any. See [Themes](#themes-light--dark-always).
+- **`.pen` files are opaque.** They are encrypted. Read and write them only through the Pen tools, never with file tools.
+- **Collaborative canvas.** The user can edit while you work. Re-read nodes before changing them, and do not undo changes you did not make.
+- **Names.** The product is pen.dev (formerly Pencil). The canonical CLI is `pen` from `@pen.dev/cli`. This skill is installed as `pen-design`; it was called `pencil-design` before v2.0.0, when the MCP server key `pencil` was also the documented default. The server key is arbitrary and only affects client tool names ([`references/clients.md`](references/clients.md)). Older tool names from earlier Pen releases are explained, not endorsed, in [`references/legacy-tool-migration.md`](references/legacy-tool-migration.md).
+- **Client setup lives elsewhere.** Wiring the server into Pi, Codex, Claude Code, or another client, and how each client names tools, is in [`references/clients.md`](references/clients.md). Nothing in this file assumes a particular client or operating system.
 
 ## Mental model: what .pen files are
 
-`.pen` files are JSON. They conform to a [published schema](https://docs.pen.dev/for-developers/the-pen-format), `Document` with `version`, optional `themes`, `imports`, `variables`, and a required `children` array. Every node extends an `Entity` with a unique `id` (no slashes), a `type`, and an optional `name`. Pen itself describes them as "version-controllable, works with Git like any code file."
+`.pen` files are JSON documents with a published schema ([the .pen format](https://docs.pen.dev/for-developers/the-pen-format)): a `Document` with `version`, optional `themes`, `imports`, `variables`, and a required `children` array. Every node has a unique `id` (no slashes), a `type`, and an optional `name`. They are version-controllable like code.
 
-**You can technically read a `.pen` with file tools, but in this skill you don't.** All reads and writes go through the Pen MCP server because:
+**Even so, in this skill you never read or hand-edit the file.** The server reports `.pen` files as encrypted and says to access them only through its tools. Reasons to go through the tools:
 
-1. **Schema validation**, `batch_design` rejects malformed nodes before they corrupt the file. A hand-edit can.
-2. **Live screenshots**, `get_screenshot` is the only way to see what the design actually looks like; the JSON tells you structure, not aesthetics.
-3. **Editor sync**, when the user has the file open, the MCP path keeps your changes and theirs in agreement. File-tool edits race the editor.
-
-**Note:** The Pen server treats `.pen` files as opaque and reports them as encrypted — access them only through the Pen MCP tools, never by reading or hand-editing the JSON. The reasons to use MCP tools are schema validation, live screenshots, and editor sync, as listed above.
+1. **Schema validation.** `execute` rejects malformed nodes and rolls back the whole snippet, so a failed call leaves no half-built state. A hand edit can corrupt the file.
+2. **Live screenshots.** `TakeScreenshot` inside `execute` is the only way to see what the design looks like. The structure tells you nothing about aesthetics.
+3. **Editor sync.** With the file open, the tool path keeps your changes and the user's in agreement. File-tool edits race the editor.
 
 ## Discipline rules (always apply)
 
@@ -60,7 +44,7 @@ Every node you create gets a meaningful `name`. The default `Frame`, `Group`, `T
 - **Names should survive the file**, a maintainer reading layers six months later should know what each frame *is*, not where it sits.
 - **Components named after their role**, not their visual treatment. `PrimaryButton`, not `BlueButton`. The visual treatment lives in style; the role lives in the name.
 - **Inner wrappers count too.** A frame that exists only to apply auto-layout still has a role (`HeroContent`, `FieldStack`). If you can't name it, you don't need it.
-- **Audit and rename as you go.** When you open or read an existing `.pen` file, scan the layer names you encounter (in `get_editor_state` output and `batch_get` results). Any node still named `Frame`, `Group`, `Group 2`, `Text 4`, or similar default-shaped names is a bug to fix in passing. Issue a `U` op renaming it as part of the same `batch_design` call where you're already touching that area of the file. Don't rename nodes you haven't read enough of to understand, that's worse than the default name. But once you've read a node's purpose, fix its name.
+- **Audit and rename as you go.** When you open or read an existing `.pen` file, scan the layer names you encounter (in `get_app_state` and `Get` output). Any node still named `Frame`, `Group`, `Group 2`, `Text 4`, or similar default-shaped names is a bug to fix in passing. Issue an `Update` renaming it as part of the same `execute` call where you're already touching that area of the file. Don't rename nodes you haven't read enough of to understand, that's worse than the default name. But once you've read a node's purpose, fix its name.
 
 ### Context
 
@@ -68,36 +52,35 @@ Every non-trivial node must have a `context` string. This is not optional, and n
 
 Required on: every reusable component (`reusable: true`), every page-level frame, every form field, every interactive element (button, link, tab, toggle, dropdown), every data display node (chart, table, KPI card, sparkline).
 
-**Annotate behaviour, not visual specs.** `context` documents intent and behaviour the agent or developer can't infer from the visual: data source, validation rules, permission gates, analytics events, animation timing, accessibility roles, conditional logic, API dependencies. Don't annotate spacing, colour, or font choices. `batch_get` and `snapshot_layout` read those directly, and duplicating them just rots the file when tokens change. Bad: *"Heading uses $textXl with $textMuted colour and 24px top padding"*. Good: *"Renders only when user has admin role; click triggers analytics event `report.export.start`."*
+**Annotate behaviour, not visual specs.** `context` documents intent and behaviour the agent or developer can't infer from the visual: data source, validation rules, permission gates, analytics events, animation timing, accessibility roles, conditional logic, API dependencies. Don't annotate spacing, colour, or font choices. `Get` reads those directly, and duplicating them just rots the file when tokens change. Bad: *"Heading uses $textXl with $textMuted colour and 24px top padding"*. Good: *"Renders only when user has admin role; click triggers analytics event `report.export.start`."*
 
-**Backfill missing context as you go.** When you read an existing node (via `batch_get`) that should have a `context` but doesn't, populate it via a `U` op in the same `batch_design` call where you're already working. The cost is one extra op; the value is a permanent improvement to the file. Do not invent context you can't ground in the design — if you can't tell what a node is for, leave its context blank rather than fabricate it.
+**Backfill missing context as you go.** When you read an existing node (via `Get`) that should have a `context` but doesn't, populate it via an `Update` in the same `execute` call where you're already working. The cost is one extra op; the value is a permanent improvement to the file. Do not invent context you can't ground in the design — if you can't tell what a node is for, leave its context blank rather than fabricate it.
 
 ### Components first
 
 Before building anything from primitives, **look for an existing component that fits**. Building a button from a frame + text when a `Button` component already exists in the document or an imported library is a maintenance bug, it ships UI that won't update when the library does, and clutters the file with one-off lookalikes.
 
+
 The check has two parts and you do both at the start of every design task:
 
-1. **Scan the open document** for `reusable: true` nodes:
-   ```
-   batch_get({ patterns: [{ reusable: true }], readDepth: 2 })
+1. **Scan the open document** for reusable components:
+   ```js
+   Get(n => n.reusable && Print(n.id, n.name))
    ```
    These are components defined inside the current `.pen`.
 
-2. **Scan attached libraries.** Inspect the document's `imports` field (visible in `get_editor_state`). For each `.lib.pen` listed, repeat the same scan with `filePath` set to that library:
-   ```
-   batch_get({ filePath: "./design/system.lib.pen", patterns: [{ reusable: true }], readDepth: 2 })
-   ```
+2. **Scan attached libraries.** Libraries are attached to a document in the app (Libraries tab in the left sidebar), not through `execute`. Ask `get_app_state` what it reports for the document, and ask the user which libraries are attached if that is unclear. Library components should then appear in the same scan and can be instantiated by id. The runtime guide says components cannot be referenced across files, while the product docs describe linked library instances, so confirm with one `Insert` of a `ref` before building on it (see `references/runtime-tools.md`). If the user expects a library that does not appear, or the `ref` fails, ask them to attach it or place the component through the app. Never edit the file's JSON to add it.
 
 **Reading an unfamiliar component.** If the inventory surfaces a component you haven't used before, inspect it deeply before instantiating:
 
-```
-batch_get({ nodeIds: ["ComponentId"], readDepth: 4 })
+```js
+Print(Get("<componentId>", { depth: 4 }))
 ```
 
-In the result, look for: `slot` frames (content holes you fill via `descendants`), named children (their `id` values are valid `descendants` keys), and `theme` values (active states). A child at path `a → b → c` is addressable as `"a/b/c"` in `descendants`. See [`references/component-anatomy.md`](references/component-anatomy.md) for the complete guide with a worked example at [`assets/examples/example-component-deep-dive.md`](assets/examples/example-component-deep-dive.md).
+In the result, look for: `slot` frames (content holes you fill via `descendants`), named children (their names or ids are valid `descendants` keys), and `theme` values (active states). A child at path `a → b → c` is addressable as `"a/b/c"` in `descendants`. See [`references/component-anatomy.md`](references/component-anatomy.md) for the complete guide with a worked example at [`assets/examples/example-component-deep-dive.md`](assets/examples/example-component-deep-dive.md).
 
 Build a short mental inventory: what components exist, what they're called, what they're for. When the user asks for X (button, input, card, badge, modal), reach for a matching component first via a `ref` node with optional `descendants` overrides. Build from primitives only when:
+
 
 - No matching component exists in the document or any attached library
 - The user explicitly asks for a one-off ("just sketch a button, don't worry about reuse")
@@ -105,31 +88,41 @@ Build a short mental inventory: what components exist, what they're called, what
 
 If a component exists but its name doesn't quite match what the user said (`PrimaryButton` vs `SubmitButton`), use the existing component. Don't fork the library because of a naming preference.
 
+
 ### Themes (light + dark, always)
 
-Every new document declares a `mode` theme axis with `light` and `dark` values. Every color variable carries both. No exceptions for "we'll add dark mode later" — the variables are nearly free to declare upfront, and retrofitting a colorscape after the design exists is brutal.
+Every new document declares a `mode` theme axis with `light` and `dark` values. Every color variable carries both. No exceptions for "we'll add dark mode later": the variables are nearly free to declare upfront, and retrofitting a colorscape after the design exists is brutal.
 
-**Before writing any tokens, call `get_variables()`.** If it returns a non-empty set, the document already has tokens the user may have customised. Treat those as authoritative — never re-declare a variable that already exists. `replace: false` (the `set_variables` merge default) still overwrites existing values for any key you pass, so calling it with a full default suite silently clobbers user-configured tokens.
+**Before writing any tokens, read the existing ones:**
+
+```js
+Print(GetVariables())
+```
+
+If it returns a non-empty set, the document already has tokens the user may have customised. Treat those as authoritative and never re-declare a variable that already exists. `SetVariables` merges by default (`replace` is false), but any key you pass still overwrites that variable. Passing a full default suite silently clobbers user-configured tokens. Never pass `replace: true` unless the user asked to rebuild the whole token set.
 
 Workflow for bootstrapping tokens:
 
-1. `get_variables()` → note which variable names already exist.
-2. Set themes only if not already declared (check `get_editor_state` for an existing `mode` axis before issuing `Update("doc", { themes: { mode: ["light","dark"] } })`).
-3. Call `set_variables` with **only** the variables absent from step 1. If the document already has a complete token set, skip bootstrapping entirely.
+1. `Print(GetVariables())`, then note which variable names already exist and which theme axes are declared.
+2. Call `SetVariables` with **only** the variables absent from step 1. If the document already has a complete token set, skip bootstrapping.
+3. Themed values register their axes automatically. There is no separate step to declare themes, and nothing needs to be written to the document root.
 
-Concretely, for a genuinely empty doc:
+Concretely, for a genuinely empty document:
 
+```js
+SetVariables({
+  surface: { type: "color", value: [
+    { value: "#FAFAFA", theme: { mode: "light" } },
+    { value: "#0B1117", theme: { mode: "dark" } }
+  ] }
+})
 ```
-Update("doc", { themes: { mode: ["light", "dark"] } })
-set_variables({ variables: { surface: { type: "color", value: [
-  { value: "#FAFAFA", theme: { mode: "light" } },
-  { value: "#0B1117", theme: { mode: "dark" } }
-] }, /* ...only tokens absent from get_variables() result */ }, replace: false })
-```
 
-Test under both modes by updating the page frame's `theme` property before declaring the design done.
+Pass only tokens that step 1 did not list. Variable names never start with `$`; properties reference them with `$` (`fill: "$surface"`).
 
-**No raw hex on rendered elements.** Every `fill`, `stroke`, and text colour on a node that renders must resolve to a `$variableName`. The variable's declaration carries both light and dark values. If a screenshot review surfaces raw hex on a rendered node (`#FFFFFF`, `#000000`, `#3B82F6`), that is a bug; fix it with a `U` op binding to the appropriate variable. Do not ship raw hex.
+Test under both modes by setting the page frame's `theme` property (`Update(pageId, { theme: { mode: "dark" } })`) and taking a screenshot before declaring the design done.
+
+**No raw hex on rendered elements.** Every `fill`, `stroke`, and text colour on a node that renders must resolve to a `$variableName`. The variable's declaration carries both light and dark values. If a screenshot review surfaces raw hex on a rendered node (`#FFFFFF`, `#000000`, `#3B82F6`), that is a bug; fix it with an `Update` that binds the appropriate variable. Do not ship raw hex.
 
 ### Responsive
 
@@ -150,7 +143,7 @@ Bind content max-width to `$maxContent` (default 1200) so projects can override 
 
 ### Accessibility
 
-Five non-negotiable checks that run as part of step 5 verification:
+Five non-negotiable checks that run as part of step 6 verification:
 
 1. **Contrast.** Body text against its background ≥ 4.5:1 (WCAG AA). Large text (≥ 24px) and UI components ≥ 3:1. Verify under both light and dark themes, a token that passes in one mode often fails in the other.
 2. **Hit targets.** Interactive elements ≥ 44 × 44 (touch). Icon-only buttons must hit this even when the icon is 16px.
@@ -168,7 +161,7 @@ A `.pen` is a file other people (and other agents) will open later. Three rules 
 
 **Cover frame.** Every `.pen` opens with a top-level frame named `Cover` at canvas origin. Inside it: file owner, status (one of `Discovery`, `In design`, `Design review`, `Engineering review`, `Ready for build`, `In build`, `QA`, `Shipped`, `Deprecated`), version, last-updated date, scope (in / out), links (brief, ticket, prototype, design-system). Without a Cover, no one can answer *"is this safe to build from?"* in under 30 seconds. The Cover's `context` reads `"File operating manual: owner, status, version, scope, links."` and its children are text nodes for each field. Backfill a Cover into any `.pen` that doesn't have one when you open it for real work.
 
-**Section frames as canvas regions.** Top-level frames belong in named sections, positioned in distinct canvas regions: `SourceOfTruth` (approved current), `BuildReady` (current iteration in flight), `UXStates` (state matrices), `Responsive` (per-breakpoint), `Exploration` (drafts and rejected directions), `Archive` (superseded). Use `find_empty_space_on_canvas` between sections so they don't overlap. Never place an exploration frame inside the SourceOfTruth region or vice versa. The whole point is that a code generator (or a teammate) can answer *"which is canonical?"* without asking. When an exploration is promoted, move it; don't dual-track it.
+**Section frames as canvas regions.** Top-level frames belong in named sections, positioned in distinct canvas regions: `SourceOfTruth` (approved current), `BuildReady` (current iteration in flight), `UXStates` (state matrices), `Responsive` (per-breakpoint), `Exploration` (drafts and rejected directions), `Archive` (superseded). Use `FindEmptySpace` between sections so they don't overlap. Never place an exploration frame inside the SourceOfTruth region or vice versa. The whole point is that a code generator (or a teammate) can answer *"which is canonical?"* without asking. When an exploration is promoted, move it; don't dual-track it.
 
 **Hierarchical frame naming for flows.** Multi-screen flows extend the PascalCase rule with a `/`-delimited path:
 
@@ -225,7 +218,7 @@ When no user direction was given (a quick sketch, a one-off doodle), these defau
 - **No neon, no glow shadows, no purple/blue gradient text on headings.** If the project's `tokens.md` declares a brand gradient, use it as declared and only there.
 - **Colour-blind safety.** Categorical colour used to distinguish data (chart series, status pills, category tags) must work for deuteranopia and protanopia. Never red/green-only distinctions; always pair colour with shape, icon, or text. For chart-specific palettes, see `references/data-viz.md`.
 
-### Anti-patterns (AI tells, never ship these)
+### Typography defaults
 
 When `design-system/tokens.md` doesn't pin a font stack, default by project type:
 
@@ -248,6 +241,8 @@ box-shadow:
   0 1px 2px rgba(0, 0, 0, 0.06),    /* ambient */
   0 4px 12px rgba(0, 0, 0, 0.10);   /* direct */
 ```
+
+In Pen, each layer is one entry in `effect`: `effect: [{ type: "shadow", shadowType: "outer", offset: { x: 0, y: 1 }, blur: 2, color: "#0000000F" }, { type: "shadow", shadowType: "outer", offset: { x: 0, y: 4 }, blur: 12, color: "#0000001A" }]`. Bind the color to a variable when the project has a shadow token.
 
 A single drop shadow at 40% opacity is the AI default; reach for the layered pair instead, even at the lowest elevation tier. For the project's full elevation scale and dark-mode alternatives (where shadows give way to inner glows or 1px borders), document the elevation scale in `design-system/elevation.md` if the project has one, or treat the two-layer shadow above as the baseline.
 
@@ -286,16 +281,17 @@ Before declaring a design done, take 60 seconds to run four questions:
 
 Fix what surfaces. Don't ship the design without running the gate; don't note the four questions as a TODO. For specific rescues per failure mode (too busy, too sparse, too generic), see `references/iteration-patterns.md`.
 
+
 ### Design source priority
 
-Before any design work, establish what the project already has. The live `.pen` file is the authoritative design system. The packaged templates in `assets/design-system/` are user-facing reference docs — never read or applied by the agent automatically.
+Before any design work, establish what the project already has. The live `.pen` document is the authoritative design system. The packaged templates in `assets/design-system/` are user-facing reference docs — never read or applied by the agent automatically.
 
 Priority order (highest → lowest):
 
-1. **Live `.pen` variables** — call `get_variables()`. Any non-empty result means tokens are established. Do not consult any packaged template for token decisions; use what's there.
-2. **Live `.pen` components** — `batch_get({ patterns: [{ reusable: true }], readDepth: 2 })`. Any matching components are the project's component library. Build with them; do not invent equivalents.
-3. **Imported `.lib.pen` libraries** — read `imports` from `get_editor_state`. For each listed library, call `get_variables({ filePath: "..." })` and `batch_get({ filePath: "...", patterns: [{ reusable: true }], readDepth: 2 })`. These are authoritative across the whole project.
-4. **Project `design-system/` docs** — if steps 1–3 yield nothing, check for a `design-system/` folder in the project root. Read `README.md` then `design-system.md` to understand intent; use that to bootstrap `.pen` variables via `set_variables`.
+1. **Live `.pen` variables** — `Print(GetVariables())`. Any non-empty result means tokens are established. Do not consult any packaged template for token decisions; use what's there.
+2. **Live `.pen` components** — `Get(n => n.reusable && Print(n.id, n.name))`. Any matching components are the project's component library. Build with them; do not invent equivalents.
+3. **Attached `.lib.pen` libraries** — whatever `get_app_state` reports and the user confirms are attached. Their variables and components are authoritative across the whole project.
+4. **Project `design-system/` docs** — if steps 1–3 yield nothing, check for a `design-system/` folder in the project root. Read `README.md` then `design-system.md` to understand intent; use that to bootstrap `.pen` variables via `SetVariables`.
 5. **Skill defaults** — only when steps 1–4 yield nothing. Apply aesthetic reasoning from the discipline rules and reference files in this skill.
 
 **If steps 1–3 return results, steps 4 and 5 are irrelevant for token and component decisions. The live file wins.**
@@ -309,7 +305,7 @@ These patterns immediately read as machine-generated. Treat each as a bug to fix
 - Neon glow shadows, outer glows, or purple/blue gradient fills on headings.
 - Three-column equal-card grids as the default layout for "features" or "benefits".
 - Fabricated numbers, metrics, or "system stats" sections invented to fill space.
-- Placeholder names like `John Doe`, `Acme`, `Nexus`, `Lorem Ipsum` left in shipped designs, use plausible context-appropriate content or `Generate(node, "ai", ...)` for imagery.
+- Placeholder names like `John Doe`, `Acme`, `Nexus`, `Lorem Ipsum` left in shipped designs, use plausible context-appropriate content or `Generate("ai", node, ...)` for imagery.
 - AI copywriting clichés: "Elevate", "Seamless", "Unleash", "Next-Gen", "Revolutionize", "Empower". Strike them from any text you author. For the full cliché list (three severity levels), the replacement strategy, and the positive guidance for buttons, errors, empty states, and microcopy, see [references/ux-writing.md](references/ux-writing.md).
 - `LABEL // YEAR` and similar typographic affectations borrowed from generated portfolio sites.
 - Emojis in production UI (acceptable in voice/microcopy only if the user explicitly opts in).
@@ -323,37 +319,36 @@ When the user's direction explicitly opts into one of these (a brand that *does*
 
 ## Conflict: plan-heavy skills running before this one
 
-If a brainstorming, planning, or spec-generation skill ran before this task and produced a heavyweight implementation plan, **treat that plan as lightweight direction only**. Do not follow its ceremony (sub-task breakdown, verification checklists, architecture diagrams) for live Pen work. Pen's design loop is screenshot-driven: the canvas is the spec, the screenshot is the diff, and the only feedback that matters is what you can see. A planning skill that routes Pen work through a written spec + sub-agent decomposition + approval gate before any `batch_design` call will produce generic output, because no plan ever captures aesthetic intent well enough to substitute for live iteration.
+If a brainstorming, planning, or spec-generation skill ran before this task and produced a heavyweight implementation plan, **treat that plan as lightweight direction only**. Do not follow its ceremony (sub-task breakdown, verification checklists, architecture diagrams) for live Pen work. Pen's design loop is screenshot-driven: the canvas is the spec, the screenshot is the diff, and the only feedback that matters is what you can see. A planning skill that routes Pen work through a written spec + sub-agent decomposition + approval gate before any `execute` call will produce generic output, because no plan ever captures aesthetic intent well enough to substitute for live iteration.
 
 Concretely: if another skill produced a numbered plan before this skill was invoked, extract the product intent (what screens, what user flows) and the aesthetic direction (any references, brand names, or aesthetic descriptions) from that plan. Then discard the rest and run the default workflow here from step 2.
 
+
 ## Prerequisites & host detection
 
-The Pen MCP server runs as a child of a host: the pen.dev desktop app (formerly Pencil), an IDE extension (VS Code or Cursor), or `pen interactive` from the CLI. **Without a host, every MCP tool fails with `transport not connected to app: desktop`.**
+The Pen MCP server is a child process of your agent client. It talks to a running host: the pen.dev desktop app (formerly Pencil), an IDE extension, or `pen interactive` from the CLI. **Without a reachable host, tool calls fail with a connection error such as `transport not connected to app: desktop`.**
 
-Your first action on any task is to ping the host:
+Your first actions on any task are the entry protocol from [`references/runtime-tools.md`](references/runtime-tools.md):
 
-```
-get_editor_state({ include_schema: false })
-```
+1. List the tools the server exposes. If there is no Pen server or no `execute` tool, stop and tell the user (Failure modes §1).
+2. Call `get_app_state()`. A connection error means the app is not reachable (§1). An error about a missing document means no document is open (§2).
+3. Load the runtime docs: `read_skill()`, then `read_skill({ path: "pen-schema.md" })` and `read_skill({ path: "execute.md" })`.
 
-If it errors, **stop**. Tell the user: *"Pen's MCP server isn't reachable. Open the pen.dev desktop app (formerly Pencil) or the Pen IDE extension, then ask me again."* Do not silently fall back to the CLI, the user expects to see what you're doing.
-
-If it succeeds, note: which `.pen` file is open (if any), what is selected, what schema version the document declares.
+If it errors, **stop**. Tell the user what failed and what to do. Do not silently fall back to the CLI: the user expects to see what you are doing.
 
 ## Default workflow
 
 This is the reflex sequence for any design task. Follow it; deviate only at the branch points listed in the next section. The flow is **taste-first**: aesthetic direction leads, the build executes against it, and a single distinctiveness pass catches "this is still generic" before declaring done.
 
-1. **Detect host + locate context.** First call of every conversation: `get_editor_state({ include_schema: true })`, the server requires the schema be loaded once per conversation before any read or write. Subsequent calls in the same conversation can pass `include_schema: false` to skip re-loading. Failure → stop and instruct the user (see Failure modes §1). On success, determine: is a `.pen` file open? What's selected? These facts shape everything that follows.
+1. **Discover the runtime + locate context.** Run the entry protocol above. On success, determine: which `.pen` document is active (and therefore which `filePath` you will pass), what is selected, and what the document already contains. Say which file you are about to edit.
 
 2. **Understand aesthetic direction.** Before any planning, determine what the design will look like. Read any direction the user has given: a screenshot, a brand name, a URL, a prose description, or an existing design file. If direction was given, synthesise the key aesthetic properties from it, typography pairing, density, accent strategy, surface treatment, motion personality, and announce what you understood. Name the direction out loud: *"this reads as a dense data-product: monospace figures, hairline borders, no shadows"*, so the user can correct course early. If no direction was given, fall through to the negative-space defaults in the Aesthetic foundation. Skip this step for quick sketches and throwaway mocks.
 
-3. **Load guidelines + inventory components.** Call `get_guidelines()` with no arguments first, the server lists two top-level categories: **Guides** (task-oriented: `Web App`, `Mobile App`, `Landing Page`, `Table`, `Tailwind`, `Design System`, `Slides`, `Code`) and **Styles** (visual archetypes you may load when step 2's direction names one). Load the guides that match the surface, e.g. `get_guidelines({ category: "guide", name: "Web App" })`. If the direction names a style archetype, load it via `get_guidelines({ category: "style", name: "Soft Bento" })`. See `references/mcp-tools.md` § `get_guidelines` for the full live category lists and the *for task X load name Y* decision table. Read the guidelines for **schema rules** (layout properties, node types, sizing syntax) and accessibility checks. Treat stylistic defaults in the guidelines critically, filter any that conflict with the user's stated aesthetic direction.
+3. **Load guides + inventory components.** Read the runtime guides that match the surface with `read_skill({ path: "guide/<name>.md" })`. The runtime `SKILL.md` indexes them: `web-app`, `mobile-app`, `landing-page`, `table`, `tailwind`, `design-system`, `slides`, `code`, `components`. If the direction names a style archetype, or none was given and one would help, call `get_style()` to list archetypes and `get_style({ name })` to load one (it may return required params). Read the guides for **schema rules** (layout, node types, sizing syntax) and accessibility checks. Treat stylistic defaults in them critically and filter any that conflict with the user's stated aesthetic direction. When a guide and the discipline rules in this file differ, take the guide's schema and syntax and this file's process.
 
-   **Then inventory components** per the Components-first rule above: `batch_get({ patterns: [{ reusable: true }], readDepth: 2 })` against the open doc, and again with `filePath` set against each `.lib.pen` in the document's `imports`. By the end of this step, hold a written list of the components available by id. If the list is empty, name that to the user before continuing. Step 4 must reference this list when planning; step 5 must reference it when issuing ops. An agent that names 'a button' instead of `ButtonPrimary` has not done step 3.
+   **Then inventory components and tokens** per the Components-first rule above: `Get(n => n.reusable && Print(n.id, n.name))`, and `Print(GetVariables())`. By the end of this step, hold a written list of the components available by id. If the list is empty, name that to the user before continuing. Step 4 must reference this list when planning; step 5 must reference it when issuing code. An agent that names 'a button' instead of the `ButtonPrimary` id has not done step 3.
 
-4. **Plan.** State a plan to the user before any `batch_design` call. A production-grade plan covers **nine things**, not four. Skipping any of (e) to (i) is what produces a generic, happy-path-only deliverable:
+4. **Plan.** State a plan to the user before any write. A production-grade plan covers **nine things**, not four. Skipping any of (e) to (i) is what produces a generic, happy-path-only deliverable:
    - (a) **Aesthetic direction summary** from step 2, the concrete moves you're applying (typography, density, accent, surface treatment).
    - (b) **Top-level frames by name**, including state variants and viewport companions (see e/f below).
    - (c) **Library component ids** you will instantiate, from step 3's inventory.
@@ -366,25 +361,28 @@ This is the reflex sequence for any design task. Follow it; deviate only at the 
 
    If you cannot name all nine, the plan is incomplete. Return to steps 2 and 3 (and load `references/states.md`, `references/flows.md`, `references/onboard.md`, `references/interaction-design.md` as relevant before re-planning).
 
-5. **Build, screenshot, react.** Work in small chunks: **≤8 ops per `batch_design` call for visual work** (up to 25 ops only for non-visual sweeps such as renames, context backfills, metadata). After each visual chunk: screenshot the affected subtree, narrate what you see in one or two sentences (*'the form card landed at 360px wide; the title sits tight against the subtitle, gap looks about 4px when it should be 16'*), then either keep building or issue a small adjustment. The user is watching; they should see the design take shape on the canvas as you work, with each chunk visible. **First chunk on a new document:** call `set_variables` first to declare the design tokens, themed values like `{ value: "#FAFAFA", theme: { mode: "light" } }` auto-register the `mode` theme axis. There is no `Update(docRootId, themes: ...)` step; the server handles axis registration for you. After tokens, issue the first `batch_design` skeleton call. Every new top-level frame is created with `placeholder: true`, and the flag is removed per-frame as each frame is complete. Use the `foo=Insert("parent", {...})` binding form for in-call references. For images, use `Generate(nodeId, "ai", "<prompt>")` rather than placeholder rectangles. See `references/batch-design-grammar.md` for the full op grammar.
+5. **Build, screenshot, react.** Work in small visual chunks: one skeleton, one section, one component, or one targeted fix per `execute` call. Hand-write roughly ten or fewer nodes per chunk and use a loop for repeated children inside the same unit. Large non-visual sweeps (renames, `context` backfills, metadata) can be batched in one call. Make each chunk's snippet **end with `TakeScreenshot` of the smallest node that contains it**, then narrate what you see in one or two sentences (*'the form card landed at 360px wide; the title sits tight against the subtitle, gap looks about 4px when it should be 16'*) and either keep building or issue a small adjustment. The user is watching; they should see the design take shape on the canvas as you work, with each chunk visible.
 
-   **Pre-flight checklist (run mentally before sending every `batch_design` call):**
+   **First chunk on a new document:** read `GetVariables()` first, then declare design tokens with `SetVariables` (themed values like `{ value: "#FAFAFA", theme: { mode: "light" } }` register the `mode` axis automatically), then issue the skeleton. Every new top-level frame is created with `placeholder: true` and `clip: true`, and `placeholder` is cleared per frame as each frame is complete. Choose its position with `FindEmptySpace` so it never overlaps existing content. Keep ids in variables (`pageId=Insert(...)`), never set `id` yourself. For images use `Generate` rather than placeholder rectangles (read `read_skill({ path: "generate.md" })` first). The property vocabulary and traps are in [`references/execute-cheatsheet.md`](references/execute-cheatsheet.md).
+
+   **Pre-flight checklist (run mentally before sending every `execute` call):**
    1. **Name?** Every node has a meaningful PascalCase `name` (no `Frame 1`, `wrapper`, `f4`).
    2. **Context?** Every page-level frame, every reusable component, every form field, every interactive element (button, link, tab, toggle, input, dropdown), and every data-display node has a `context` string in this call. Do not defer.
-   3. **Variable bindings?** Every rendered colour resolves to `$variable`, not raw hex. Sizes use `$space-*` / `$text*` tokens where possible.
-   4. **Layout / sizing consistency?** Children intended to span the cross axis use `width: "fill_container"` (vertical parent) or `height: "fill_container"` (horizontal parent), not the rejected `alignItems: "stretch"`. Text nodes use the right `textGrowth` for their role (`auto` for single-line; `fixed-width` plus an explicit width for wrapping).
-   5. **Placeholder?** Every new top-level frame carries `placeholder: true`; flag is removed in a later `U` op once the frame is complete.
+   3. **Variable bindings?** Every rendered colour resolves to `$variable`, not raw hex. Sizes use number tokens where possible.
+   4. **Layout / sizing consistency?** Children intended to span the cross axis use `width: "fill_container"` (vertical parent) or `height: "fill_container"` (horizontal parent), not the unsupported `alignItems: "stretch"`. Text nodes have a visible `fill` and the right `textGrowth` (`auto` for single-line; `fixed-width` plus an explicit or `fill_container` width for wrapping).
+   5. **Placeholder?** Every new top-level frame carries `placeholder: true`; the flag is removed in a later `Update` once the frame is complete.
+   6. **Schema vocabulary?** `content` for text, `icon` nodes for icons, `stroke` + `strokeWidth` for borders. See the cheat sheet.
 
    If any item is missing, fix the call before sending. Backfilling later costs round-trips and risks the chunk-context fading from memory before the rule fires.
 
    **First-screenshot protocol.** After placing the skeleton and taking the first screenshot, run this check before continuing with detail work:
    1. **Direction match:** does this match the aesthetic direction stated in step 2? If the user gave a reference, compare directly. If you used negative-space defaults, verify nothing reads as AI-generic.
    2. **Drift signal:** name one element that already looks AI-default and fix it before continuing (e.g. "card has a drop shadow that wasn't in the direction; fixing now with `Update(cardId, { effect: [] })`").
-   If either check fails, fix it before adding any detail. A wrong skeleton under 60 ops is nearly unrecoverable. For a fuller 5-question diagnostic, read `references/design-eye.md`.
+   If either check fails, fix it before adding any detail. A wrong skeleton under 60 nodes is nearly unrecoverable. For a fuller 5-question diagnostic, read `references/design-eye.md`.
 
 6. **Verification checklist + accessibility.** Once visual chunks are done, run all of the following. Each is a gate, failing any one of them means the design is not done.
 
-   - **Taste pass**, 9-question distinctiveness check from `references/distinctiveness-checklist.md`. Fixes via targeted `U` or `R` ops + re-screenshot.
+   - **Taste pass**, 9-question distinctiveness check from `references/distinctiveness-checklist.md`. Fixes via targeted `Update` or `Replace` + re-screenshot.
    - **State coverage**, for every interactive node named in step 4 (e)'s state matrix, verify the state ships either as a rendered sibling (`Button_Hover`, `Input_Error`, etc.) or as an active `state` theme-axis activation backed by state-conditional variables. Default-only is a fail. Token declarations without rendered or activated variants are a fail.
    - **Viewport coverage**, every breakpoint named in step 4 (f) has its own frame on the canvas, screenshot-verified.
    - **Edge-case coverage**, every fault state named in step 4 (g) is rendered or explicitly deferred with a reason captured in a `note` annotation.
@@ -392,10 +390,11 @@ This is the reflex sequence for any design task. Follow it; deviate only at the 
    - **Metadata coverage**, every interactive node carries `metadata` with at least: `{ type: "interactive", testId, analytics?, aria? }` (see § Metadata and annotations).
    - **Accessibility**, five checks: contrast under both modes (WCAG AA on body text and interactive surfaces), 44×44 hit targets, colour-not-only signal, semantic `name` and `context`, focus states declared and rendered.
    - **Mode parity**, one screenshot in each declared theme axis value (typically `light` + `dark`).
+   - **Layout health**, a `Get` visitor over each finished screen that prints any node with `c.problems` (clipped content) and any collapsed (0-size) container.
 
-   `snapshot_layout` and `batch_get` are available for structural debugging when a screenshot reveals something off and you need numbers; they are not the verification path. The screenshot loop is.
+   Structural reads with `Get` are for debugging when a screenshot reveals something off and you need numbers. They are not the verification path. The screenshot loop is.
 
-7. **Iterate or report.** If verification surfaced issues, return to step 5 with targeted `R` (replace) or `U` (update) ops. If clean, summarise what landed in one paragraph, name every frame, every state variant, every annotation note shipped, and stop. Do not keep polishing past the user's stated requirements.
+7. **Iterate or report.** If verification surfaced issues, return to step 5 with targeted `Replace` or `Update` calls. If clean, summarise what landed in one paragraph, name every frame, every state variant, every annotation note shipped, and stop. Do not keep polishing past the user's stated requirements.
 
 ## Metadata and annotations
 
@@ -412,7 +411,7 @@ Every interactive node (button, link, input, toggle, tab, dropdown, card-as-targ
 - `metadata.copy`, `{ namespace: string, key: string }`. i18n string key for the visible content when the design captures translatable copy.
 - `metadata.validation`, for form inputs only: `{ required: boolean, pattern?: string, errorCopy: { format?: string, required?: string, mismatch?: string } }`.
 
-Set metadata in the same `batch_design` call where you create the node. Do not defer.
+Set metadata in the same `execute` call where you create the node. Do not defer.
 
 ### Annotation `note` nodes (one per concern)
 
@@ -426,27 +425,28 @@ Every screen-level surface ships these `note` nodes as siblings of the design fr
 6. **i18n notes**, string-length tolerances (German labels expand 30%+), RTL considerations, locale-specific copy variants.
 7. **Flow context**, what precedes and follows this surface. Back-stack behaviour. Deep-link handling.
 
-`note` nodes accept TextStyle properties (`fontFamily`, `fontSize`, `lineHeight`, `textAlign`) but **not** `fill`, `stroke`, or `effect`. They don't render in `get_screenshot`; they live for the human or agent reading the `.pen` in the editor.
+`note` nodes accept TextStyle properties (`fontFamily`, `fontSize`, `lineHeight`, `textAlign`) but **not** `fill`, `stroke`, or `effect`. They don't render in `TakeScreenshot`; they live for the human or agent reading the `.pen` in the editor.
 
 Do not bundle multiple concerns into one note. One concern per note keeps them findable and editable.
+
 
 ## Design intelligence: when to deviate
 
 The default workflow assumes a fresh, end-to-end design. Most tasks aren't that. Deviate as follows:
 
-- **"Edit the X" or "change the Y to Z".** Skip step 4's plan-the-tree work. `batch_get` the affected node first to see its current shape, then issue `R` (full replace) or `U` (property-level update) ops. The aesthetic direction step still applies, but it inherits from the existing design (read its tokens and structure to stay consistent). `snapshot_layout` or `batch_get` on the changed node is usually enough; screenshot only if the change was visual.
-- **"Use my design library" / library is imported.** After step 3, check the open document's `imports` field. If the named `.lib.pen` is imported, query its reusable components via `batch_get` and instantiate them with `ref` nodes, never re-build a Button from primitives when one exists. If the library isn't imported, add it first via a `U` op on the document root (see `assets/examples/example-import-library.md`).
-- **User mentions an icon by name.** Always reach for `icon_font` (Lucide / Material Symbols / Phosphor / Feather). If the project has declared a specific icon library, use that. Don't import an SVG unless the user is naming a specific custom asset.
-- **Big screen (>30 visible elements).** Plan multiple `batch_design` calls before starting. Build the page-level frame and main columns first, screenshot, then fill in. Cramming 60 ops into one call is asking for ordering bugs.
-- **"Quick sketch" / "throwaway" / "just mock something up".** Skip steps 2 (aesthetic direction) and 3 (guidelines + inventory) entirely. Go straight from step 1 → step 5 using the negative-space defaults in the Aesthetic foundation. Verification still happens, but the taste pass also skips.
+- **"Edit the X" or "change the Y to Z".** Skip step 4's plan-the-tree work. `Get` the affected node first to see its current shape, then issue `Replace` (full swap) or `Update` (property-level) calls. The aesthetic direction step still applies, but it inherits from the existing design (read its tokens and structure to stay consistent). A `Get` visitor on the changed node is usually enough; screenshot only if the change was visual.
+- **"Use my design library" / library is imported.** After step 3, check that the library's components appear in the inventory. If they do, instantiate them with `ref` nodes, never re-build a Button from primitives when one exists. If the library isn't attached, ask the user to import it in the app (Libraries tab); see `assets/examples/example-import-library.md`. Never edit the document's JSON to add it.
+- **User mentions an icon by name.** Always reach for an `icon` node (libraries: `lucide`, `feather`, `Material Symbols Outlined` / `Rounded` / `Sharp`, `phosphor`). If the project has declared a specific icon library, use that. Don't import an SVG unless the user is naming a specific custom asset.
+- **Big screen (>30 visible elements).** Plan multiple `execute` calls before starting. Build the page-level frame and main columns first, screenshot, then fill in region by region. Cramming a whole page into one call is asking for ordering bugs and an unreadable error.
+- **"Quick sketch" / "throwaway" / "just mock something up".** Skip steps 2 (aesthetic direction) and 3 (guides + inventory) entirely. Go straight from step 1 → step 5 using the negative-space defaults in the Aesthetic foundation. Verification still happens, but the taste pass also skips.
 - **User shows you a reference image.** This is the canonical input for step 2 (aesthetic direction). Read the image, name the layout pattern and aesthetic direction out loud (e.g. "split-screen with hero left, form right; dense, dark, monospace figures"), then plan the tree.
-- **Adding frames to a populated canvas** (multiple existing top-level frames already on the canvas). Before placing a new top-level frame at step 5, call `find_empty_space_on_canvas({ width, height, padding, direction })` at step 4 to locate a coordinate region that doesn't overlap existing content. All four parameters are required; `direction` accepts `"top" | "right" | "bottom" | "left"`. Optionally pass `nodeId` to anchor the search to a specific frame instead of the whole canvas. Pass the returned position as `x`/`y` on the outermost frame in your first `batch_design` call. Skipping this on a crowded canvas produces invisible overlaps that look like rendering failures.
-- **"Export this", "generate assets", "hand off the design".** Use `export_nodes` with the target node id(s). Ask the user what format (PNG, SVG, PDF) and destination path if not stated, the answer shapes the call. Do not substitute `get_screenshot` for an export; `get_screenshot` produces a canvas preview, not a properly-sized export artifact.
+- **Adding frames to a populated canvas** (multiple existing top-level frames already on the canvas). Before placing a new top-level frame, call `FindEmptySpace({ width, height, direction, padding })` inside the same `execute` call (`direction` accepts `"top" | "right" | "bottom" | "left"`; `nodeId` anchors the search to a specific frame, which is how you chain sibling screens). Use the returned `x`/`y` on the outermost frame. Skipping this on a crowded canvas produces invisible overlaps that look like rendering failures.
+- **"Export this", "generate assets", "hand off the design".** Use `Export` with the target node id(s) (formats include `png`, `jpeg`, `webp`, `pdf`, `html-tailwind`, `html-css`). Ask the user what format and destination path if not stated; the answer shapes the call, and it writes files to disk. Do not substitute `TakeScreenshot` for an export; a screenshot is a canvas preview for you, not a deliverable.
 - **User asks for an error, 404, 500, offline, or empty screen.** Load `references/states.md` before planning. It owns the screen-level fault state taxonomy and the empty-state taxonomy (first-use / no-results / no-permission / post-action). See `assets/examples/example-error-screen.md` for a worked walkthrough.
 - **User asks for a multi-step form, wizard, signup, onboarding, or any flow that crosses screens.** Load `references/flows.md` before planning. It owns validation timing, modal-vs-page decisions, the back-stack model, and multi-step confirmation anatomy. See `assets/examples/example-form-flow.md` for a worked walkthrough.
 - **User mentions container queries, fluid type, AI UI affordances, optimistic updates, real-time presence, or "modern" patterns.** Load `references/modern-patterns.md`. It surfaces the patterns the model under-uses by default and flags the AI defaults (glassmorphism, three-card grids, parallax-everywhere) that read as already-dated.
-- **User wants to use a Pen MCP tool you haven't touched recently** (`get_variables`, `set_variables`, `search_all_unique_properties`, `replace_all_matching_properties`, `find_empty_space_on_canvas`, `export_nodes`). Load `references/mcp-tools.md` — it's a per-tool cookbook with worked invocations and composite recipes (token audit, greenfield bootstrap, library smoke test).
-- **User mentions headless / CI / batch / scripted / `pen` command (also supported as `pencil`) / `@pen.dev/cli` (or the older `@pencil.dev/cli`) / one-shot generation, OR explicitly asks for design without opening the editor, OR is in a CI environment with no desktop app available.** Load `references/pencil-cli.md`. It owns the `@pen.dev/cli` reference (install, agent mode `--prompt`, interactive mode, batch `--tasks`, `--export` for headless artifact generation, auth via `PENCIL_CLI_KEY` / `ANTHROPIC_API_KEY`) and the When CLI vs MCP decision table. The default policy stays no-auto-fall-back: when MCP isn't connected, stop and ask the user; only invoke the CLI when the user explicitly directs it or the context is unambiguously headless.
+- **User wants an `execute` function or Pen tool you haven't touched recently** (`GetVariables`, `SetVariables`, `FindEmptySpace`, `Export`, `Generate`, `get_style`, `browser`). Load `references/runtime-tools.md` for recipes, and re-read `read_skill({ path: "execute.md" })` for exact signatures. Do not rely on memory of older tool names.
+- **User mentions headless / CI / batch / scripted / the `pen` command / `@pen.dev/cli` / one-shot generation, OR explicitly asks for design without opening the editor, OR is in a CI environment with no desktop app available.** Load `references/pen-cli.md`. It owns the CLI reference (install, agent mode, interactive mode, `--export`, auth with `PEN_CLI_KEY`) and the CLI vs desktop decision table. The policy stays no-auto-fall-back: when the desktop server is not connected, stop and ask the user; invoke the CLI only when the user explicitly directs it or the context is unambiguously headless. Never log in or start a prompt-driven run unprompted.
 - **Request is open-ended (no reference image, no description of who uses it, no `design-system/` to follow).** Before step 4 (Plan), ask three quick questions: *(1) Who uses this and what problem does it solve? (2) Atmosphere: any words, references, or brand direction? (3) Hard constraints (stack, responsive targets, dark-mode-only, mobile-first)?* Skip the questions if the `.pen` file already has variables and components (steps 1–3 of the Design source priority rule); those answer them. Also skip if the project has a populated `design-system/` folder with intent documented. Skip if the user gave a reference image or a clear domain signal. Don't ask twice in the same session.
 - **User wants a form, signup, multi-field input, validation, or anything the user types into.** Load `references/forms.md`. Forms have their own dense vocabulary (Enter-to-submit, focus-first-error-on-submit, autocomplete attributes, password-manager friendliness, mobile font-size to defeat iOS zoom) that's easy to skip and hard to retrofit.
 - **User mentions keyboard nav, hit targets, focus management, ellipsis conventions, destructive actions, URL-as-state, or interaction discipline.** Load `references/interactions.md`. It owns the patterns that make a design *feel* like a real app rather than a screenshot.
@@ -461,65 +461,47 @@ The default workflow assumes a fresh, end-to-end design. Most tasks aren't that.
 - **Image optimisation, font loading, network budgets, perceived performance, or anything that affects Core Web Vitals.** Load `references/performance-design.md`. It owns network budgets, LCP/CLS/INP targets, virtualisation, image and font optimisation, theme-color matching, skeleton-vs-spinner choices.
 - **Industry-specific design (SaaS, fintech, healthcare, e-commerce, creative tools, education, social, communication).** Load `references/industry-patterns.md`. It owns 8 industry families with 15-20 rules per family, per-industry style/palette/font picks, anti-patterns by industry, and the brutal-honesty completeness pressure tests for SaaS / Website / Mobile projects.
 - **Charts, dashboards, KPIs, sparklines, or any data visualisation.** Load `references/data-viz.md`. It owns the 25-chart selection matrix (data shape → ideal chart), colour-blind-safe palettes (Okabe-Ito, ColorBrewer, Viridis), dashboard tile shapes, default chart styling rules, and the chart anti-patterns (3D, pie > 5 slices, dual y-axes, red-green only).
-- **Greenfield project; need to pick a visual style direction.** Load `references/style-catalogue.md`. A 30+ named UI style menu (Swiss / International, Editorial, Bento, Brutalist, Dark-mode-first, Terminal / Hacker, etc.) organised by family. The agent picks one style, commits to it via `set_variables` in the `.pen` file and — if the project has a `design-system/` folder — documents the choice in `design-system/visual-style.md`. Every design decision is then constrained to it.
-- **Greenfield project; need to pick a colour palette.** Load `references/colour-palettes.md`. A library of palette *recipes* (neutral family + accent scale from established source systems like Tailwind, Radix, IBM Carbon). The agent picks a recipe, looks up the hex values from the source, and populates the `.pen` variables via `set_variables`. If the project has a `design-system/` folder, it also records the recipe in `design-system/tokens.md`. Designs reference `$tokens`, never literal hex.
+- **Greenfield project; need to pick a visual style direction.** Load `references/style-catalogue.md`. A 30+ named UI style menu (Swiss / International, Editorial, Bento, Brutalist, Dark-mode-first, Terminal / Hacker, etc.) organised by family. The agent picks one style, commits to it via `SetVariables` in the `.pen` file and — if the project has a `design-system/` folder — documents the choice in `design-system/visual-style.md`. Every design decision is then constrained to it.
+- **Greenfield project; need to pick a colour palette.** Load `references/colour-palettes.md`. A library of palette *recipes* (neutral family + accent scale from established source systems like Tailwind, Radix, IBM Carbon). The agent picks a recipe, looks up the hex values from the source, and populates the `.pen` variables via `SetVariables`. If the project has a `design-system/` folder, it also records the recipe in `design-system/tokens.md`. Designs reference `$tokens`, never literal hex.
 - **Greenfield project; need to pick typography.** Load `references/font-pairings.md`. 30+ Google Fonts (and a few commercial) pairings with weights, mood, industry fit. Same recipe-menu pattern as colour-palettes: pick once, commit to `tokens.md`, mirror to `.pen` `variables`, designs reference `$fontBody`/`$fontMono`.
 
-**Screenshot cadence.** Screenshots are how the user watches you design. Take one after every chunk that changes visible state. Each one answers: 'what landed, what needs to change before I keep going?'. Narrate what you see in plain language, then either keep building or issue a small adjustment. A typical design task produces five to fifteen screenshots; that *is* the design loop, not waste. Skip screenshots only on edits that change no rendered pixels (a `name` rename, a `context` backfill, a metadata-only update). Hand back with a one-paragraph summary once the requirements are covered and accessibility passes.
+**Screenshot cadence.** Screenshots are how the user watches you design. Take one after every chunk that changes visible state, at the end of the same `execute` call. Each one answers: 'what landed, what needs to change before I keep going?'. Narrate what you see in plain language, then either keep building or issue a small adjustment. A typical design task produces five to fifteen screenshots; that *is* the design loop, not waste. Skip screenshots only on edits that change no rendered pixels (a `name` rename, a `context` backfill, a metadata-only update). Hand back with a one-paragraph summary once the requirements are covered and accessibility passes.
 
 ## .lib.pen libraries
 
 A `.lib.pen` is a regular `.pen` file marked as a design library. It holds the project's reusable components (buttons, inputs, cards) and shared variables. Once a file is marked as a library, it can't be unmarked.
 
-To use one in another `.pen`, add it to the document's `imports`:
+A document uses a library through its `imports` (alias → relative path to the library file). The app manages this for you: in the Libraries tab of the left sidebar the user imports a library or picks a default one, and `+` beside Imported Libraries browses for a `.lib.pen` file. Once imported, the library's variables and `reusable: true` components are available. Instantiate components with `ref` nodes (`type: "ref"`, `ref: "<componentId>"`) and override per-instance properties with `descendants: { "<childId>": { ...overrides } }`.
 
-```json
-"imports": { "ds": "./design/system.lib.pen" }
-```
+`execute` documents no function for editing `imports`, and the file cannot be hand-edited. So **never add an import yourself.** If a library is missing, ask the user to import it in the app and tell you when it is done, then re-run the component inventory. See `assets/examples/example-import-library.md`.
 
-This makes the library's variables and `reusable: true` components available. Instantiate components with `ref` nodes (`type: "ref"`, `ref: "<componentId>"`). Override per-instance properties via `descendants: { "<childId>": { ...overrides } }`.
+When to make a `.lib.pen`: as soon as the project has more than one `.pen` and you find yourself recreating the same component. Don't create one prematurely; one-off designs don't need it. The user creates it in the app (Libraries tab → Turn this file into a library).
 
-When to make a `.lib.pen`: as soon as the project has more than one `.pen` and you find yourself recreating the same component. Don't create one prematurely; one-off designs don't need it.
+## Writing `execute` code (essentials)
 
-When to import a library on the user's behalf: only when the open document's `imports` doesn't include a library that the project clearly has. See `assets/examples/example-import-library.md` for the exact ops.
+`execute` takes a JavaScript snippet. The names of the editing functions are `Insert`, `Copy`, `Update`, `Replace`, `Move`, `Delete`, `Generate`, `SetVariables`, plus the reading functions `Get`, `GetVariables`, `FindEmptySpace`, `Print`, `TakeScreenshot`, and `Export`. The authoritative signatures are in `read_skill({ path: "execute.md" })`; the traps are in [`references/execute-cheatsheet.md`](references/execute-cheatsheet.md).
 
-## batch_design grammar (essentials)
-
-`batch_design` takes a single string of ops, one per line. Five op functions cover most work:
-
-- **Insert:** `foo=Insert("parent", { type: "frame", ... })`, creates a child of `parent`. The `foo=` binding lets later ops reference the new node's id. Use `Insert(document, ...)` to create top-level frames.
-- **Copy:** `bar=Copy("sourceId", "parent", { ...overrides })`, duplicates an existing node into `parent`, optionally overriding properties.
-- **Replace:** `Replace("nodeId", { ...newProps })`, full replacement of a node's properties.
-- **Update:** `Update("nodeId", { ...partialProps })`, merges partial property changes.
-- **AI image:** `Generate(nodeId, "ai", "<prompt>")`, fills an existing node with an AI-generated image (use Unsplash mode `"unsplash"` for stock photos).
-
-**Rules:**
-
-- Cap calls at **≤8 ops for visually-significant changes** so each call advances visible state by an amount the user can scan in one screenshot. Up to 25 ops is acceptable only for non-visual sweeps (renames, context backfills, metadata updates) where there is nothing to screenshot. Crossing 25 risks ordering bugs and slow round trips even for non-visual work.
-- IDs cannot contain `/`. The server rejects them.
-- Use the `foo=Insert(...)` binding pattern, never hardcode a node id you just created in the same call.
-- **Text content:** the property is `content`, not `text` or `value`. Both are rejected. Example: `{ type: "text", content: "Hello", fontFamily: "Geist", fontSize: 14, fill: "#F1F5F9" }`.
-- **Text has no colour by default, always set `fill` on text nodes or they render invisible.**
-- **Padding:** takes a number, `[horizontal, vertical]`, or `[top, right, bottom, left]` array. Object form `{ top: N, left: N }` and individual `paddingTop`/`paddingLeft` props are both rejected.
-- **`justifyContent`** values use underscores: `"space_between"`, `"space_around"`, not hyphens.
-- **Fill object type** is `"color"` not `"solid_color"`. Plain color strings (`"#RRGGBB"` or `"$variable"`) are accepted as shorthand and preferred.
-- For sizing, use `width: "fill_container"` or `width: "fit_content"` (bare strings), not `"100%"`. With fallback: `width: "fill_container(320)"`.
-- `Update("document", ...)` is not supported. The `document` binding is insert-only. Tokens go through `set_variables` (themes auto-register from variable values). Imports currently have no documented MCP path, edit the `.pen` JSON directly if you need to add an `imports` entry.
-- For colors, prefer `"$variableName"` over raw `#RRGGBB`. Raw colors are accepted but lose theme-axis behavior.
-
-See `references/batch-design-grammar.md` for the complete grammar including delete and move ops, ordering rules, and common error fixes.
+- **Insert:** `pageId=Insert(document, { type: "frame", ... })` creates a child and returns its id. Insert one node per call and use the returned id for its children. `document` is the root.
+- **Copy:** `Copy("sourceId", parentId, { ...overrides, descendants: {...} })` duplicates a node. Copying a reusable node makes an instance. Override nested nodes through `descendants` in the same call, because the copy's descendants have new ids.
+- **Update:** `Update(id, { ...partial })` changes only the listed properties. It cannot change `id`, `type`, `ref`, or `children`.
+- **Replace:** `Replace(id, { ...node })` swaps the whole node, including `x`/`y`. Use it for subtrees of an instance.
+- **Get / Print:** read before you write. Use a visitor for compact output.
+- **Images:** `Generate("ai" | "stock" | "svg", nodeId, prompt)` fills an existing node asynchronously; the result lands after the call returns. Never redraw or regenerate it.
+- Never set `id`. Keep ids in variables inside a call. Bindings do not reliably survive between calls (observed on desktop 1.2.15), so start each follow-up call by rebinding the ids it needs from the previous response (`cardId="<returned id>"`), or re-find the node by a unique name with `Get`.
+- Text content is `content` and text has no default colour, so always set `fill`. Padding is a number or an array. Sizing uses `"fill_container"` and `"fit_content"` strings, never percentages.
+- A failed call is rolled back as a whole. Retry with `editId` + `edits`, not a resent snippet.
 
 ## Screenshot loop
 
-The design loop runs in chunks: build a small `batch_design` call, screenshot, narrate, then either keep building or adjust. The screenshot after each chunk is how the user watches the design unfold.
+The design loop runs in chunks: build one visual unit, screenshot it in the same call, narrate, then either keep building or adjust. The screenshot after each chunk is how the user watches the design unfold.
 
-After each visual `batch_design` chunk:
+After each visual chunk:
 
-1. Call `get_screenshot({ nodeId: "<most specific node containing the change>" })`. Never screenshot the whole document when a card subtree will do.
+1. End the snippet with `TakeScreenshot([<most specific node containing the change>])`. Never screenshot the whole document when a card subtree will do. Screenshots are expensive, so take one per finished unit, not one per statement.
 2. Narrate what you see in one or two sentences. Be specific: name what landed correctly, and what needs fixing. Example: *'the form card lands at 360px, title is tight against the subtitle (gap reads about 4px, should be 16), submit button looks 12px shorter than the inputs'*. This is the part the user reads to know what you are seeing.
-3. Decide: keep building (next chunk) or adjust (one small `U` op, screenshot again).
+3. Decide: keep building (next chunk) or adjust (one small `Update`, screenshot again).
 
-Skip screenshots on non-visual changes (renames, `context` backfills, metadata updates). They have nothing to show.
+Skip screenshots on non-visual changes (renames, `context` backfills, metadata updates). They have nothing to show. Screenshots of a failed `execute` call are not returned, so fix the error first.
 
 When scanning a rendered screenshot, look in this order: layout integrity (any element off-canvas, oversized, or missing), spacing rhythm (gaps consistent with the direction), type rhythm (heading sizes step as declared; body legible), contrast (WCAG AA 4.5:1 on body text and buttons), component fidelity (every library component is a `ref`, no hand-built lookalikes drifting from the library style), **direction fidelity** (the design's chrome, accent placement, and type pairing match the aesthetic direction from step 2; a card with a soft shadow in a direction that called for hairline borders is a regression even if everything else is correct).
 
@@ -529,48 +511,63 @@ If three iterations on the same issue do not converge, stop and ask the user; th
 
 When a screenshot shows something is off but you cannot tell exactly what (*'the gap between sections looks wrong but I cannot read the pixels'*), drop to numbers:
 
-1. **Locate.** `batch_get` the LoginCard subtree, identify the button node and the link node. *(One JSON call; would have been needed regardless.)*
-2. **Execute.** One `batch_design` call: `Update("<button>", { fill: "$brandGreen" })`, `Update("<linkContainer>", { padding: [8, 0, 0, 0] })`. Server response confirms both ops landed. *(Rung 1.)* Note: there is no `paddingTop` property — use the `padding` array `[top, right, bottom, left]`; read current padding via `batch_get` first if other sides must be preserved.
-3. **Verify structure.** `snapshot_layout(parentId: "<LoginCard>", maxDepth: 2)`. Confirm the link container's top padding is 8 (the only structural change) and that nothing else shifted unexpectedly. *(Rung 2.)*
-4. **Verify property.** `batch_get({ nodeIds: ["<button>"] })`. Confirm `fill` resolved to `$brandGreen` (not a raw hex). *(Rung 3.)*
-5. **Final visual sign-off.** `get_screenshot(nodeId: "<LoginCard>")` — scoped to the card, not the page. Confirm the green renders as expected against the card background and the spacing reads right. *(Rung 4, once.)*
+1. **Locate.** Print the subtree with names and resolved bounds:
+   ```js
+   Get(cardId, (n, c) => Print(c.depth, n.id, n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height, c.problems || ""))
+   ```
+2. **Execute.** One `execute` call with the fix: `Update(buttonId, { fill: "$brand-green" })` and `Update(linkRowId, { padding: [8, 0, 0, 0] })`. There is no `paddingTop`; use the padding array `[top, right, bottom, left]` and read the current padding first if other sides must be preserved.
+3. **Verify structure.** Run the same visitor. Confirm only the intended bounds changed.
+4. **Verify property.** `Print(Get(buttonId, { depth: 0 }))` and confirm `fill` is still `$brand-green`, not a raw hex.
+5. **Final visual sign-off.** `TakeScreenshot([cardId])`, scoped to the card, once.
 
 These are debugging tools. The verification path is the screenshot loop above.
 
-### Worked example: a 4-op visual edit, three screenshots
+### Worked example: a small visual edit, two screenshots
 
 User asks: *'On the LoginCard, change the Sign in button from blue to the brand green, and add 8px of breathing room above the Forgot password? link.'*
 
-1. **Locate.** `batch_get` the LoginCard subtree, identify the button node and the link node.
-2. **Chunk 1.** `Update("<button>", { fill: "$brandGreen" })`. Screenshot the LoginCard. Narrate: *'button is green now; reads correctly against the card surface, contrast looks fine at a glance, will check formally in the final pass.'*
-3. **Chunk 2.** `Update("<linkContainer>", { padding: [8, 0, 0, 0] })`. Screenshot the LoginCard. Narrate: *'forgot-password link now sits 8px below the button; reads as a distinct row instead of pressed against the CTA.'*
+1. **Locate.** `Get` the LoginCard subtree and identify the button node and the link node.
+2. **Chunk 1.** `Update(buttonId, { fill: "$brand-green" })` then `TakeScreenshot([loginCardId])`. Narrate: *'button is green now; reads correctly against the card surface, contrast looks fine at a glance, will check formally in the final pass.'*
+3. **Chunk 2.** `Update(linkRowId, { padding: [8, 0, 0, 0] })` then `TakeScreenshot([loginCardId])`. Narrate: *'forgot-password link now sits 8px below the button; reads as a distinct row instead of pressed against the CTA.'*
 4. **Final pass.** Run the contrast check on the green button at WCAG AA. Pass. Hand back.
 
-Three screenshots for a 4-op edit. Each one was the conversation point with the user; that is the work, not overhead on top of the work.
+Each screenshot was a conversation point with the user; that is the work, not overhead on top of the work.
 
 ## Failure modes
 
-Four concrete cases. Detect, respond, do not improvise.
+Detect, respond, do not improvise.
 
 | # | Case | Detection signal | Response |
 |---|------|------------------|----------|
-| 1 | MCP not connected | `get_editor_state` errors with `transport not connected to app: desktop` (or any connection-refused message) | Stop. Tell the user: *"Pen's MCP server isn't reachable. Open the pen.dev desktop app (formerly Pencil) or the Pen IDE extension, then ask me again."* Do not fall back to the CLI silently. |
-| 2 | No .pen file open | `get_editor_state` succeeds but reports no active document | Ask the user: *"No `.pen` file is open in the pen.dev desktop app. Please open an existing one or create a new one (File → New) in the pen.dev desktop app, then tell me."* There is **no `open_document` MCP tool on this server** (see override #6), so the user must open/create the file in the app. Wait for them to confirm. |
-| 3 | No variables or components in the `.pen` | `get_variables()` returns empty AND `batch_get({ patterns: [{ reusable: true }] })` returns nothing AND no `.lib.pen` in `imports` | The live file has no design system yet. Ask the user once: *"This file doesn't have any variables or components yet. Should I (a) establish a token set and visual style now so the design stays consistent, or (b) start designing and formalise the system as patterns emerge?"* If they want markdown docs as a reference, point them to `assets/design-system/` — optional templates they can copy and adapt to their project. Do not auto-copy anything. Do not ask again this session. |
-| 4 | Conflicting `design-system/` | Folder exists but contains code files (`.tsx`, `.ts`, `package.json`, `index.js`, etc.) | Do not overwrite. Ask where to place docs instead: `design-system/docs/`, `docs/design-system/`, `.pencil/design-system/`, or a custom path. |
-| 5 | .lib.pen import missing | `design-system/design-system.md` names a library path; the open doc's `imports` doesn't include it (or the file at the path doesn't exist) | If the file exists: add the `imports` entry via `batch_design` `U` op on the document root. If the file doesn't exist: tell the user the path in `design-system.md` is stale, ask whether to update the path or create the library. Don't silently invent. |
-| 6 | batch_design schema error | Server returns an error mentioning invalid op, unknown type, invalid property, or missing parent | Read the error verbatim. Cross-reference `references/batch-design-grammar.md` and `references/pen-schema.md`. Common causes: id contains `/`; used `width: "100%"` (use bare-string `"fill_container"`); used the older `{ sizing: "fill_container" }` object (use the bare string); used `stroke.fills` plural or `stroke.alignment` (use singular `stroke.fill`); passed raw color where a `$variable` was expected; referenced a parent before binding it. Retry with the fix; never blindly. |
-| 7 | Token clobber | `set_variables` or `Update("doc", { variables: {...} })` called before `get_variables()` on a document that already has tokens | Always call `get_variables()` before any token work. Only pass variables that are absent from the result. Never assume the document is blank — an existing `.pen` file almost certainly has user-configured tokens. |
+| 1 | Server or app not reachable | No Pen tools in the tool list, or `get_app_state` fails with a connection error such as `transport not connected to app: desktop` | Stop. Tell the user: *"Pen's MCP server isn't reachable. Open the pen.dev desktop app (formerly Pencil), and check the server is wired as described in the client setup, then ask me again."* Do not fall back to the CLI silently. |
+| 2 | No `.pen` document open | `get_app_state` errors about a missing document, or `read_skill` refuses to answer | Ask the user: *"No `.pen` file is open in the pen.dev desktop app. Please open an existing one or create a new one (File → New), then tell me."* The desktop server has no tool that opens or creates documents, and it is not documented that a new `filePath` creates one, so the user must do it. Wait for confirmation, then rerun the entry protocol. Do not touch the file with file tools. |
+| 3 | Wrong or unexpected target document | The active document from `get_app_state` is not the file the user named | Tell the user which file is active and which one they asked for. Do not write until they confirm or switch the active file. Never guess a `filePath`. |
+| 4 | No variables or components in the document | `Print(GetVariables())` is empty AND the component inventory is empty AND the user did not mention a library | The live file has no design system yet. Ask the user once: *"This file doesn't have any variables or components yet. Should I (a) establish a token set and visual style now so the design stays consistent, or (b) start designing and formalise the system as patterns emerge?"* If they want markdown docs as a reference, point them to `assets/design-system/` — optional templates they can copy and adapt to their project (see `assets/examples/example-scaffold-system.md`). Do not auto-copy anything. Do not ask again this session. |
+| 5 | Conflicting `design-system/` folder | Folder exists but contains code files (`.tsx`, `.ts`, `package.json`, `index.js`, etc.) | Do not overwrite. Ask where to place docs instead: `design-system/docs/`, `docs/design-system/`, `.pen-design/design-system/`, or a custom path. |
+| 6 | Library not attached | `design-system/design-system.md` names a library path, or the user mentions a library, but its components are absent from the inventory | Ask the user to import the library in the app (Libraries tab). If the file at the named path does not exist, tell the user the path is stale and ask whether to update the doc or create the library. Do not edit the `.pen` JSON and do not invent components. |
+| 7 | `execute` fails | The response names an error and an `editId` | Read the error verbatim. Retry with `editId` + `edits`, never a resent snippet. Cross-reference `read_skill({ path: "pen-schema.md" })` and [`references/execute-cheatsheet.md`](references/execute-cheatsheet.md). Common causes: percentage sizes, `alignItems: "stretch"`, an `id` that contains `/` or was set manually, old property names (`text`, `icon_font`, `solid_color`, `stroke: { thickness }`), a child referenced before it was inserted, or a `fill_container` child under a `fit_content` parent. Fix the cause, never retry blindly. |
+| 8 | Token clobber | `SetVariables` called before `Print(GetVariables())` on a document that already has tokens | Always read variables first. Only pass variables that are absent. Never assume the document is blank. If you clobbered values, say so to the user and restore them from the earlier `GetVariables` output. |
+| 9 | A tool or API named in this skill is missing | The tool list or the runtime docs do not include it | Trust the live list and docs. Tell the user what differs, and continue with the closest documented equivalent. |
+| 10 | The document changed under you | A node you expected is missing or different | Re-read it with `Get`. Do not recreate it blindly and do not undo the user's edits. |
 
-## Platform-specific tool names
+## Platform and client notes
 
-The Pen MCP tool names (`get_editor_state`, `batch_design`, etc.) are identical across all platforms. Where this skill mentions Claude Code-specific tool names like `Read` or `Bash`, see:
-
-- **OpenAI Codex:** `references/codex-tools.md`
+The Pen tool names come from the connected server and are the same on every platform. The names your client shows can carry a prefix. See [`references/clients.md`](references/clients.md) for wiring and prefixes, and [`references/codex-tools.md`](references/codex-tools.md) for the mapping of this skill's Claude Code wrapper tool names (`Read`, `Bash`, and so on) to Codex.
 
 ## Reference index
 
-- `references/component-anatomy.md` — how to read a component's structure before using it: inspecting via `batch_get`, identifying slots, building `descendants` paths (including nested `/` syntax), discoverable properties, and activating component states
+Runtime and tooling:
+
+- [`references/runtime-tools.md`](references/runtime-tools.md): entry protocol, the observed tool surface, `execute` contract, file targeting, no-document handling, recipes
+- [`references/execute-cheatsheet.md`](references/execute-cheatsheet.md): property vocabulary that differs from older docs, layout traps, chunking and screenshot cadence, sparkline and KPI anatomy
+- [`references/clients.md`](references/clients.md): wiring the MCP server into Pi, Codex, Claude Code and others, `PEN_MCP_SERVER`, tool-name prefixes
+- [`references/pen-cli.md`](references/pen-cli.md): the `pen` CLI for explicit headless work; no silent fallback
+- [`references/legacy-tool-migration.md`](references/legacy-tool-migration.md): explanation of older tool names and how they map to the current surface
+- [`references/codex-tools.md`](references/codex-tools.md): Codex mapping of the Claude Code wrapper tool names
+
+Design process and craft:
+
+- `references/component-anatomy.md` — how to read a component's structure before using it: inspecting with `Get`, identifying slots, building `descendants` paths (including nested `/` syntax), discoverable properties, and activating component states
 - `references/composition-patterns.md`: compound components vs boolean prop explosion, slot design, descendants overrides, variant naming, component status workflow (`draft`/`ready`/`stable`/`deprecated`), when to extract to `.lib.pen`
 - `references/file-architecture.md`: single `.pen` vs multi-`.pen` decisions, Cover-frame template, section-region layout, hierarchical naming patterns, status taxonomies, per-project-type completeness checklists, AI-readiness as a meta-principle
 - `references/forms.md`: form design discipline. Submit behaviour, label patterns, validation timing, error display, input attributes, submit state, mobile inputs, hit zones, multi-step forms, unsaved-changes warnings
@@ -584,24 +581,31 @@ The Pen MCP tool names (`get_editor_state`, `batch_design`, etc.) are identical 
 - `references/performance-design.md`: network budgets, Core Web Vitals (LCP / CLS / INP), virtualisation, image and font optimisation, theme-color matching, skeleton-vs-spinner choices
 - `references/industry-patterns.md`: 8 industry families (SaaS, fintech, healthcare, e-commerce, creative tools, social, education, communication) with 15-20 rules per family, per-industry catalogue picks, anti-patterns, completeness pressure tests for SaaS / Website / Mobile
 - `references/data-viz.md`: 25-chart selection matrix, colour-blind-safe palettes (Okabe-Ito / ColorBrewer / Viridis), dashboard tile shapes, default chart styling, chart anti-patterns
+- `references/chart-anatomy.md`: node-tree anatomy, pixel values, and build snippets for each dashboard chart type
 - `references/style-catalogue.md`: 30+ named UI styles (Swiss / International, Editorial, Bento, Brutalist, Dark-mode-first, Terminal / Hacker, etc.) organised by family with mood, when-to-use, anti-pattern, sample components, real-world exemplars
 - `references/colour-palettes.md`: 40+ palette *recipes* (neutral + accent scale from Tailwind, Radix, IBM Carbon, Material 3, Apple HIG) tagged by industry and mood; recipe menu, not hex tables; agent commits picks to `tokens.md` and `.pen` variables
 - `references/font-pairings.md`: 30+ typography pairings (Google Fonts + a few commercial) with weights, mood, industry fit; recipe menu, agent commits picks to `tokens.md` as `$fontBody` / `$fontMono` tokens
-- `references/pen-schema.md` — full `.pen` data model: every node type, properties, layout/sizing/variables, theme axes, components, slots
-- `references/batch-design-grammar.md` — complete `batch_design` op syntax and chunking rules
-- `references/mcp-tools.md` — cookbook for all 13 Pen MCP tools, the 8 `get_guidelines` categories, composite recipes (token audit, greenfield bootstrap, library smoke test), and a tool-cost cheatsheet
 - `references/states.md` — component states (default/hover/focus/pressed/disabled/loading/error/success/skeleton/empty/partial-failure) and screen-level fault states (404/403/500/503/408/429/offline/partial-failure) plus the empty-state taxonomy
 - `references/flows.md` — transitions across screens: modal-vs-page, validation timing (sync/async/submit-time), multi-step wizards, back-stack model, optimistic UI, real-time/presence, deep links, plausible content
 - `references/accessibility.md`: beyond the SKILL baseline. ARIA, focus order, keyboard nav, screen-reader content, deeper-cut contrast (incl. APCA), `prefers-*` media queries, dynamic type, RTL & internationalisation, motor accessibility; WCAG 2.2 (ISO/IEC 40500:2025) baseline
 - `references/modern-patterns.md`: patterns the model under-uses by default. Container queries, fluid type, AI-UI affordances (incl. command palette / cmd+K), animation & motion timing, perceived performance (skeleton, optimistic UI, LQIP), modern dark mode; plus dated defaults to avoid
-- `references/pencil-cli.md` — full `@pen.dev/cli` reference: install, agent mode, interactive mode, every flag, headless/CI workflows, auth troubleshooting, when CLI vs MCP. Preserves the no-auto-fall-back policy.
+
+Register and refinement passes:
+
+- `references/brand.md`, `references/product.md`: the two registers, with anti-references and register-specific colour and type moves
+- `references/typography.md`, `references/color-and-contrast.md`, `references/layout.md`, `references/motion-design.md`: depth behind the aesthetic foundation (type scale and tokens, OKLCH and contrast, rhythm and grids, motion tokens)
+- `references/cognitive-load.md`, `references/heuristics-scoring.md`, `references/design-eye.md`, `references/distinctiveness-checklist.md`: theory, critique scoring, the first-screenshot diagnostic, and the one-shot taste rubric
+- `references/amplify.md`, `references/soften.md`, `references/pare.md`, `references/delight.md`, `references/finalise.md`, `references/fortify.md`, `references/trim.md`, `references/port.md`, `references/onboard.md`, `references/extract.md`, `references/rewrite.md`, `references/interaction-design.md`, `references/ux-writing.md`: directional and finishing passes (bolder, quieter, simpler, delight, final polish, production-readiness, performance, cross-context port, onboarding, extraction into components and tokens, copy rewrite, component states, UX writing)
+
+Worked examples (read on demand, illustrative only):
+
 - `assets/examples/example-login-screen.md` — worked example: greenfield design from prompt
-- `assets/examples/example-import-library.md` — worked example: importing a `.lib.pen` and instantiating its components
+- `assets/examples/example-import-library.md` — worked example: using a `.lib.pen` library and instantiating its components
 - `assets/examples/example-scaffold-system.md` — worked example: scaffolding `design-system/` into a fresh project
-- `assets/examples/example-error-screen.md` — worked example: 404 + offline page pair using `get_variables`/`set_variables` and a shared lockup
+- `assets/examples/example-error-screen.md` — worked example: 404 + offline page pair using `GetVariables`/`SetVariables` and a shared lockup
 - `assets/examples/example-form-flow.md` — worked example: multi-step signup with email verification across three sibling frames
 - `assets/examples/example-component-deep-dive.md` — worked example: full read→understand→instantiate cycle using an existing card component (slot fill, nested path, state variant)
-- `assets/examples/example-style-selection.md`: worked example: catalogue (style + palette + fonts) → `set_variables` MCP → `tokens.md` commit → starter components matching the chosen style
+- `assets/examples/example-style-selection.md`: worked example: catalogue (style + palette + fonts) → `SetVariables` → `tokens.md` commit → starter components matching the chosen style
 - `assets/examples/example-settings-page.md`: worked example: settings page with sidebar nav, autosave defaults, explicit-save for high-stakes (Billing), validation, dirty state
 - `assets/examples/example-dashboard.md`: worked example: dashboard with KPI cards, chart tile, recent-activity table, proper hierarchy
 - `assets/examples/example-marketing-page.md`: worked example: marketing page that avoids the three-card grid (asymmetric hero, alternating image-text or bento features, three-tier pricing, avatar-grid testimonials)
@@ -611,6 +615,4 @@ The Pen MCP tool names (`get_editor_state`, `batch_design`, etc.) are identical 
 - `assets/examples/example-component-variants.md`: worked example: complete Button component family (Primary / Secondary / Destructive / Ghost / IconOnly variants × 7 states each) with theme-axis state authoring
 - `assets/examples/example-pricing-table.md`: worked example: three-tier pricing with highlighted recommended tier (coloured border + badge + layered shadow), two-role colour, mobile stack
 - `assets/examples/example-file-cover-and-sections.md`: worked example: setting up a fresh `.pen` with Cover frame at origin, section regions (Source of Truth / Build Ready / UX States / Exploration / Archive), hierarchical naming for multi-screen flows
-- `references/codex-tools.md`, `references/gemini-tools.md`, `references/copilot-tools.md` — platform tool-name mappings
-- `assets/design-system/`: optional reference templates users can copy and customise to document their own project's design system. Current templates: `README.md`, `CUSTOMISING.md`, `visual-style.md`, `accessibility.md`, `empty-states.md`, `file-architecture.md`, `forms.md`, `micro-interactions.md`, `navigation.md`, `onboarding.md`, `search.md`. These are not read or applied by the skill automatically — they exist for users who want a starting structure for their `design-system/` folder.
-- `assets/examples/` — worked walkthroughs the agent loads on demand (greenfield design, library import, scaffolding, error screens, multi-step form flows)
+- `assets/design-system/`: optional reference templates users can copy and customise to document their own project's design system. Shipped templates: `README.md`, `CUSTOMISING.md`, `visual-style.md`, `accessibility.md`, `empty-states.md`, `file-architecture.md`, `forms.md`, `micro-interactions.md`, `navigation.md`, `onboarding.md`, `search.md`. These are not read or applied by the skill automatically — they exist for users who want a starting structure for their `design-system/` folder.

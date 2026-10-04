@@ -8,11 +8,11 @@ This example shows the agent setting up a fresh `.pen` per the file-architecture
 
 ---
 
+> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+
 ## Step 1: Read context
 
-```js
-get_editor_state();
-```
+Run the runtime entry protocol: list the tools, call `get_app_state()`, then `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`. Say which file you are editing. Code blocks in this walkthrough are `execute` snippets; each call also carries the document's `filePath`.
 
 The agent reads `assets/design-system/file-architecture.md` (project's file-architecture commitments), `visual-style.md`, and `tokens.md`. Loads `references/file-architecture.md` (the canonical Cover frame, section regions, hierarchical naming reference).
 
@@ -21,63 +21,39 @@ The agent reads `assets/design-system/file-architecture.md` (project's file-arch
 The Cover frame lives at canvas origin (0, 0). Subsequent sections lay out below or to the right.
 
 ```js
-find_empty_space_on_canvas({ documentId, width: 1440, height: 900 });
+Print(FindEmptySpace({ width: 800, height: 600 }))
 ```
 
-For a fresh `.pen`, this returns (0, 0). Build the Cover there.
+For a fresh `.pen`, this returns (0, 0). Build the Cover there; the Cover is the one frame placed at explicit coordinates instead of from `FindEmptySpace`.
 
 ## Step 3: Build the Cover frame
 
 Per `references/file-architecture.md` § Cover frame template: every `.pen` opens with a top-level `Cover` frame at canvas origin containing file owner, status, version, last updated, scope, and links.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Cover",
-        context: "File operating manual: owner, status, version, scope, links.",
-        size: { width: 800, height: 600 },
-        position: { x: 0, y: 0 },
-        layout: { direction: "column", padding: 48, gap: 24 },
-        fill: "$surface",
-        children: [
-          { type: "text", name: "FileTitle", text: "Customer portal redesign", fontFamily: "$fontDisplay", fontWeight: "$fontWeightBold", fontSize: 48 },
-          { type: "frame", name: "Meta", layout: { direction: "row", gap: 32 }, children: [
-            { type: "frame", name: "MetaItem_Owner", children: [
-              { type: "text", text: "Owner", color: "$textSecondary" },
-              { type: "text", text: "<Designer Name>" },
-            ]},
-            { type: "frame", name: "MetaItem_Status", children: [
-              { type: "text", text: "Status", color: "$textSecondary" },
-              { type: "text", text: "In design" },
-            ]},
-            { type: "frame", name: "MetaItem_Version", children: [
-              { type: "text", text: "Version", color: "$textSecondary" },
-              { type: "text", text: "0.1" },
-            ]},
-            { type: "frame", name: "MetaItem_Updated", children: [
-              { type: "text", text: "Last updated", color: "$textSecondary" },
-              { type: "text", text: "<YYYY-MM-DD>" },
-            ]},
-          ]},
-          { type: "frame", name: "Scope", children: [
-            { type: "text", text: "Scope", color: "$textSecondary" },
-            { type: "text", text: "In: customer-facing dashboard, billing, profile, support entry. Out: admin panels (separate file)." },
-          ]},
-          { type: "frame", name: "Links", children: [
-            { type: "text", text: "Links", color: "$textSecondary" },
-            { type: "text", text: "Brief: <link>. Linear: <link>. Prototype: <link>. Design system: design-system.lib.pen." },
-          ]},
-        ],
-      },
-    },
-  ],
-});
+cover=Insert(document, { type: "frame", name: "Cover", layout: "vertical", gap: 24, padding: 48, width: 800, height: 600, x: 0, y: 0, context: "File operating manual: owner, status, version, scope, links.", fill: "$surface", placeholder: true, clip: true })
+Insert(cover, { type: "text", name: "FileTitle", fontFamily: "$fontDisplay", fontWeight: "$fontWeightBold", fontSize: 48, content: "Customer portal redesign", fill: "$textPrimary" })
+meta=Insert(cover, { type: "frame", name: "Meta", layout: "horizontal", gap: 32 })
+metaItemOwner=Insert(meta, { type: "frame", name: "MetaItem_Owner" })
+Insert(metaItemOwner, { type: "text", name: "Owner", content: "Owner", fill: "$textSecondary" })
+Insert(metaItemOwner, { type: "text", name: "DesignerName", content: "<Designer Name>", fill: "$textPrimary" })
+metaItemStatus=Insert(meta, { type: "frame", name: "MetaItem_Status" })
+Insert(metaItemStatus, { type: "text", name: "Status", content: "Status", fill: "$textSecondary" })
+Insert(metaItemStatus, { type: "text", name: "InDesign", content: "In design", fill: "$textPrimary" })
+metaItemVersion=Insert(meta, { type: "frame", name: "MetaItem_Version" })
+Insert(metaItemVersion, { type: "text", name: "Version", content: "Version", fill: "$textSecondary" })
+Insert(metaItemVersion, { type: "text", name: "01", content: "0.1", fill: "$textPrimary" })
+metaItemUpdated=Insert(meta, { type: "frame", name: "MetaItem_Updated" })
+Insert(metaItemUpdated, { type: "text", name: "LastUpdated", content: "Last updated", fill: "$textSecondary" })
+Insert(metaItemUpdated, { type: "text", name: "YYYYMMDD", content: "<YYYY-MM-DD>", fill: "$textPrimary" })
+scope=Insert(cover, { type: "frame", name: "Scope" })
+Insert(scope, { type: "text", name: "Scope", content: "Scope", fill: "$textSecondary" })
+Insert(scope, { type: "text", name: "InCustomerfacingDashboard", content: "In: customer-facing dashboard, billing, profile, support entry. Out: admin panels (separate file).", textGrowth: "fixed-width", width: "fill_container", fill: "$textPrimary" })
+links=Insert(cover, { type: "frame", name: "Links" })
+Insert(links, { type: "text", name: "Links", content: "Links", fill: "$textSecondary" })
+Insert(links, { type: "text", name: "BriefLinkLinear", content: "Brief: <link>. Linear: <link>. Prototype: <link>. Design system: design-system.lib.pen.", textGrowth: "fixed-width", width: "fill_container", fill: "$textPrimary" })
+Update(cover, { placeholder: false })
+TakeScreenshot([cover])
 ```
 
 The Cover takes about 30 seconds to scan; without it, no one (human or AI) can answer 'is this safe to build from?' in under 30 seconds.
@@ -99,73 +75,29 @@ Per `references/file-architecture.md` § Section regions: each `.pen` organises 
 The agent creates section header frames as visual anchors so the canvas reads intuitively. These aren't required per the schema; they're convention so the next agent recognises which region is which.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "_Section_SourceOfTruth",
-        context: "Visual anchor for the Source of Truth region. Build-ready, approved frames live here. Code generation reads from this region only.",
-        size: { width: 400, height: 60 },
-        position: { x: 0, y: 700 },
-        fill: "$surfaceMuted",
-        children: [
-          { type: "text", text: "Source of Truth", fontFamily: "$fontDisplay", fontWeight: "$fontWeightSemiBold" },
-        ],
-      },
-    },
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "_Section_BuildReady",
-        context: "Visual anchor for the Build Ready region. Current iteration in flight; about to be promoted to Source of Truth.",
-        position: { x: 0, y: 2000 },
-        // ... similar shape
-      },
-    },
-    // Repeat for UXStates, Responsive, Exploration, Archive
-  ],
-});
+const regions = [["SourceOfTruth", "Source of Truth", 700, "Build-ready, approved frames live here. Code generation reads from this region only."], ["BuildReady", "Build Ready", 2000, "Current iteration in flight; about to be promoted to Source of Truth."], ["UXStates", "UX States", 3300, "State matrices and fault-state screens."], ["Responsive", "Responsive", 4600, "Per-breakpoint companions."], ["Exploration", "Exploration", 5900, "Drafts and rejected directions. Never build from this region."], ["Archive", "Archive", 7200, "Superseded designs, kept for reference."]]
+for (const [key, label, y, note] of regions) {
+  anchor=Insert(document, { type: "frame", name: "_Section_" + key, x: 0, y, width: 400, height: 60, layout: "horizontal", alignItems: "center", padding: [0, 16], fill: "$surfaceMuted", context: "Visual anchor for the " + label + " region. " + note })
+  Insert(anchor, { type: "text", name: "RegionLabel", content: label, fontFamily: "$fontDisplay", fontWeight: "600", fill: "$textPrimary" })
+}
+TakeScreenshot(["document"])
 ```
 
-The agent uses `find_empty_space_on_canvas` between regions to honour the layout. Never place an Exploration frame in the Source of Truth region.
+The agent uses `FindEmptySpace` between regions to honour the layout. Never place an Exploration frame in the Source of Truth region.
 
 ## Step 5: Add the first Source of Truth frame
 
 Now the agent adds the first design under Source of Truth. For a multi-screen flow, use hierarchical naming per `references/file-architecture.md` § Hierarchical naming patterns: `[Area] / [Flow] / [Step] / [Screen] / [State] / [Breakpoint]`.
 
 ```js
-find_empty_space_on_canvas({
-  documentId,
-  width: 1440,
-  height: 900,
-  preferRegion: { x: 0, y: 760, w: 4000, h: 1200 }, // Source of Truth row
-});
+anchor="ID_OF_ANCHOR"
+pos=FindEmptySpace({ width: 1440, height: 900, direction: "bottom", padding: 40, nodeId: anchor })
 ```
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Customer / Dashboard / Default / Desktop",
-        context: "Customer dashboard, default state, desktop breakpoint. Source of Truth.",
-        position: { x: 0, y: 800 },
-        size: { width: 1440, height: 900 },
-        // ... dashboard content
-      },
-    },
-  ],
-});
+customerDashboardDefaultDesktop=Insert(document, { type: "frame", name: "Customer / Dashboard / Default / Desktop", width: 1440, height: 900, x: 0, y: 800, context: "Customer dashboard, default state, desktop breakpoint. Source of Truth.", placeholder: true, clip: true })
+Update(customerDashboardDefaultDesktop, { placeholder: false })
+TakeScreenshot([customerDashboardDefaultDesktop])
 ```
 
 The slash-delimited name is allowed in the `name` field. Slashes are forbidden in `id` (the schema rejects them).
@@ -175,51 +107,18 @@ The slash-delimited name is allowed in the `name` field. Slashes are forbidden i
 For a flow that crosses multiple screens, each screen is a sibling top-level frame:
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Customer / Billing / 01 / SelectPlan / Default / Desktop",
-        position: { x: 0, y: 1750 },
-        size: { width: 1440, height: 900 },
-      },
-    },
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Customer / Billing / 02 / EnterPayment / Default / Desktop",
-        position: { x: 1500, y: 1750 },
-        size: { width: 1440, height: 900 },
-      },
-    },
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Customer / Billing / 03 / Confirm / Default / Desktop",
-        position: { x: 3000, y: 1750 },
-        size: { width: 1440, height: 900 },
-      },
-    },
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Customer / Billing / 03 / Confirm / ValidationError / Desktop",
-        position: { x: 3000, y: 2700 },
-        size: { width: 1440, height: 900 },
-      },
-    },
-  ],
-});
+customerBilling01SelectPlanDefaultDesktop=Insert(document, { type: "frame", name: "Customer / Billing / 01 / SelectPlan / Default / Desktop", width: 1440, height: 900, x: 0, y: 1750, placeholder: true, clip: true })
+customerBilling02EnterPaymentDefaultDesktop=Insert(document, { type: "frame", name: "Customer / Billing / 02 / EnterPayment / Default / Desktop", width: 1440, height: 900, x: 1500, y: 1750, placeholder: true, clip: true })
+customerBilling03ConfirmDefaultDesktop=Insert(document, { type: "frame", name: "Customer / Billing / 03 / Confirm / Default / Desktop", width: 1440, height: 900, x: 3000, y: 1750, placeholder: true, clip: true })
+customerBilling03ConfirmValidationErrorDesktop=Insert(document, { type: "frame", name: "Customer / Billing / 03 / Confirm / ValidationError / Desktop", width: 1440, height: 900, x: 3000, y: 2700, placeholder: true, clip: true })
+Update(customerBilling01SelectPlanDefaultDesktop, { placeholder: false })
+TakeScreenshot([customerBilling01SelectPlanDefaultDesktop])
+Update(customerBilling02EnterPaymentDefaultDesktop, { placeholder: false })
+TakeScreenshot([customerBilling02EnterPaymentDefaultDesktop])
+Update(customerBilling03ConfirmDefaultDesktop, { placeholder: false })
+TakeScreenshot([customerBilling03ConfirmDefaultDesktop])
+Update(customerBilling03ConfirmValidationErrorDesktop, { placeholder: false })
+TakeScreenshot([customerBilling03ConfirmValidationErrorDesktop])
 ```
 
 The naming carries: Area (Customer), Flow (Billing), Step (01, 02, 03), Screen (SelectPlan, EnterPayment, Confirm), State (Default, ValidationError), Breakpoint (Desktop).
@@ -229,22 +128,9 @@ The naming carries: Area (Customer), Flow (Billing), Step (01, 02, 03), Screen (
 When the agent (or designer) wants to try an alternative approach, the work goes in the Exploration region, far from Source of Truth.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Customer / Billing / 01 / SelectPlan / Exploration_Bento_v1",
-        context: "Exploration: Bento-style plan selector instead of the three-card layout. Status: draft, do not generate code from this frame.",
-        position: { x: 8000, y: 1750 },
-        size: { width: 1440, height: 900 },
-      },
-    },
-  ],
-});
+customerBilling01SelectPlanExplorationBentov1=Insert(document, { type: "frame", name: "Customer / Billing / 01 / SelectPlan / Exploration_Bento_v1", width: 1440, height: 900, x: 8000, y: 1750, context: "Exploration: Bento-style plan selector instead of the three-card layout. Status: draft, do not generate code from this frame.", placeholder: true, clip: true })
+Update(customerBilling01SelectPlanExplorationBentov1, { placeholder: false })
+TakeScreenshot([customerBilling01SelectPlanExplorationBentov1])
 ```
 
 If the exploration gets promoted, the agent moves the frame into the Source of Truth region (reposition; rename to drop the `Exploration_` suffix). Don't dual-track once promoted.
@@ -254,25 +140,9 @@ If the exploration gets promoted, the agent moves the frame into the Source of T
 Per the section convention, state matrices for each surface live in the UX States region.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Customer / Dashboard / States",
-        context: "State matrix for the Customer Dashboard: Default, Loading, Empty, Error, NoPermission.",
-        position: { x: 0, y: 3000 },
-        layout: { direction: "row", gap: 32 },
-        children: [
-          // Sibling sub-frames per state
-        ],
-      },
-    },
-  ],
-});
+customerDashboardStates=Insert(document, { type: "frame", name: "Customer / Dashboard / States", layout: "horizontal", gap: 32, x: 0, y: 3000, context: "State matrix for the Customer Dashboard: Default, Loading, Empty, Error, NoPermission.", placeholder: true, clip: true })
+Update(customerDashboardStates, { placeholder: false })
+TakeScreenshot([customerDashboardStates])
 ```
 
 ## Step 9: Component status workflow
@@ -292,12 +162,12 @@ Walk through the file:
 1. Cover frame at (0, 0) with all required fields populated.
 2. Section regions present and used (Source of Truth, Build Ready, etc.).
 3. Hierarchical naming applied to multi-screen flows.
-4. `design-system.lib.pen` listed in `imports`.
+4. `design-system.lib.pen` attached to the document (Libraries tab in the app), if the project uses one.
 5. No Exploration frames in the Source of Truth region.
 6. Components carry status in `context`.
 
 ```js
-get_screenshot({ documentId, nodeId: "<canvas-root-id>" });
+TakeScreenshot(["document"])
 ```
 
 The full canvas screenshot shows the regions visually. Cover top-left, Source of Truth in row 1, Build Ready in row 2, etc.

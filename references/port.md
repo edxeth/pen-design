@@ -16,9 +16,9 @@ For per-register depth on responsive behaviour, see [brand.md](brand.md) and [pr
 
 Before mutating, list the variation matrix the design has to survive.
 
-1. **Breakpoints declared.** Which breakpoints exist? The standard four are 320 (small mobile), 768 (tablet), 1280 (desktop), 1920 (wide). Some products add 1024 (small desktop) and/or 1440. Check `get_variables` for declared breakpoint tokens.
-2. **Theme axes declared.** Run `get_variables` to see which theme axes are live. `mode` (light/dark) is usually present; `density` (compact/comfortable/spacious) and `state` (default/hover/focus/etc) may or may not be.
-3. **Screenshots at each axis.** Run `get_screenshot` on the top-level frame, once per breakpoint, once per mode. For a design with light + dark and four breakpoints, that's eight screenshots. Inspect each one for failures.
+1. **Breakpoints declared.** Which breakpoints exist? The standard four are 320 (small mobile), 768 (tablet), 1280 (desktop), 1920 (wide). Some products add 1024 (small desktop) and/or 1440. Check `GetVariables` for declared breakpoint tokens.
+2. **Theme axes declared.** Run `GetVariables` to see which theme axes are live. `mode` (light/dark) is usually present; `density` (compact/comfortable/spacious) and `state` (default/hover/focus/etc) may or may not be.
+3. **Screenshots at each axis.** Run `TakeScreenshot` on the top-level frame, once per breakpoint, once per mode. For a design with light + dark and four breakpoints, that's eight screenshots. Inspect each one for failures.
 4. **i18n stress.** What does the layout do with realistic German or Hungarian copy? RTL flip behaves?
 5. **`prefers-*` adaptation.** Is there a designed fallback for `prefers-reduced-motion`? For `prefers-contrast`? For `prefers-reduced-transparency`?
 
@@ -39,16 +39,18 @@ The discipline: a *responsive* design that's just a single column with `display:
 
 ### Breakpoint behaviour
 
-Pencil's responsive model: declare breakpoint tokens via `set_variables`, then bind frames to those tokens via `width: "fill_container(max-WIDTHpx)"` patterns. The standard four work for most products:
+Pen's responsive model is one frame per breakpoint, sharing components and variables. Percentages are not supported. Declare breakpoint widths as `number` variables so frames and notes reference one source. The standard four work for most products:
 
-```
-set_variables({
-  "bpSm": { mode: { light: "320px", dark: "320px" } },
-  "bpMd": { mode: { light: "768px", dark: "768px" } },
-  "bpLg": { mode: { light: "1280px", dark: "1280px" } },
-  "bpXl": { mode: { light: "1920px", dark: "1920px" } }
+```js
+SetVariables({
+  bpSm: { type: "number", value: 320 },
+  bpMd: { type: "number", value: 768 },
+  bpLg: { type: "number", value: 1280 },
+  bpXl: { type: "number", value: 1920 }
 })
 ```
+
+Read `Print(GetVariables())` first and skip names that already exist. Then give each breakpoint frame `width: "$bpMd"` and so on.
 
 Design at the smallest breakpoint first and expand. Mobile-first sizing avoids the common failure of *"designed at desktop, broken at mobile"*. The reverse is rarer: designs that work at mobile tend to expand cleanly to desktop.
 
@@ -60,11 +62,11 @@ See [layout.md](layout.md) for the working layout patterns at each breakpoint.
 
 Touch interactions need a 44x44px minimum target. Mouse interactions can use smaller hit areas. The mobile port is where this rule lands.
 
-Pencil supports the *"visual icon, larger tap target"* pattern via a sibling frame:
+Pen supports the *"visual icon, larger tap target"* pattern via a sibling frame:
 
 ```
 Update("<iconButton>", { width: 24, height: 24 })
-T1=Insert("iconButton", { type: "frame", x: -10, y: -10, width: 44, height: 44, fill: "transparent", role: "button" })
+T1=Insert("iconButton", { type: "frame", x: -10, y: -10, width: 44, height: 44, fill: "transparent", metadata: { type: "interactive", aria: { role: "button" } } })
 ```
 
 Apply at minimum to:
@@ -91,30 +93,37 @@ Every colour variable carries both light and dark values from declaration (SKILL
 
 Port the design under both modes from the same `.pen` file:
 
-- Declare the `mode` theme axis on the document root via `set_variables` with themed values.
-- For per-frame mode-specific rendering: `Update("<frameId>", { theme: { mode: "dark" } })`. Use this for screenshots and for surfaces that should always render in a specific mode (a dark hero on a brand site that lives inside a light product).
+- Declare the `mode` theme axis by passing themed values to `SetVariables`; the axis registers automatically.
+- For per-frame mode-specific rendering: `Update(frameId, { theme: { mode: "dark" } })`. Use this for screenshots and for surfaces that should always render in a specific mode (a dark hero on a brand site that lives inside a light product).
 - Inspect both modes for the common dark-mode failures listed in [color-and-contrast.md](color-and-contrast.md): borders that disappear, accents that glow, body text that's too white, missing line-height bump on light-on-dark.
 
 ### Density adaptation
 
-If the product has compact / comfortable / spacious modes (Linear's density toggle, Notion's spacing options), declare it as a theme axis:
+If the product has compact / comfortable / spacious modes (Linear's density toggle, Notion's spacing options), declare it as a theme axis by passing themed values (the `density` axis registers automatically):
 
-```
-set_variables({
-  "density": { value: "comfortable", themes: { density: ["compact", "comfortable", "spacious"] } },
-  "rowPadding": { mode: { density: { compact: 4, comfortable: 8, spacious: 16 } } },
-  "rowGap": { mode: { density: { compact: 2, comfortable: 4, spacious: 8 } } }
+```js
+SetVariables({
+  rowPadding: { type: "number", value: [
+    { value: 4, theme: { density: "compact" } },
+    { value: 8, theme: { density: "comfortable" } },
+    { value: 16, theme: { density: "spacious" } }
+  ] },
+  rowGap: { type: "number", value: [
+    { value: 2, theme: { density: "compact" } },
+    { value: 4, theme: { density: "comfortable" } },
+    { value: 8, theme: { density: "spacious" } }
+  ] }
 })
 ```
 
-Then frames reference `$rowPadding` and `$rowGap`; switching density becomes a single theme update. Most products don't need this; products that do usually need it across the whole surface, not just one component.
+Then frames reference `$rowPadding` and `$rowGap`; switching density becomes a single theme update on the frame (`Update(frameId, { theme: { density: "compact" } })`). Most products don't need this; products that do usually need it across the whole surface, not just one component.
 
 ### i18n
 
 Test the layout with realistic non-English content. The two stress tests:
 
 - **Length expansion.** German runs 30–50% longer than English. Hungarian, Finnish, and Polish similar. Replace dummy text with a real translation sample for one screenshot per surface; verify the layout absorbs the expansion without breaking.
-- **RTL flip.** Hebrew and Arabic flip the entire layout horizontally. Pencil supports this via the `direction` property on frames. Render the surface in RTL for at least one screenshot per major view; check that icons pointing left or right got flipped, controls reversed, alignment held.
+- **RTL flip.** Hebrew and Arabic flip the entire layout horizontally. Pen supports this via the `direction` property on frames. Render the surface in RTL for at least one screenshot per major view; check that icons pointing left or right got flipped, controls reversed, alignment held.
 
 Cross-link [accessibility.md](accessibility.md) § i18n and RTL for the deeper coverage.
 

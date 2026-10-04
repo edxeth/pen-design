@@ -120,6 +120,6 @@ See `empty-states.md` § Search results for the full copy template.
 - `accessibility.md`: keyboard shortcut documentation, screen reader announcement patterns.
 - `empty-states.md`: search result empty states.
 - `voice.md`: search-related microcopy (placeholder text, empty results, suggestion category labels).
-- `references/flows.md` (in the pencil-design skill): § Search flows (instant vs submit, results vs suggestions, URL state).
-- `references/layout-patterns.md` (in the pencil-design skill): § Settings pages (search-driven variant) and dashboard layouts.
-- `references/microcopy.md` (in the pencil-design skill): § Empty state copy.
+- `references/flows.md` (in the pen-design skill): § Search flows (instant vs submit, results vs suggestions, URL state).
+- `references/layout-patterns.md` (in the pen-design skill): § Settings pages (search-driven variant) and dashboard layouts.
+- `references/microcopy.md` (in the pen-design skill): § Empty state copy.

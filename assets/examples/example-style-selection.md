@@ -2,9 +2,9 @@
 
 User says:
 
-> *"Start a new pencil project for a developer-tools dashboard. Make it feel like Linear."*
+> *"Start a new pen.dev project for a developer-tools dashboard. Make it feel like Linear."*
 
-This example shows the full workflow the catalogues enable: read brief → pick style → pick palette recipe → pick font pairing → populate `tokens.md` → call `set_variables` MCP → record commitments in `visual-style.md` → scaffold starter components that match the picks. After this sequence, every subsequent design references `$tokens`, never literal hex.
+This example shows the full workflow the catalogues enable: read brief → pick style → pick palette recipe → pick font pairing → populate `tokens.md` → call `SetVariables` inside `execute` → record commitments in `visual-style.md` → scaffold starter components that match the picks. After this sequence, every subsequent design references `$tokens`, never literal hex.
 
 ---
 
@@ -61,18 +61,17 @@ From `references/font-pairings.md`:
 
 Weights to ship: Inter 400, 500, 600, 700; JetBrains Mono 400, 500.
 
-## Step 5: Open the document and inspect existing variables
+## Step 5: Confirm the document and inspect existing variables
 
-Before populating new tokens, the agent reads what already exists in the `.pen` file:
+Run the runtime entry protocol (tool list, `get_app_state()`, `read_skill()` with `pen-schema.md` and `execute.md`). The user has the new document open and active; say which file you are editing. Then read what already exists in the `.pen` file before populating new tokens:
 
 ```js
-get_editor_state()
-get_variables({ documentId: <doc-id> })
+Print(GetVariables())
 ```
 
-This returns the current variables (probably empty for a greenfield project) and the document's themes. The agent confirms the document declares `themes.mode: ["light", "dark"]` (or adds it if missing).
+This returns the current variables (probably empty for a greenfield project) and the declared theme axes. If the project already has tokens, they win: skip the names that exist and tell the user what you left alone. Passing a themed value to `SetVariables` registers the `mode` axis automatically, so there is nothing to declare on the document root.
 
-## Step 6: Populate `assets/design-system/tokens.md`
+## Step 6: Populate `design-system/tokens.md`
 
 The agent edits `tokens.md` to commit the chosen palette and fonts as semantic tokens. The hex values come from the Tailwind scales the agent looked up in step 3.
 
@@ -113,50 +112,28 @@ Updated `tokens.md` sections (showing only the rows the agent populates; the res
 
 Verify contrast: the agent checks each pair against APCA Lc 75 for body text (https://www.myndex.com/APCA/). Slate 900 on Slate 50 in light: passes. Slate 100 on Slate 950 in dark: passes. Indigo 400 on Slate 950: passes. Indigo 600 on Slate 50: passes. Document the result in `visual-style.md`.
 
-## Step 7: Mirror the tokens into the `.pen` file via `set_variables`
+## Step 7: Mirror the tokens into the `.pen` file via `SetVariables`
 
 ```js
-set_variables({
-  documentId: <doc-id>,
-  variables: [
-    {
-      name: "bg",
-      type: "color",
-      value: [
-        { value: "#f8fafc", theme: { mode: "light" } },
-        { value: "#020617", theme: { mode: "dark" } },
-      ],
-    },
-    {
-      name: "surface",
-      type: "color",
-      value: [
-        { value: "#ffffff", theme: { mode: "light" } },
-        { value: "#0f172a", theme: { mode: "dark" } },
-      ],
-    },
-    {
-      name: "accent",
-      type: "color",
-      value: [
-        { value: "#4f46e5", theme: { mode: "light" } },
-        { value: "#818cf8", theme: { mode: "dark" } },
-      ],
-    },
-    // ... continue for textPrimary, textSecondary, border, success, warning, danger, focusRing
-    {
-      name: "fontBody",
-      type: "string",
-      value: "Inter, sans-serif",
-    },
-    {
-      name: "fontMono",
-      type: "string",
-      value: "JetBrains Mono, monospace",
-    },
-  ],
-});
+const themed = (light, dark) => ({ type: "color", value: [{ value: light, theme: { mode: "light" } }, { value: dark, theme: { mode: "dark" } }] })
+SetVariables({
+  bg: themed("#f8fafc", "#020617"),
+  surface: themed("#ffffff", "#0f172a"),
+  accent: themed("#4f46e5", "#818cf8"),
+  textPrimary: themed("#0f172a", "#f1f5f9"),
+  textSecondary: themed("#475569", "#94a3b8"),
+  border: themed("#e2e8f0", "#1e293b"),
+  success: themed("#059669", "#34d399"),
+  warning: themed("#d97706", "#fbbf24"),
+  danger: themed("#dc2626", "#f87171"),
+  focusRing: themed("#4f46e5", "#818cf8"),
+  fontBody: { type: "string", value: "Inter" },
+  fontMono: { type: "string", value: "JetBrains Mono" },
+  fontWeightMedium: { type: "string", value: "500" }
+})
 ```
+
+One call declares every token (colour pairs plus the two font families), each with light and dark values where the value changes by mode. Only names that step 5 showed as absent are passed. The remaining rows from `tokens.md` (`surfaceElevated`, `borderMuted`, `textMuted`, `accentHover`, and the other font weights) go in the same way.
 
 After this call, the `.pen` file's `variables` section holds the same values as `tokens.md`. The agent has *one source of truth* (tokens.md) and the `.pen` mirrors it.
 
@@ -210,45 +187,23 @@ With tokens populated, the agent scaffolds the foundational components in a `.li
 - `Card`: uses `$surface`, `$surfaceElevated`, `$border`, plus a layered shadow (per the chosen style cues).
 - `Badge` (Success, Warning, Danger, Info): uses the corresponding state tokens.
 
-Example `batch_design` for the `Button.Primary`:
+Example `execute` snippet for `Button_Primary`. It builds into the library document (the user has opened it, so it is the active file you pass as `filePath`):
 
 ```js
-batch_design({
-  documentId: <doc-id>,
-  ops: [
-    {
-      op: "C",  // Create
-      parent: "<library-root-frame-id>",
-      node: {
-        type: "frame",
-        name: "Button_Primary",
-        reusable: true,
-        context: "Primary CTA button. Uses $accent, $accentHover. 40px height, 16px horizontal padding. Hover increases contrast (lighter accent in dark; darker accent in light). Focus ring uses $focusRing at 2px offset.",
-        layout: { direction: "row", align: "center", justify: "center", gap: 8 },
-        size: { height: 40, padding: { x: 16, y: 0 } },
-        fill: "$accent",
-        cornerRadius: 8,
-        children: [
-          {
-            type: "text",
-            text: "Button",
-            fontFamily: "$fontBody",
-            fontWeight: "$fontWeightMedium",
-            color: "$bg",  // contrast against $accent
-          }
-        ],
-      },
-    },
-    // ... Button_Secondary, Button_Ghost, Button_Destructive variants
-  ],
-});
+pos=FindEmptySpace({ width: 240, height: 120, padding: 80 })
+btn=Insert(document, { type: "frame", name: "Button_Primary", reusable: true, x: pos.x, y: pos.y, layout: "horizontal", alignItems: "center", justifyContent: "center", gap: 8, height: 40, padding: [0, 16], cornerRadius: 8, fill: "$accent", placeholder: true, context: "Primary CTA button. Uses $accent, $accentHover. 40px height, 16px horizontal padding. Hover increases contrast (lighter accent in dark; darker accent in light). Focus ring uses $focusRing at 2px." })
+Insert(btn, { type: "text", name: "Label", content: "Button", fontFamily: "$fontBody", fontWeight: "$fontWeightMedium", fill: "$bg" })
+Update(btn, { placeholder: false })
+TakeScreenshot([btn])
 ```
+
+The label color `$bg` is chosen for contrast against `$accent`. Build Button_Secondary, Button_Ghost, and Button_Destructive in the same way, one chunk each, with a screenshot after each. `$fontWeightMedium` is a string variable (`"500"`) declared with the other weights in step 7.
 
 Note: every fill, colour, and font reference is a `$token`, not a literal hex or string.
 
 ## Step 10: Verify with one screenshot
 
-Per `SKILL.md` § Verification ladder, take one screenshot of the starter components in both modes. Confirm:
+Take one screenshot of the starter components in both modes. Confirm:
 
 - The chosen style cues are visible (flat surfaces, tight letter-spacing, layered shadows).
 - The palette renders correctly in both modes.
@@ -256,9 +211,10 @@ Per `SKILL.md` § Verification ladder, take one screenshot of the starter compon
 - Components don't use any literal hex (the agent did its job).
 
 ```js
-get_screenshot({ documentId: <doc-id>, nodeId: "<library-root-frame-id>" });
-// In dark mode
-get_screenshot({ documentId: <doc-id>, nodeId: "<library-root-frame-id>", theme: { mode: "dark" } });
+libraryRootId="ID_OF_LIBRARY_ROOT"
+TakeScreenshot([libraryRootId])
+Update(libraryRootId, { theme: { mode: "dark" } })
+TakeScreenshot([libraryRootId])
 ```
 
 If the screenshots match the chosen style, hand back to the user with a one-paragraph summary:
@@ -273,9 +229,9 @@ The catalogues (style, palettes, fonts) are consulted *once* per project. After 
 
 ## Common mistakes to avoid
 
-- **Lifting hex codes from `references/colour-palettes.md` into `batch_design` directly.** The references file is a recipe menu, not a value source. Hex values belong in `tokens.md` and the `.pen` `variables`.
-- **Hard-coding font names in `batch_design`.** Same reason. Font names belong in `tokens.md` as `$fontBody`, `$fontMono`.
-- **Skipping the `set_variables` call.** Without mirroring tokens into the `.pen` variables, the design references resolve to nothing (or to defaults).
+- **Lifting hex codes from `references/colour-palettes.md` into `execute` snippets directly.** The references file is a recipe menu, not a value source. Hex values belong in `tokens.md` and the `.pen` `variables`.
+- **Hard-coding font names in `execute` snippets.** Same reason. Font names belong in `tokens.md` as `$fontBody`, `$fontMono`.
+- **Skipping the `SetVariables` call.** Without mirroring tokens into the `.pen` variables, the design references resolve to nothing (or to defaults).
 - **Skipping `visual-style.md`.** Without it, the next session's agent doesn't know what style was picked. The product loses coherence.
 - **Picking from the catalogues every session.** The catalogues are a one-time pick. After commitment, the agent reads `visual-style.md` and `tokens.md`.
 
@@ -286,7 +242,7 @@ The catalogues (style, palettes, fonts) are consulted *once* per project. After 
 - `references/font-pairings.md`: the menu of font pairings.
 - `references/industry-patterns.md`: per-industry recommendations.
 - `assets/design-system/visual-style.md`: the project commitment template.
-- `assets/design-system/tokens.md`: the project token template.
+- `design-system/tokens.md`: the project token template.
 - `references/composition-patterns.md`: when and how to extract starter components to a `.lib.pen`.
 - `references/iteration-patterns.md`: rescues when the chosen style isn't landing.
 - `SKILL.md` § Verification ladder: when to screenshot during this flow.

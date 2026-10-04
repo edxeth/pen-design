@@ -4,14 +4,20 @@ User says:
 
 > *"Design the main dashboard for our analytics SaaS. Show key metrics at the top, a trend chart in the middle, and recent activity below."*
 
-This example shows the agent reading project context, picking the dashboard layout, building the three tile types (KPI, chart, table), and verifying with one screenshot.
+This example shows the agent discovering the runtime and reading project context, picking the dashboard layout, building the three tile types (KPI, chart, table), and verifying with one screenshot.
 
 ---
+
+> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
 
 ## Step 1: Read context
 
 ```js
-get_editor_state();
+get_app_state()
+read_skill()
+read_skill({ path: "pen-schema.md" })
+read_skill({ path: "execute.md" })
+read_skill({ path: "guide/table.md" })
 ```
 
 The agent reads `assets/design-system/visual-style.md` (style + palette + fonts), `tokens.md` (token values), `navigation.md` (project commits sidebar + main), and `data-viz.md` (project's chart palette and library commitments).
@@ -37,39 +43,25 @@ Layout shortcut for dashboards (per `references/data-viz.md` § Dashboard tile s
 ## Step 3: Find canvas space and create the outer frame
 
 ```js
-find_empty_space_on_canvas({ documentId, width: 1440, height: 900 });
+pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })
+Print(pos)
 ```
 
-The MCP returns a position. Use it for the new top-level frame.
+`FindEmptySpace` returns a position. Note the numbers; later calls rebind them (`pos={ x: ..., y: ... }`). Use it for the new top-level frame.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Dashboard",
-        context: "Main dashboard route. Sidebar nav (left, 240px) + main content (right, scrollable). KPI row at top, chart tile mid-page, recent-activity table at the bottom.",
-        size: { width: 1440, height: 900 },
-        layout: { direction: "row" },
-        children: [
-          { type: "ref", componentId: "Sidebar", descendants: { "active": "Dashboard" } },
-          { type: "frame", name: "Main", layout: { direction: "column", padding: 32, gap: 24 }, children: [] }
-        ],
-      },
-    },
-  ],
-});
+pos={ x: 0, y: 0 }
+dash=Insert(document, { type: "frame", name: "Dashboard", x: pos.x, y: pos.y, width: 1440, height: 900, layout: "horizontal", fill: "$bg", clip: true, placeholder: true, context: "Main dashboard route. Sidebar nav (left, 240px) + main content (right). KPI row at top, chart tile mid-page, recent-activity table at the bottom." })
+sidebar=Insert(dash, { type: "ref", ref: "Sidebar", name: "Sidebar", height: "fill_container" })
+main=Insert(dash, { type: "frame", name: "Main", layout: "vertical", padding: 32, gap: 24, width: "fill_container", height: "fill_container" })
+TakeScreenshot([dash])
 ```
 
 ## Step 4: KPI cards (top row)
 
 Pick the metrics. For an analytics SaaS: Revenue, MRR, Active users, Churn. Four KPI cards across the top.
 
-Each KPI uses the `KPICard` component from `design-system.lib.pen`. Anatomy per `references/data-viz.md` § Dashboard tile shapes:
+Each KPI uses the `KPICard` component from `design-system.lib.pen` (its descendant keys below are placeholders; read the real component first). Anatomy per `references/data-viz.md` § Dashboard tile shapes:
 
 - Big-number value
 - Label (subtitle)
@@ -77,26 +69,13 @@ Each KPI uses the `KPICard` component from `design-system.lib.pen`. Anatomy per 
 - Sparkline (inline trend)
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<main-id>",
-      node: {
-        type: "frame",
-        name: "KPIRow",
-        layout: { direction: "row", gap: 16 },
-        children: [
-          { type: "ref", componentId: "KPICard", descendants: { value: "$1.24M", label: "Revenue (MTD)", delta: "+14%", deltaDirection: "up", sparkline: "<series>" } },
-          { type: "ref", componentId: "KPICard", descendants: { value: "$87K", label: "MRR", delta: "+5%", deltaDirection: "up", sparkline: "<series>" } },
-          { type: "ref", componentId: "KPICard", descendants: { value: "12,847", label: "Active users", delta: "+8%", deltaDirection: "up", sparkline: "<series>" } },
-          { type: "ref", componentId: "KPICard", descendants: { value: "2.1%", label: "Churn (30d)", delta: "-0.4%", deltaDirection: "down", sparkline: "<series>" } },
-        ],
-      },
-    },
-  ],
-});
+main="ID_OF_MAIN"
+kpiRow=Insert(main, { type: "frame", name: "KPIRow", layout: "horizontal", gap: 16, width: "fill_container" })
+const kpis = [["Revenue (MTD)", "$1.24M", "↑ +14%", "$success"], ["MRR", "$87K", "↑ +5%", "$success"], ["Active users", "12,847", "↑ +8%", "$success"], ["Churn (30d)", "2.1%", "↓ -0.4%", "$success"]]
+for (const [label, value, delta, tone] of kpis) {
+  card=Insert(kpiRow, { type: "ref", ref: "KPICard", name: "KPI_" + label, width: "fill_container", descendants: { Label: { content: label }, Value: { content: value }, Delta: { content: delta, fill: tone } } })
+}
+TakeScreenshot([kpiRow])
 ```
 
 Use `tabular-nums` on the value (numbers align across cards). The delta colours pair with shape: `↑` for up, `↓` for down, plus `$success` / `$danger` colour. Don't rely on colour alone (per `references/data-viz.md` § Pairing colour with shape).
@@ -107,31 +86,17 @@ Pick the chart per `references/data-viz.md` § The 25-chart selection matrix:
 - Trend over time? Line chart.
 - One or more series? Up to 5 lines on one chart; small multiples beyond that.
 
-Use a single line chart for monthly revenue trend. Optional second line for prior-period comparison.
+The selection matrix says line chart, but layout cannot place individual line points, so Pen builds a line as a `path` node (see `references/chart-anatomy.md`). This example uses a bar chart for the monthly trend, which layout builds cleanly. Choose the path-based line only when the data or the user demands it.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<main-id>",
-      node: {
-        type: "frame",
-        name: "ChartTile_Revenue",
-        context: "Revenue trend, monthly. Line chart, 12-month rolling window. Two series: current period (solid, $accent) and prior period (dashed, $textMuted). Skeleton with axis hints during load. 320px height; 100% width.",
-        layout: { direction: "column", padding: 24, gap: 16 },
-        children: [
-          { type: "frame", name: "Header", children: [
-            { type: "text", name: "Title", text: "Revenue trend", fontFamily: "$fontDisplay", fontWeight: "$fontWeightSemiBold" },
-            { type: "text", name: "Subtitle", text: "Last 12 months", fontFamily: "$fontBody", color: "$textSecondary" },
-          ]},
-          { type: "ref", componentId: "LineChart", descendants: { series: "<data>", colour: "$accent" } },
-        ],
-      },
-    },
-  ],
-});
+main="ID_OF_MAIN"
+chartTile=Insert(main, { type: "frame", name: "ChartTile_Revenue", layout: "vertical", padding: 24, gap: 16, width: "fill_container", height: 320, fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8, context: "Monthly revenue, 12-month rolling window. Bar chart: current period in $accent. Skeleton with axis hints during load." })
+header=Insert(chartTile, { type: "frame", name: "Header", layout: "vertical", gap: 4, width: "fill_container" })
+Insert(header, { type: "text", name: "Title", content: "Revenue trend", fontFamily: "$fontDisplay", fontWeight: "600", fontSize: 16, fill: "$textPrimary" })
+Insert(header, { type: "text", name: "Subtitle", content: "Last 12 months", fontFamily: "$fontBody", fontSize: 13, fill: "$textSecondary" })
+bars=Insert(chartTile, { type: "frame", name: "Bars", layout: "horizontal", alignItems: "end", justifyContent: "space_between", gap: 8, width: "fill_container", height: "fill_container" })
+for (const h of [96, 104, 112, 108, 128, 140, 136, 152, 160, 172, 180, 196]) Insert(bars, { type: "frame", name: "Bar", width: "fill_container", height: h, cornerRadius: [2, 2, 0, 0], fill: "$accent" })
+TakeScreenshot([chartTile])
 ```
 
 Default chart styling (per `references/data-viz.md` § Default chart styling): minimal axes, light gridlines on the value axis only, direct labels at the line ends, tabular numerics on values.
@@ -141,23 +106,9 @@ Default chart styling (per `references/data-viz.md` § Default chart styling): m
 Use a `TableTile` component. Sortable headers, virtualised rows for long lists per `references/performance-design.md` § Virtualisation for long lists.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<main-id>",
-      node: {
-        type: "frame",
-        name: "ActivityTable",
-        context: "Recent activity, last 50 events. Columns: User, Action, Resource, Time. Sort by Time descending by default. Virtualised after 50 rows. Empty state when no activity.",
-        children: [
-          { type: "ref", componentId: "TableTile", descendants: { columns: "<spec>", rows: "<data>" } },
-        ],
-      },
-    },
-  ],
-});
+main="ID_OF_MAIN"
+table=Insert(main, { type: "ref", ref: "TableTile", name: "ActivityTable", width: "fill_container", context: "Recent activity, last 50 events. Columns: User, Action, Resource, Time. Sort by Time descending by default. Virtualised after 50 rows. Empty state when no activity." })
+TakeScreenshot([table])
 ```
 
 Time column uses absolute time on hover (relative time by default: '2 minutes ago'). Per `references/microcopy.md` § System status: 'Saved 2 minutes ago' beats 'Up to date'.
@@ -174,8 +125,11 @@ Per `references/states.md` § Component states matrix and § Loading taxonomy:
 ## Step 8: Verify with one screenshot
 
 ```js
-get_screenshot({ documentId, nodeId: "<dashboard-frame-id>" });
-get_screenshot({ documentId, nodeId: "<dashboard-frame-id>", theme: { mode: "dark" } });
+dash="ID_OF_DASH"
+Update(dash, { placeholder: false })
+TakeScreenshot([dash])
+Update(dash, { theme: { mode: "dark" } })
+TakeScreenshot([dash])
 ```
 
 Confirm:
@@ -196,4 +150,4 @@ Hand back with one-paragraph summary.
 - `references/microcopy.md` § System status: time-based copy.
 - `references/performance-design.md` § Virtualisation: when to virtualise the activity table.
 - `assets/examples/example-data-visualization.md`: deeper example of a multi-chart dashboard.
-- `assets/design-system/data-viz.md`: project's chart palette commitments.
+- `design-system/data-viz.md`: project's chart palette commitments.

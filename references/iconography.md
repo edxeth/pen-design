@@ -2,9 +2,9 @@
 
 Icons are the smallest typography in the product. They sit beside labels, inside buttons, in chrome, in form fields, and they read at glance speeds. Pick the family once, commit to its stroke weight and corner language, and treat every icon decision as a typographic one.
 
-**What this file owns:** stroke weight per context, size relative to text, icon-only versus paired-with-text decisions, semantic icon conventions, decorative-versus-meaningful distinction, family consistency, custom-icon discipline, and the Pencil node types that carry icons into `.pen`.
+**What this file owns:** stroke weight per context, size relative to text, icon-only versus paired-with-text decisions, semantic icon conventions, decorative-versus-meaningful distinction, family consistency, custom-icon discipline, and the Pen node types that carry icons into `.pen`.
 
-**What this file does NOT own:** the project's chosen icon family (Phosphor, Lucide, Material Symbols, Heroicons, Tabler, SF Symbols). That commitment lives in [`assets/design-system/iconography.md`](../assets/design-system/iconography.md). Component-internal icon placement (button-internal, input-internal, list-row trailing) is in [`assets/design-system/components.md`](../assets/design-system/components.md). ARIA patterns for icon accessibility are detailed in [`accessibility.md`](accessibility.md). Optical sizing relative to text is cross-referenced in [`visual-hierarchy.md`](visual-hierarchy.md).
+**What this file does NOT own:** the project's chosen icon family (Phosphor, Lucide, Material Symbols, Heroicons, Tabler, SF Symbols). That commitment lives in `design-system/iconography.md` (in your project). Component-internal icon placement (button-internal, input-internal, list-row trailing) is in `design-system/components.md` (in your project). ARIA patterns for icon accessibility are detailed in [`accessibility.md`](accessibility.md). Optical sizing relative to text is cross-referenced in [`visual-hierarchy.md`](visual-hierarchy.md).
 
 ## When to load this file
 
@@ -95,14 +95,16 @@ Sometimes the chosen library doesn't have what you need: a brand-specific catego
 - **Provide variants for hover/active states if the library does.** Phosphor ships six weights including duotone and fill; if your custom icons need to express the same states, design the fill variant alongside the outline.
 - **Don't custom-illustrate semantic icons.** A custom warning triangle that doesn't read as the convention warning triangle is just confusing. Use the library's warning icon and reserve custom illustration work for brand-specific categories.
 
-## Pencil expression
+## Pen expression
 
-Pencil represents icons via two node types:
+Pen represents icons in two ways:
 
-- **`icon_font`**: an icon from a font-based icon set (Lucide, Material Symbols, Phosphor, Feather). Prefer this for any standard-library icon. Properties: `name` (the icon's identifier in its family, e.g. `chevron-right`), `weight` (when the family supports multiple weights, e.g. Phosphor's `thin` / `light` / `regular` / `bold` / `fill` / `duotone`), `size` (in px). The chosen family is documented at the project level so the renderer resolves the name correctly.
-- **`icon_image`**: an icon from a custom SVG or raster source. Reserve for brand marks, custom illustrations, and anything outside the chosen library.
+- **`icon` node**: an icon from a built-in icon library. Prefer this for any standard-library icon. Properties: `library` (`lucide`, `feather`, `Material Symbols Outlined`, `Material Symbols Rounded`, `Material Symbols Sharp`, or `phosphor`), `icon` (the icon's identifier in its family, e.g. `chevron-right`), `weight` (variable weight 100 to 700, only for libraries that support it), `width` and `height` (the icon scales to fit; there is no `fontSize`), and `fill` for color. The chosen family is documented at the project level so every agent picks from the same set.
+- **Imported SVG or image**: an icon from a custom SVG or raster source, imported through the app (SVG becomes editable path layers). Reserve for brand marks, custom illustrations, and anything outside the chosen library.
 
-Document the chosen library in the project's [`assets/design-system/iconography.md`](../assets/design-system/iconography.md) so every agent that touches the file picks from the same set. Include the family name, the default size, the default weight, and any size-to-weight rules ("16px renders thin; 20px and up renders regular").
+Icon names follow the current library build (Lucide uses shape-first names such as `circle-check`, `circle-alert`, `house`, `chart-bar`). If an `execute` call reports an unknown icon name, look it up in the library rather than guessing.
+
+Document the chosen library in the project's `design-system/iconography.md` (in your project) so every agent that touches the file picks from the same set. Include the family name, the default size, the default weight, and any size-to-weight rules ("16px renders thin; 20px and up renders regular").
 
 In `.pen`, an inline status icon beside text typically reads:
 
@@ -112,8 +114,8 @@ In `.pen`, an inline status icon beside text typically reads:
   "name": "Status_Saved",
   "context": "Inline status icon plus label. Icon is decorative; label is the announcement.",
   "children": [
-    { "type": "icon_font", "name": "CheckIcon", "context": "Decorative. aria-hidden=true." },
-    { "type": "text", "name": "StatusLabel", "text": "Saved" }
+    { "type": "icon", "name": "CheckIcon", "library": "lucide", "icon": "circle-check", "width": 16, "height": 16, "fill": "$success", "context": "Decorative. aria-hidden=true." },
+    { "type": "text", "name": "StatusLabel", "content": "Saved", "fill": "$text-primary" }
   ]
 }
 ```
@@ -149,7 +151,7 @@ These read as icon-blind designs and should be fixed in passing:
 
 - [`accessibility.md`](accessibility.md): `aria-hidden`, `aria-label`, semantic icon patterns, RTL flip for directional icons.
 - [`visual-hierarchy.md`](visual-hierarchy.md): icon size relative to text, optical weight, micro-whitespace between icon and label.
-- [`assets/design-system/iconography.md`](../assets/design-system/iconography.md): the project's chosen icon family, default size, default weight.
-- [`assets/design-system/components.md`](../assets/design-system/components.md): component-internal icon placement (button-internal, input chrome, list-row trailing).
+- `design-system/iconography.md` (in your project): the project's chosen icon family, default size, default weight.
+- `design-system/components.md` (in your project): component-internal icon placement (button-internal, input chrome, list-row trailing).
 - [`forms.md`](forms.md): form-field leading/trailing icons, validation icons, error icon pairing.
-- [`pen-schema.md`](pen-schema.md): the `icon_font` and `icon_image` node types in the `.pen` schema.
+- The runtime schema (`read_skill({ path: "pen-schema.md" })`): the `icon` node type.

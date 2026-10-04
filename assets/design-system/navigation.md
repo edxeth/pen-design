@@ -137,9 +137,9 @@ Before declaring nav done:
 
 ## See also
 
-- `references/layout-patterns.md` (in the pencil-design skill): § Dashboard layouts, § Settings pages, § List-detail layouts.
-- `references/mobile-patterns.md` (in the pencil-design skill): § Tab bars, § Native conventions per platform.
-- `references/flows.md` (in the pencil-design skill): § Back-stack & navigation model, § Deep links & shareable URLs.
+- `references/layout-patterns.md` (in the pen-design skill): § Dashboard layouts, § Settings pages, § List-detail layouts.
+- `references/mobile-patterns.md` (in the pen-design skill): § Tab bars, § Native conventions per platform.
+- `references/flows.md` (in the pen-design skill): § Back-stack & navigation model, § Deep links & shareable URLs.
 - `search.md`: project's search pattern (often a primary nav entry).
 - `accessibility.md`: keyboard nav, focus management, skip links.
 - `tokens.md`: nav-related colour and spacing tokens.

@@ -2,7 +2,7 @@
 
 Per-surface empty-state catalogue. The agent reads this when designing any surface that can render with no data, no matches, no permission, or after the user's cleared everything out.
 
-This file extends [`states.md`](states.md) § Empty-state copy variants and [`voice.md`](voice.md) § Empty states. The pencil-design skill's `references/states.md` § Empty state taxonomy distinguishes four kinds: first-use, no-results, no-permission, post-action. This file maps each kind to specific copy and visual treatment for every primary surface in the project.
+This file extends `design-system/states.md` § Empty-state copy variants and `design-system/voice.md` § Empty states. The pen-design skill's `references/states.md` § Empty state taxonomy distinguishes four kinds: first-use, no-results, no-permission, post-action. This file maps each kind to specific copy and visual treatment for every primary surface in the project.
 
 The catalogue here is the project's commitment. The taxonomy itself lives in the skill, so don't restate it; record the surface-specific copy here.
 
@@ -18,7 +18,7 @@ EmptyState (centred in the empty container)
 └── Primary CTA (omit on post-action)
 ```
 
-Spacing is fixed by the `EmptyState` component in [`components.md`](components.md). Don't override the internal padding per surface; the centred container already handles it.
+Spacing is fixed by the `EmptyState` component in `design-system/components.md`. Don't override the internal padding per surface; the centred container already handles it.
 
 Illustration approach for this project: `<custom illustration per surface | system icon $iconXl in $textMuted | small illustration in muted brand colour>`.
 
@@ -84,9 +84,9 @@ Whichever route you pick, stay consistent across surfaces. Mixing custom illustr
 
 ## See also
 
-- [`states.md`](states.md): the empty-state taxonomy this file extends (first-use, no-results, no-permission, post-action).
-- [`voice.md`](voice.md): the copy tone and length rules.
-- [`tokens.md`](tokens.md): `$iconXl`, `$textMuted`, `$textXl` values.
-- [`iconography.md`](iconography.md): the icon family choice.
-- `references/states.md` (in the pencil-design skill): the canonical empty-state taxonomy.
-- `references/microcopy.md` (in the pencil-design skill): § Empty state copy patterns.
+- `design-system/states.md`: the empty-state taxonomy this file extends (first-use, no-results, no-permission, post-action).
+- `design-system/voice.md`: the copy tone and length rules.
+- `design-system/tokens.md`: `$iconXl`, `$textMuted`, `$textXl` values.
+- `design-system/iconography.md`: the icon family choice.
+- `references/states.md` (in the pen-design skill): the canonical empty-state taxonomy.
+- `references/microcopy.md` (in the pen-design skill): § Empty state copy patterns.

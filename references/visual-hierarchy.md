@@ -4,7 +4,7 @@ What makes a design *land*. The pattern of which elements lead, which support, w
 
 **What this file owns:** the six levers (size, weight, colour, position, spacing, motion), primary/secondary/tertiary order, eye-flow patterns (F / Z / Gutenberg / centre), reading order discipline, whitespace as a tool, composition principles (rule of thirds, golden ratio, optical centre, visual weight balance), symmetry vs asymmetry strategy, density calibration.
 
-**What this file does NOT own:** specific layout archetypes (hero variations, feature sections, dashboard layouts). That's `layout-patterns.md` (when scaffolded). The token system that backs the type and colour hierarchies. That's [`assets/design-system/tokens.md`](../assets/design-system/tokens.md). The mechanics of an element gaining contrast on hover. That's [`interactions.md`](interactions.md).
+**What this file does NOT own:** specific layout archetypes (hero variations, feature sections, dashboard layouts). That's `layout-patterns.md` (when scaffolded). The token system that backs the type and colour hierarchies. That's `design-system/tokens.md` (in your project). The mechanics of an element gaining contrast on hover. That's [`interactions.md`](interactions.md).
 
 ## When to load this file
 
@@ -69,7 +69,7 @@ Where the eye lands first and how it moves. Choose the pattern that matches your
 - Use for confirmation dialogs, focused tasks, hero sign-ups.
 - Don't use for content lists or navigation.
 
-In Pencil, name the eye-flow pattern in your atmosphere statement during step 4 (Plan): *"Dense dashboard, symmetric, static. F-pattern reading flow, left-aligned KPI rail, scannable."*
+In Pen, name the eye-flow pattern in your atmosphere statement during step 4 (Plan): *"Dense dashboard, symmetric, static. F-pattern reading flow, left-aligned KPI rail, scannable."*
 
 ## Reading order = DOM order = focus order
 
@@ -153,9 +153,9 @@ Often the layout is constrained by what already exists. A header you can't redes
 
 When auditing an existing design that feels generic, look for the layout's *one* missing tension: a section that's too symmetric, a hierarchy that's too flat, or a whitespace pattern that's too even. Adding one deliberate break often fixes the whole page.
 
-## Pencil expression
+## Pen expression
 
-The hierarchy disciplines above translate to specific Pencil patterns:
+The hierarchy disciplines above translate to specific Pen patterns:
 
 - **Frame structure.** A section's children-array order matches reading order. Use vertical/horizontal auto-layout to enforce this; use `layout: "none"` only when absolutely required (and document the focus order in `context`).
 - **Spacing tokens.** Use `$space-*` tokens consistently per scale (macro/micro/padding). Mixing raw pixel values with tokens creates a hierarchy bug. The page reads inconsistent without the user knowing why.
@@ -185,6 +185,6 @@ Fix what fails. Don't ship a design with broken hierarchy and call it "balanced.
 - SKILL.md § Aesthetic defaults § Self-critique gate. The 4-question gate that catches hierarchy bugs.
 - [`interactions.md`](interactions.md). Interactions increase contrast (hover/focus carry *more* contrast than rest).
 - [`modern-patterns.md`](modern-patterns.md). Modern hierarchy patterns (bento grids, asymmetric layouts, command palette as anchor).
-- [`assets/design-system/layout.md`](../assets/design-system/layout.md). Project's spacing scale, grid, breakpoints.
-- [`assets/design-system/tokens.md`](../assets/design-system/tokens.md). Type scale, colour tokens.
-- [`assets/design-system/components.md`](../assets/design-system/components.md). Visual treatment of primary / secondary / tertiary actions.
+- `design-system/layout.md` (in your project). Project's spacing scale, grid, breakpoints.
+- `design-system/tokens.md` (in your project). Type scale, colour tokens.
+- `design-system/components.md` (in your project). Visual treatment of primary / secondary / tertiary actions.

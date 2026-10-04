@@ -16,7 +16,7 @@ When NOT to run it:
 
 ## The ten heuristics
 
-Adapted from Nielsen's heuristics, with the framing tuned for Pencil work.
+Adapted from Nielsen's heuristics, with the framing tuned for Pen work.
 
 ### 1. Visibility of system status
 The user knows what's happening. Loading states are explicit. Feedback follows action. Long operations show progress. The system never silently does or fails to do.
@@ -125,7 +125,7 @@ Don't optimise for a high composite score by inflating ratings. The scoring's va
 - **Scoring without specific examples.** A score of 2 with no example is unactionable. Cite a specific element.
 - **Mistaking the heuristics for taste rules.** Heuristic scoring is the UX pass; the [distinctiveness-checklist.md](distinctiveness-checklist.md) is the taste pass. Both run; they answer different questions.
 
-## Pencil-specific
+## Pen-specific
 
 ### Score against the populated state
 A design with three rows in a table will score higher on every heuristic than the same design with three hundred. Score against realistic data volume, not the empty version. See [cognitive-load.md](cognitive-load.md) on the populated-state verification.
@@ -137,4 +137,4 @@ Some heuristic failures show up only under one mode. A focus ring that scores we
 When scoring a design that will be handed to engineering, write the scoring table into the design's top-level frame's `context` string. The engineer reading the file knows what UX issues the design author was aware of and which were intentional vs deferred.
 
 ### Re-score after fixing
-After issuing a `batch_design` round of UX fixes, re-score the affected heuristics only. Don't re-score the ones that were already 5; trust the work.
+After issuing an `execute` round of UX fixes, re-score the affected heuristics only. Don't re-score the ones that were already 5; trust the work.

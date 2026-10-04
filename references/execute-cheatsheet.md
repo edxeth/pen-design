@@ -1,0 +1,117 @@
+# Authoring cheat sheet for `execute`
+
+This is a working summary of the traps that cost round-trips, plus the design-specific patterns this skill relies on. It is not a copy of the schema or the API. Those come from the connected server:
+
+- `read_skill({ path: "pen-schema.md" })`: every node type and property.
+- `read_skill({ path: "execute.md" })`: every function available inside `execute`.
+
+If a property is not in that schema, it does not exist. Find another way to get the visual effect. Do not think in CSS: there is no margin, no percentage size, no `alignItems: "stretch"` or `"baseline"`, and no cascading styles.
+
+## What `execute` code looks like
+
+Each line is plain JavaScript calling the editing functions. Ids come back as strings and can be kept in variables.
+
+```js
+pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })
+pageId=Insert(document, { type: "frame", name: "SignIn_Desktop", x: pos.x, y: pos.y, width: 1440, height: 900, layout: "vertical", justifyContent: "center", alignItems: "center", fill: "$surface", clip: true, placeholder: true })
+cardId=Insert(pageId, { type: "frame", name: "SignInCard", layout: "vertical", gap: 16, padding: 24, width: 360, cornerRadius: 12, fill: "$surface-muted", stroke: "$border", strokeWidth: 1 })
+Insert(cardId, { type: "text", name: "Title", content: "Sign in", fontSize: 24, fontWeight: "700", fill: "$text-primary" })
+Update(pageId, { placeholder: false })
+TakeScreenshot([cardId])
+```
+
+- Targets (`parent`, `path`) are id strings or `instanceId/childId` paths. Never pass a node object; use its `.id`.
+- Use loops, arrays, and helper objects for repeated structure (nav items, table rows, digits). Spread style objects that include `type`.
+- Bindings are valid inside one call only. In every follow-up call, rebind the ids you need from the previous response (`cardId="<returned id>"`) or re-find the node with a `Get` visitor on a unique name. Do not assume globals survive between calls.
+- Fix a failed call with `editId` + `edits`; see [`runtime-tools.md`](runtime-tools.md).
+
+## Property differences that break copied designs
+
+Older Pen documentation, older versions of this skill, and many pasted snippets use a different property vocabulary. The current schema is below. When you adapt any example from memory or from the web, translate it first.
+
+| Concern | Current schema | Not valid |
+|---------|----------------|-----------|
+| Text content | `content` | `text`, `value` |
+| Text color | `fill` on the text node (text has no default fill and is invisible without one, emoji too) | `color`, `textColor` |
+| Text sizing | `textGrowth`: `auto` (single line, size from content), `fixed-width` (needs `width`, wraps), `fixed-width-height` (needs both). Without `textGrowth`, `width`/`height` are ignored | guessing text dimensions |
+| Fills | A color string (`"#RRGGBB"`, `"$variable"`) or a fill object (`type`: `color`, `gradient`, `image`, `shader`, `mesh_gradient`); several fills as an array | `solid_color`, `fills` (plural) |
+| Fill opacity | Hex alpha channel (`#RRGGBBAA`) | an `opacity` on a color fill |
+| Stroke | `stroke` (a fill value), `strokeWidth` (number, or `{ top, right, bottom, left }`), `strokeAlignment` (`inner`/`center`/`outer`), `strokeLinecap`, `strokeLinejoin` | `stroke: { thickness, fill }`, `side` |
+| Effects | `effect`: `{ type: "shadow", shadowType: "inner"/"outer", offset: { x, y }, blur, color }`, `{ type: "blur", radius }`, `{ type: "background_blur", radius }`; single or array. `effect: []` removes effects | `drop_shadow`, `spread` |
+| Icons | `type: "icon"` with `library` (`lucide`, `feather`, `Material Symbols Outlined`/`Rounded`/`Sharp`, `phosphor`), `icon` (name), optional `weight` (100 to 700, libraries that support it), `width`, `height`, `fill` | `icon_font`, `iconFontName`, `iconFontFamily`, `iconName`, `fontSize` on icons |
+| Images | A fill of `type: "image"` on a frame or rectangle. There is no image node type. Create the frame, then call `Generate` | an `image` node |
+| `Generate` | Type first: `Generate("ai", nodeId, prompt)`, `Generate("stock", nodeId, query)`, `Generate("svg", nodeId, prompt)`. Results arrive after the call returns; read `generate.md` first | the older target-first argument order, and the older stock-photo mode name |
+| Padding | one number, `[vertical, horizontal]`, or `[top, right, bottom, left]` (numbers or variables). `padding` exists only on frames | `paddingTop` and other single sides, `{ top, left }` objects, padding on text |
+| Layout | `layout`: `none`, `vertical`, `horizontal`. `justifyContent`: `start`, `center`, `end`, `space_between`, `space_around`. `alignItems`: `start`, `center`, `end`. Frames default to `horizontal` and `fit_content`. `gap` is the main-axis gap | `flex`, `row`, `column`, `grid`, `flex_end`, `stretch`, `wrap` |
+| Sizing | number, `"$variable"`, `"fit_content"`, `"fill_container"`, with fallback `"fill_container(320)"` | `"100%"`, `{ sizing: ... }`, `calc(...)`, `vh` |
+| Position | `x`/`y` relative to parent top-left; ignored inside a layout parent unless `layoutPosition: "absolute"` | |
+| Corner radius | one value or `[tl, tr, br, bl]` | per-corner `cornerRadiusTopLeft` and similar |
+| Slots | `slot: [recommendedComponentIds]` on a frame inside a reusable component | children inside the slot in the origin |
+| Component instances | `type: "ref"`, `ref: <id>`, `descendants: { "<childId or unique name>": { ...overrides } }`. An entry with `type` replaces that subtree. Prefer the id returned by `Insert` | setting `id` yourself |
+| Copying with edits | Override nested nodes through `descendants` in the same `Copy` call. Copied nodes get new ids, so later `Update` calls with old ids fail | `Update` on descendants of a fresh copy |
+| Deleting inside an instance | Not possible. Set `enabled: false` on the descendant | `Delete` on instance children |
+| Metadata and notes | `context` (free text for the next reader), `metadata: { type: string, ... }`; `note`, `prompt`, `context` node types for annotations | |
+| Variables | Names without `$`; references with `$`. Define with `SetVariables`; types `color`, `number`, `string`, `boolean`; themed values are `[{ value, theme: { axis: "value" } }]` | bare values without `{ type, value }` |
+| Imports | `imports` exists in the document schema, but `execute` documents no function for it. Attach libraries in the app (Libraries tab) | writing document JSON by hand |
+
+## Layout rules that cause silent bugs
+
+- `fill_container` needs a layout parent. `fit_content` needs the node to have a layout.
+- A `fit_content` parent whose children are all `fill_container` has a circular size. Give at least one child a fixed size or `fit_content`.
+- `x`/`y` are ignored for children of a layout parent. Only set them when the parent has `layout: "none"` or the child has `layoutPosition: "absolute"`.
+- `gap` and `alignItems` do nothing on `layout: "none"`.
+- To offset one child inside a layout, wrap it in a frame with padding.
+- Flex layout is single-axis with no wrapping. Build grids from row frames.
+- Every node is independent: nothing cascades from parent to child. Set `fill` on every text node.
+- Do not create frames to fake spacing. Use `gap` and `padding`.
+- Exclude default property values unless you override a non-default value inside an instance.
+- All content must be visible on the canvas. There is no scrolling, so size containers to fit.
+
+## Document root hygiene
+
+- Only screens, reusable components, and major containers belong directly under `document`. Never put text, icons, buttons, or decorative shapes there.
+- Components go at the top. Screens go below and to the right.
+- Create each screen as a top-level frame with `clip: true` and `placeholder: true` while you work. Clear `placeholder` as soon as that frame is done.
+- To fix a design, update the existing nodes. Do not delete the design and rebuild it.
+
+## Chunking and screenshots (this skill's cadence)
+
+The user watches the canvas. Build in visually meaningful chunks and look at each one.
+
+- **One chunk is one visible unit:** a skeleton, a section, one component, one targeted fix. Hand-write roughly ten or fewer nodes per chunk; use a loop for repeated children inside the same unit.
+- **End the chunk with `TakeScreenshot` of the smallest node that contains it,** in the same `execute` call. That is one round-trip per chunk. Screenshots are expensive, so never screenshot the whole document when a section will do.
+- **Narrate after each screenshot** in one or two specific sentences, then continue or adjust.
+- **Skip the screenshot** for edits that change no pixels: renames, `context` backfills, metadata updates. Batch those in one call.
+- **Structural numbers instead of a second screenshot:** `Get(id, (n, c) => Print(n.name, c.bounds.width, c.bounds.height, c.problems || ""))`. `c.problems` reports `partially clipped` or `fully clipped` children.
+- **Three iterations on one issue without convergence:** stop and ask the user.
+
+## Sparkline and mini-chart anatomy
+
+A sparkline is not a bar chart. Its bars are 3 to 4 px wide with explicit heights. `fill_container` bars become 40 to 60 px slabs that read as a loading skeleton.
+
+```js
+sparkId=Insert(kpiCardId, { type: "frame", name: "Sparkline", context: "Last 12 days. Bar height encodes relative volume.", layout: "horizontal", alignItems: "end", gap: 2, width: 60, height: 32 })
+for (const h of [8, 12, 10, 20, 16, 24, 18, 28, 22, 32]) Insert(sparkId, { type: "frame", name: "Bar", width: 3, height: h, cornerRadius: 1, fill: "$accent" })
+```
+
+Vary the heights to show a trend. Equal heights read as a progress bar. Position bars with layout, never with absolute elements over the chart. Prefer bar and donut charts, which the layout system can build. Line charts are hard to build because layout cannot place individual points. A donut uses a `fill` with `innerRadius` on an ellipse.
+
+## KPI card with a hairline border
+
+```js
+cardId=Insert(rowId, { type: "frame", name: "KPICard_TotalCalls", context: "Total API calls for the selected period. Click opens the Requests view.", layout: "vertical", gap: 8, padding: [16, 16, 12, 16], width: "fill_container", fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8 })
+Insert(cardId, { type: "text", name: "MetricLabel", content: "Total API calls", fontSize: 13, fill: "$text-muted" })
+valueRowId=Insert(cardId, { type: "frame", name: "ValueRow", layout: "horizontal", alignItems: "center", justifyContent: "space_between", width: "fill_container" })
+Insert(valueRowId, { type: "text", name: "MetricValue", content: "24.7M", fontSize: 28, fontWeight: "600", fill: "$text-primary" })
+Insert(valueRowId, { type: "text", name: "DeltaBadge", content: "+18%", fontSize: 12, fill: "$success" })
+```
+
+On data-dense product surfaces the hairline border is the elevation signal. Do not add a shadow unless the direction calls for it.
+
+## Verifying a slice
+
+1. `Get(id, visitor)` for geometry and clipping.
+2. `Get(id, { depth: 2 })` printed for property values when a number looks wrong.
+3. `TakeScreenshot([id])` once for visual sign-off.
+
+If a call fails, read the message verbatim and patch with `editId` + `edits`. If the message names a property, check it against `pen-schema.md` from the connected server before guessing.

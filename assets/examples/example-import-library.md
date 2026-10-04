@@ -1,87 +1,106 @@
-# Example: import a `.lib.pen` and use its components
+# Example: use a `.lib.pen` library and its components
 
 User says:
 
 > *"Use the design library at `design/system.lib.pen` and add a login form using the Button and Input components."*
 
-A `.pen` file is already open. The library is **not** currently imported.
+A `.pen` file is already open in the pen.dev desktop app. It is not yet known whether the library is attached to it.
+
+The code blocks are `execute` snippets; every call also carries the document's `filePath`. Libraries are attached in the app, not through `execute`: there is no documented function for editing a document's `imports`, and `.pen` files are encrypted, so they must never be edited by hand. This example shows the workflow that follows from that.
 
 ---
 
-## Step 1: Detect host
+> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+
+## Step 1: Discover the runtime
+
+List the server's tools, then run:
 
 ```
-get_editor_state({ include_schema: false })
+get_app_state()
+read_skill()
+read_skill({ path: "pen-schema.md" })
+read_skill({ path: "execute.md" })
+read_skill({ path: "guide/design-system.md" })
 ```
 
-Succeeds. Document `doc` is open. Note the imports field: it's empty or doesn't contain `design/system.lib.pen`.
+`get_app_state` succeeds and reports the active document. Say which file you will edit: *"Editing /work/app/login.pen (the active document)."*
 
-## Step 2: Verify the library file exists
+## Step 2: Check whether the library's components are already available
 
-Check `design/system.lib.pen` exists in the project (a directory listing, not the MCP). Suppose it does.
+Run the component inventory:
 
-## Step 3: Read the library to see what's available
-
-```
-batch_get({ patterns: [{ where: { reusable: true } }] }, [], { documentPath: "./design/system.lib.pen" })
+```js
+Get(n => n.reusable && Print(n.id, n.name))
 ```
 
-(Or whichever pattern syntax the server accepts for cross-document queries; confirm with `get_guidelines("batch_get")` if unsure.)
+Two outcomes:
 
-Result: library has reusable components `ButtonPrimary`, `ButtonSecondary`, `Input`, `Textarea`, `Card`.
+- **The library components appear** (for example `ButtonPrimary`, `ButtonSecondary`, `Input`, `Textarea`, `Card`). The library is attached. Go to step 4.
+- **Only local components appear, or none.** The library is probably not attached. Go to step 3.
 
-## Step 4: Add the import
+Also check that `design/system.lib.pen` exists in the project (a directory listing with your file tools; this is the library file's location, not the document's contents). If it does not exist, tell the user the path is stale and ask what to do.
 
-Update the document root's `imports`:
+## Step 3: Ask the user to attach the library
 
+> *"`design/system.lib.pen` isn't attached to this document, and I can't attach it from here. In the app, open the Libraries tab in the left sidebar, click `+` beside Imported Libraries, and choose `design/system.lib.pen`. Tell me when it's done."*
+
+Wait for the answer, then run the inventory again. Do not try to add an `imports` entry yourself and do not rebuild the library's components from primitives.
+
+If the inventory lists the library's components but an `Insert` of a `ref` to one of them fails, the runtime may not allow cross-file refs from `execute` on this build (its component guide says components cannot be referenced across files, while the product docs describe linked library instances). Do not work around it by rebuilding the component. Ask the user to place the component from the Components tab (or paste it and choose "Yes, import" to keep the link), then inventory again.
+
+## Step 4: Read what the library offers
+
+Read tokens and one component deeply before building:
+
+```js
+Print(GetVariables())
+Print(Get("Input", { depth: 4 }))
 ```
-Update("doc", { imports: { "ds": "./design/system.lib.pen" } })
-```
 
-If the document already has imports, merge: read the existing object first via `batch_get(["doc"], [])` and combine.
+Note the descendant keys (`label`, `input`, and so on), any slots, and the theme axes. Use the ids you read, not the placeholder ids in the snippets below.
 
 ## Step 5: Plan and tell the user
 
-> *"Library imported as `ds`. I'll add a 360px form to your current page with email + password `Input` instances and a `ButtonPrimary` instance for submit. The form uses a 1px hairline border and no shadow, consistent with a utility form rather than a marketing card."*
+> *"Library attached. I'll add a 360px form to your current page with email + password `Input` instances and a `ButtonPrimary` instance for submit. The form uses a 1px hairline border and no shadow, consistent with a utility form rather than a marketing card."*
 
 ## Step 6: Build the form
 
-```
-form=Insert("doc", { type: "frame", name: "LoginForm", layout: "vertical", gap: "$space-4", padding: "$space-6", width: 360, cornerRadius: 12, fill: [{ type: "color", color: "$surface" }], stroke: { thickness: 1, fill: "$border" } })
-title=Insert(form, { type: "text", content: "Sign in", fontSize: "$text2xl", fontWeight: 700 })
-email=Insert(form, { type: "ref", ref: "Input", descendants: { label: { content: "Email" }, input: { placeholder: "you@example.com" } } })
-pwd=Insert(form, { type: "ref", ref: "Input", descendants: { label: { content: "Password" }, input: { type: "password" } } })
-submit=Insert(form, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Sign in" } } })
+```js
+pos=FindEmptySpace({ width: 360, height: 420, padding: 80 })
+form=Insert(document, { type: "frame", name: "LoginForm", x: pos.x, y: pos.y, layout: "vertical", gap: "$space-4", padding: "$space-6", width: 360, cornerRadius: 12, fill: "$surface", stroke: "$border", strokeWidth: 1, placeholder: true })
+title=Insert(form, { type: "text", name: "Title", content: "Sign in", fontSize: "$text2xl", fontWeight: "700", fill: "$text" })
+email=Insert(form, { type: "ref", ref: "Input", name: "EmailField", descendants: { label: { content: "Email" } } })
+pwd=Insert(form, { type: "ref", ref: "Input", name: "PasswordField", descendants: { label: { content: "Password" } } })
+submit=Insert(form, { type: "ref", ref: "ButtonPrimary", name: "SubmitButton", descendants: { label: { content: "Sign in" } } })
+Update(form, { placeholder: false })
+TakeScreenshot([form])
 ```
 
-Five ops. Three non-obvious decisions in this form spec:
+Three non-obvious decisions in this form spec:
 
 - **Width 360px, not 400px or wider.** 360px is the compact utility width for a login form. Wider reads as a landing-page card. The difference is subtle but changes the register.
-- **Hairline border, no shadow.** `stroke: { thickness: 1, fill: "$border" }` with no `effect` property. A drop shadow shifts a utility form into the marketing-page register. The generic default adds a shadow; this spec does not.
+- **Hairline border, no shadow.** `stroke: "$border", strokeWidth: 1` with no `effect` property. A drop shadow shifts a utility form into the marketing-page register. The generic default adds a shadow; this spec does not.
 - **`$text2xl` / 700 for the title, not a display scale.** A login form is a utility action. Display-scale headings make it read as a marketing surface.
 
-## Step 7: Verify (structural-first)
+Placeholder text and input values depend on how the real `Input` component exposes them; set them through the descendant key you found in step 4.
 
-Cheapest first: confirm the refs resolved and bound correctly:
+## Step 7: Verify (structural first, then visual)
 
-```
-batch_get({ nodeIds: [emailField, passwordField, submit] })
-```
+Confirm the refs resolved and bound correctly before reading the screenshot:
 
-This returns the resolved instance trees. If a `ref` shows as a placeholder (no resolved descendants, original component name missing), the import path is wrong or the component id is misspelled. Fix and retry before screenshotting.
-
-If the refs resolved, take one screenshot scoped to the form:
-
-```
-get_screenshot(nodeId: "form")
+```js
+form="ID_OF_FORM"
+Get(form, (n, c) => Print(c.depth, n.id, n.name, n.type, n.ref || "", c.problems || ""), { resolveInstances: true })
 ```
 
-Narrate: verify fonts, the primary colour from the library's variables, and overall rhythm. Confirm the form has the hairline border and no shadow. Don't screenshot the whole page when the form subtree is what changed.
+If a `ref` shows no resolved children, or the component id is wrong, the library is not attached or the id was misread. Fix and retry before judging the picture.
 
----
+If the refs resolved, look at the screenshot from step 6: verify fonts, the primary colour from the library's variables, and overall rhythm. Confirm the form has the hairline border and no shadow. Do not screenshot the whole page when the form subtree is what changed.
 
-## Common pitfalls
+## What this example demonstrates
 
-- **Component id case sensitivity.** `ButtonPrimary` is not `buttonPrimary` and not `Button-Primary`. Get the id from the library; don't guess.
-- **Variable scope.** Variables defined in the library are usable in the importing document, but only after the import is added. Don't reference `$libraryVar` before the import op runs.
-- **Path is relative to the importing `.pen`**, not to the project root. `./design/system.lib.pen` works only if the current document is at the project root.
+- **Discover first.** The component inventory, not the user's wording, tells you whether the library is attached.
+- **The app owns library attachment.** The agent asks; it does not edit the file.
+- **Refs, not lookalikes.** Library components are instantiated with `ref` nodes so they stay linked to the library.
+- **Structure before pixels.** A resolved-instance read is cheaper than a screenshot for catching a wrong id.

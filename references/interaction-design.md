@@ -44,7 +44,7 @@ States not in this list (skeleton, empty, partial-failure, the screen-level faul
 ### Focus (keyboard)
 - **Always visible.** *Never* `outline: none` without a replacement. Keyboard users navigate by focus indicator; remove it and the surface becomes unusable.
 - **Distinct from hover.** Hover and focus are different events; a focused-but-not-hovered button should be visually identifiable. Common approach: hover changes the fill, focus adds a 2–3px ring around the component.
-- **Uses `focus-visible` semantics.** Show the keyboard focus ring on keyboard navigation; suppress it on mouse click (where the visual click feedback already confirms target). In Pencil, document this in `context` for the implementer.
+- **Uses `focus-visible` semantics.** Show the keyboard focus ring on keyboard navigation; suppress it on mouse click (where the visual click feedback already confirms target). In Pen, document this in `context` for the implementer.
 - **Composes with hover.** Focus + hover shows both: the ring AND the hover fill change.
 - **High-contrast against background.** Focus rings at low contrast (a 1px blue ring on a light background) fail accessibility. Aim for ≥3:1 against the surface the ring sits on (per [accessibility.md](accessibility.md)).
 
@@ -132,7 +132,7 @@ States compose. Hover + focus + selected + disabled is a real possibility that t
 
 Each compound state needs a defined visual. Most designs lazily compose by stacking CSS rules; the result depends on rule order and feels accidental. Decide explicitly: hover + selected should look like *this*; focus + selected should look like *that*.
 
-## Pencil-specific
+## Pen-specific
 
 ### Building states as component variants
 Reusable components in `.lib.pen` should ship with state variants. The structure:
@@ -170,4 +170,4 @@ The SKILL.md verification checklist includes *"every component you authored has 
 If any state is missing, fix it before declaring done. *"States are a hand-off concern"* is the most common excuse and the most common production bug.
 
 ### State design within the screenshot loop
-After building the default state of a component, build at least the hover and focus variants in the same `batch_design` call. Screenshot the trio. The composition of default-hover-focus reveals whether the states were designed together (they read as a family) or stamped out (each one looks slightly off-key).
+After building the default state of a component, build at least the hover and focus variants in the same `execute` call. Screenshot the trio. The composition of default-hover-focus reveals whether the states were designed together (they read as a family) or stamped out (each one looks slightly off-key).

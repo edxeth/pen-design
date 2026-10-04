@@ -104,7 +104,7 @@ A meaningful percentage of users have motion sensitivity (vestibular disorders, 
 - Shorten or eliminate page-route transitions.
 - Keep state confirmations (button press, focus appearance); these are functional, not expressive, and removing them harms feedback.
 
-Pencil tokens can carry motion preferences as variables (`$transitionFast`, `$transitionMedium`, `$transitionExpressive`); the `prefers-reduced-motion` branch sets all expressive durations to zero while leaving functional ones intact.
+Pen tokens can carry motion preferences as variables (`$transitionFast`, `$transitionMedium`, `$transitionExpressive`); the `prefers-reduced-motion` branch sets all expressive durations to zero while leaving functional ones intact.
 
 ## Motion intensity reduction
 
@@ -130,30 +130,30 @@ In addition to the bans in SKILL.md, motion has its own:
 - **Hover effects that change layout.** A card that scales up on hover and pushes its neighbours; a button that grows and shifts the line below. Layout that moves on hover is visually noisy.
 - **Continuous loops everywhere.** Looped animations should be rare. One subtle background motion in the hero is fine; ten elements all looping at different rhythms is a video game cabinet.
 
-## Pencil-specific
+## Pen-specific
 
-### Pencil's motion vocabulary
-Pencil designs are static representations of UI; the design file doesn't author the actual animation runtime, but the choices you record influence how the design hands off.
+### Pen's motion vocabulary
+Pen designs are static representations of UI; the design file doesn't author the actual animation runtime, but the choices you record influence how the design hands off.
 
 Use the `interaction` property on nodes to document expected state transitions (hover, focus, pressed). Use named `context` strings on motion-bearing nodes (*"Section reveals with 200ms ease-out fade plus 8px translate on viewport intersection"*) so the engineer implementing the design knows what was intended.
 
-For prototyping motion in Pencil, build the start and end states as sibling frames with a `transition` annotation in the parent's `context`. Don't try to fake the motion itself in the design file.
+For prototyping motion in Pen, build the start and end states as sibling frames with a `transition` annotation in the parent's `context`. Don't try to fake the motion itself in the design file.
 
-### Motion tokens via `set_variables`
-Declare motion tokens once so duration and easing apply globally:
+### Motion tokens via `SetVariables`
+Declare motion tokens once so duration and easing apply globally. Variables hold `string`, `number`, `color`, or `boolean` values, so durations are numbers in milliseconds and easings are strings:
 
-```
-set_variables({
-  "durationFast": { mode: { light: "150ms", dark: "120ms" } },
-  "durationMedium": { mode: { light: "250ms", dark: "200ms" } },
-  "easeOut": { mode: { light: "cubic-bezier(0.16, 1, 0.3, 1)" } }
+```js
+SetVariables({
+  durationFast: { type: "number", value: [{ value: 150, theme: { mode: "light" } }, { value: 120, theme: { mode: "dark" } }] },
+  durationMedium: { type: "number", value: [{ value: 250, theme: { mode: "light" } }, { value: 200, theme: { mode: "dark" } }] },
+  easeOut: { type: "string", value: "cubic-bezier(0.16, 1, 0.3, 1)" }
 })
 ```
 
 Note the dark-mode durations are slightly shorter per the dark-mode motion rule above. Components and state transitions then reference these tokens rather than literal values.
 
 ### When motion design enters the loop
-For most Pencil design tasks, motion is recorded in `context` strings and handed off to engineering. Two cases call for explicit motion design:
+For most Pen design tasks, motion is recorded in `context` strings and handed off to engineering. Two cases call for explicit motion design:
 
 1. **Brand hero sequences.** Build each step of the sequence as a separate frame so the choreography is visible.
 2. **Loading and skeleton states.** Build the loading frame as a sibling of the loaded frame. The transition between them is the motion design.

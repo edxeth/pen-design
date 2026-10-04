@@ -171,7 +171,7 @@ The pattern: the slop word is a wrapper around a hollow claim. Replace it with a
 
 A brand microcopy that reads *"Let's make something beautiful"* on a CTA is fine on a landing page. The same copy on a save button in an app surface reads as out-of-place corporate friendliness.
 
-## Pencil-specific
+## Pen-specific
 
 ### Text content lives in the design
 
@@ -183,7 +183,7 @@ T1=Insert("parent", {
   content: "Delete 5 items",
   fontFamily: "$fontBody",
   fontSize: 14,
-  fontWeight: 500,
+  fontWeight: "500",
   fill: "$text"
 })
 ```
@@ -192,7 +192,7 @@ This means the design carries the copy. There's no *"lorem ipsum and the writer 
 
 ### Placeholder names
 
-Per SKILL.md's anti-patterns: don't ship placeholder names like *"John Doe"*, *"Acme Corp"*, *"Lorem Ipsum"*. Use plausible, context-appropriate content or `Generate(node, "ai", ...)` for imagery. For copy, name people with real-sounding names drawn from the design's plausible user base (*"Aiko Watanabe"*, *"Daichi Ito"*, *"Sophia Lee"*). Recognise that placeholder names age the design instantly the moment they reach a real user.
+Per SKILL.md's anti-patterns: don't ship placeholder names like *"John Doe"*, *"Acme Corp"*, *"Lorem Ipsum"*. Use plausible, context-appropriate content or `Generate("ai", nodeId, ...)` for imagery. For copy, name people with real-sounding names drawn from the design's plausible user base (*"Aiko Watanabe"*, *"Daichi Ito"*, *"Sophia Lee"*). Recognise that placeholder names age the design instantly the moment they reach a real user.
 
 ### Empty-state copy as variants
 
@@ -200,4 +200,4 @@ When building an `EmptyState` component (recommended in [product.md](product.md)
 
 ### Audit copy as you go
 
-When you read a node via `batch_get` and find generic copy (*"Click here"*, *"Learn more"*, *"Save"*), fix it in the same `batch_design` call. Like the `context` backfill rule in SKILL.md: the cost is one extra op; the value is a permanent improvement to the file.
+When you read a node via `Get` and find generic copy (*"Click here"*, *"Learn more"*, *"Save"*), fix it in the same `execute` call. Like the `context` backfill rule in SKILL.md: the cost is one extra op; the value is a permanent improvement to the file.

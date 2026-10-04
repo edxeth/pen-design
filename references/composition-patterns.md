@@ -4,7 +4,7 @@ How to design components that scale. The patterns that prevent the slow rot towa
 
 **What this file owns:** compound components, generic provider/state/actions interfaces, explicit variants vs boolean modes, slot anatomy, descendants override discipline, component status workflow (`draft`/`ready`/`stable`/`deprecated`), when to extract to `.lib.pen`, library-hygiene anti-patterns.
 
-**What this file does NOT own:** how to *read* an existing component before using it (slots, descendants paths, state activation). That's covered in [`component-anatomy.md`](component-anatomy.md). The visual states a component should cover (default/hover/focus/disabled/loading/error/success) live in [`states.md`](states.md). The Pencil schema for `reusable` / `slot` / `ref` nodes lives in [`pen-schema.md`](pen-schema.md). When to load a `.lib.pen` library at all is covered in SKILL.md § Components first.
+**What this file does NOT own:** how to *read* an existing component before using it (slots, descendants paths, state activation). That's covered in [`component-anatomy.md`](component-anatomy.md). The visual states a component should cover (default/hover/focus/disabled/loading/error/success) live in [`states.md`](states.md). The Pen schema for `reusable` / `slot` / `ref` nodes lives in the runtime schema (`read_skill({ path: "pen-schema.md" })`). When to load a `.lib.pen` library at all is covered in SKILL.md § Components first.
 
 ## When to load this file
 
@@ -58,7 +58,7 @@ Each variant is a distinct component, with the props it actually supports and no
 - The component composes into larger structures (a `Composer` made of header, input, footer, submit).
 - A boolean prop is *really* a "which sub-component to render" decision.
 
-**Pencil expression.** A component family in `.lib.pen` looks like a parent `Button` component (containing the shared logic and shared variables) and child `reusable: true` components per variant: `Button_Primary`, `Button_Secondary`, `Button_Ghost`, `Button_Destructive`. Each variant's `context` documents what it's for: *"Primary action button. Used at most once per view."*
+**Pen expression.** A component family in `.lib.pen` looks like a parent `Button` component (containing the shared logic and shared variables) and child `reusable: true` components per variant: `Button_Primary`, `Button_Secondary`, `Button_Ghost`, `Button_Destructive`. Each variant's `context` documents what it's for: *"Primary action button. Used at most once per view."*
 
 When the user asks for a button in their design, you instantiate `Button_Primary` (or whichever variant fits) via a `ref`. The parent isn't directly instantiable; it's the conceptual root.
 
@@ -101,7 +101,7 @@ Compare to the boolean alternative:
 
 The compound version has zero ambiguity about what renders. The boolean version invites every consumer to discover, by trial and error, which prop combinations work.
 
-**Pencil expression.** Build the compound as a parent component with `slot` frames for each piece. The root `Composer` component has `reusable: true` with slots `Header`, `Input`, `Footer`, `Submit`. Consumers instantiate `Composer` via `ref` and override the slots via `descendants`:
+**Pen expression.** Build the compound as a parent component with `slot` frames for each piece. The root `Composer` component has `reusable: true` with slots `Header`, `Input`, `Footer`, `Submit`. Consumers instantiate `Composer` via `ref` and override the slots via `descendants`:
 
 ```
 {
@@ -137,7 +137,7 @@ Now the UI components inside `<Composer.Provider>` know only the *shape* of stat
 
 The same `<Composer.Frame>`, `<Composer.Input>`, `<Composer.Submit>` components work with all three, because they only reach for the generic interface.
 
-**Why this matters in design.** Pencil components carry their own `context` describing the data they expect. When you design a `Composer` that should work for threads *and* DMs *and* drafts, document the generic interface in `context`, not the specific use case. Future designers (and engineers) understand they can plug different providers in.
+**Why this matters in design.** Pen components carry their own `context` describing the data they expect. When you design a `Composer` that should work for threads *and* DMs *and* drafts, document the generic interface in `context`, not the specific use case. Future designers (and engineers) understand they can plug different providers in.
 
 ```
 "context": "Reusable composer. Expects: state (value/isSending/isOnline), actions (setValue/submit), meta (inputRef). Works for thread replies, DMs, and drafts."
@@ -183,7 +183,7 @@ Rules:
 - **One slot does one thing.** A slot that's "header *or* hero image *or* video" depending on what the consumer passes is overloaded. Split into `Header`, `Hero`, `Video` slots; consumers pick the one they need.
 - **Slots can be optional, but they shouldn't be invisible.** A slot with no content shouldn't reserve empty space (it'll look like a layout bug). Either render nothing when empty, or default to filler that matches the design.
 
-In Pencil, a slot is a `frame` node with `slot: true` (or however the local schema expresses it; see [`pen-schema.md`](pen-schema.md)). Document the slot's purpose in its `context`:
+In Pen, a slot is a `frame` node with a `slot` array of recommended reusable component ids (`slot: ["ImageBlock"]`); `slot: false` unmarks it. Check the exact shape with `read_skill({ path: "pen-schema.md" })`. Document the slot's purpose in its `context`:
 
 ```
 {
@@ -274,7 +274,7 @@ When extracting:
 4. Add it to `design-system/components.md` with a one-paragraph "when to use this".
 5. Replace inline uses with `ref` instantiations, instance-overriding via `descendants` where they differ.
 
-For the Pencil ops to do all of this, see [`assets/examples/example-import-library.md`](../assets/examples/example-import-library.md).
+For the `execute` snippets that do all of this, see [`assets/examples/example-import-library.md`](../assets/examples/example-import-library.md).
 
 ## Anti-patterns
 
@@ -287,7 +287,7 @@ For the Pencil ops to do all of this, see [`assets/examples/example-import-libra
 - **Unnamed variants.** Variants distinguished only by which props are passed (`<Card>` vs `<Card prominent>` vs `<Card prominent compact>`). Name them.
 - **Status not surfaced.** A `.lib.pen` with 40 components and no way to know which are safe. Add status to every component's `context`.
 
-## Pencil expression: the whole picture
+## Pen expression: the whole picture
 
 A well-organised component family in `.lib.pen`:
 
@@ -329,8 +329,8 @@ Fix what fails. Don't ship a component without status; don't ship boolean prop e
 - SKILL.md § Components first: the always-apply rule for reaching for existing components before building from primitives.
 - [`component-anatomy.md`](component-anatomy.md): how to read an existing component's structure (slots, descendants paths, state activation).
 - [`states.md`](states.md): required state coverage per component type.
-- [`pen-schema.md`](pen-schema.md): `reusable`, `slot`, `ref`, `descendants` schema.
+- The runtime schema (`read_skill({ path: "pen-schema.md" })`): `reusable`, `slot`, `ref`, `descendants`.
 - [`forms.md`](forms.md): Form / Field / Input / Submit as a worked example of the compound pattern.
-- [`assets/design-system/components.md`](../assets/design-system/components.md): project-level component catalogue.
+- `design-system/components.md` (in your project): project-level component catalogue.
 - [`assets/examples/example-component-deep-dive.md`](../assets/examples/example-component-deep-dive.md): full read→understand→instantiate cycle.
 - [`assets/examples/example-import-library.md`](../assets/examples/example-import-library.md): adding a `.lib.pen` to a document.

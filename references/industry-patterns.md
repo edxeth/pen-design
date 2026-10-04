@@ -4,7 +4,7 @@ How design defaults shift by industry. A fintech product calibrates differently 
 
 **What this file owns:** 8 industry families (SaaS, fintech, healthcare, e-commerce, creative tools, social, education, communication) with 15-20 rules per family covering layout, palette mood, typography personality, density, animations, anti-patterns, completeness must-haves, and recommended catalogue picks. Plus the brutal-honesty completeness pressure tests for SaaS, Website, and Mobile projects.
 
-**What this file does NOT own:** the project's *committed* style or palette. Those live in `assets/design-system/visual-style.md` and `assets/design-system/tokens.md`. The catalogues this file recommends from are [`style-catalogue.md`](style-catalogue.md), [`colour-palettes.md`](colour-palettes.md), and [`font-pairings.md`](font-pairings.md). The fault-state taxonomy is in [`states.md`](states.md). The flow patterns are in [`flows.md`](flows.md).
+**What this file does NOT own:** the project's *committed* style or palette. Those live in `assets/design-system/visual-style.md` and `design-system/tokens.md`. The catalogues this file recommends from are [`style-catalogue.md`](style-catalogue.md), [`colour-palettes.md`](colour-palettes.md), and [`font-pairings.md`](font-pairings.md). The fault-state taxonomy is in [`states.md`](states.md). The flow patterns are in [`flows.md`](flows.md).
 
 ## When to load this file
 
@@ -372,7 +372,7 @@ Required screen set:
 
 If the design covers only the home tab and the create flow, it's not a mobile app. It's a resized desktop design.
 
-## Pencil expression
+## Pen expression
 
 Industry context lives in two places:
 

@@ -164,7 +164,7 @@ Web and mobile use different mental models — designs that ignore the differenc
 - **Wizards use the back button to step backward.** A 4-step wizard has 4 entries in browser history. Browser back goes to the previous step, not all the way out of the wizard.
 - **Mobile: preserve scroll position on back.** When the user backs out of a detail page to a list, the list should be scrolled where they left it, with the row they were viewing still in view.
 
-In Pencil, document navigation choices in the document or page-level `context`: *"Routed page. Back returns to projects list with scroll preserved."* The engineer reads this and knows what to ship.
+In Pen, document navigation choices in the document or page-level `context`: *"Routed page. Back returns to projects list with scroll preserved."* The engineer reads this and knows what to ship.
 
 ## Confirmations & undo
 
@@ -208,7 +208,7 @@ When NOT:
 - **On success.** The pending visual decays — usually within ≤ 200ms after the server confirms. No celebratory toast for routine actions.
 - **On failure.** Roll back the UI to its pre-action state, show a non-blocking error toast: *"Couldn't save your change. Try again."* Don't surprise-modal the user out of context.
 
-In Pencil, document the optimism in the component's `context`: *"Optimistic toggle. Reflects the new state instantly; reverts and shows a toast on failure."* The engineer ships the rollback logic.
+In Pen, document the optimism in the component's `context`: *"Optimistic toggle. Reflects the new state instantly; reverts and shows a toast on failure."* The engineer ships the rollback logic.
 
 ## Real-time / presence flows
 
@@ -262,7 +262,7 @@ What plausible looks like, by surface:
 
 **Anti-pattern reminder:** the SKILL.md aesthetic-defaults section bans fabricated numbers, fake metrics, and placeholder names like John Doe / Acme. This file extends that with positive guidance — plausible content has *texture*: variation in length, in shape, in distribution. AI defaults are smooth; real data is bumpy.
 
-For images, use `Generate(node, "ai", "<prompt>")` or `Generate(node, "unsplash", "<query>")` — the `G` op exists for this. Don't leave gray rectangles labeled "Image".
+For images, use `Generate("ai", nodeId, "<prompt>")` or `Generate("stock", nodeId, "<query>")` (read `generate.md` from the runtime docs first). Don't leave gray rectangles labeled "Image".
 
 ## Deep links & shareable URLs
 
@@ -310,7 +310,7 @@ A back-stack and validation flow walkthrough. Three screens; user comes from set
 8. If the server returns failure: the loading state ends, the modal stays open, an inline error appears under the input: *"That name is taken. Try a different one."* Other inputs re-enable.
 9. User cancels: modal closes, no toast, no row highlight, no URL change beyond dropping `?edit=name`.
 
-**In Pencil:**
+**In Pen:**
 
 - Three sibling top-level frames: `Settings_Profile`, `Settings_Profile_Edit`, `Settings_Profile_AfterSave` (the third only if the highlighted-row state is materially different from the default).
 - Each `Edit` button on `Settings_Profile` has `context`: *"Opens `Settings_Profile_Edit` as a modal on web, full-page on mobile. URL gains `?edit=<field>`."*
@@ -335,4 +335,4 @@ These read as flow-blind designs and should be fixed in passing whenever you see
 
 - [`states.md`](states.md) — the component states this file's flows transition between (loading, error, success).
 - [`accessibility.md`](accessibility.md) — focus management across flows, modal focus traps, keyboard navigation.
-- [`mcp-tools.md`](mcp-tools.md) — `find_empty_space_on_canvas` for placing the sibling frames a multi-step flow needs.
+- [`runtime-tools.md`](runtime-tools.md) — `FindEmptySpace` for placing the sibling frames a multi-step flow needs.

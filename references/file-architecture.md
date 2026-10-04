@@ -4,7 +4,7 @@ How `.pen` files are organised, at the single-file level (frame regions, naming,
 
 **What this file owns:** the Cover frame template, the section-region layout (SourceOfTruth / BuildReady / UXStates / Responsive / Exploration / Archive), hierarchical naming patterns for multi-screen flows, file-level and component-level status taxonomies, single-`.pen` vs multi-`.pen` decision tree, what NOT to put in a `.pen`, completeness checklists per project type (SaaS / Website / Mobile), AI-readiness as a meta-principle.
 
-**What this file does NOT own:** the discipline rules themselves (Cover frame, section frames, hierarchical naming). Those live in SKILL.md § File architecture and apply unconditionally. The schema for `.lib.pen` libraries lives in [`pen-schema.md`](pen-schema.md). When to load each reference file lives in SKILL.md § Design intelligence: when to deviate.
+**What this file does NOT own:** the discipline rules themselves (Cover frame, section frames, hierarchical naming). Those live in SKILL.md § File architecture and apply unconditionally. The schema for `.lib.pen` libraries and imports lives in the runtime docs (`read_skill({ path: "pen-schema.md" })`). When to load each reference file lives in SKILL.md § Design intelligence: when to deviate.
 
 ## When to load this file
 
@@ -50,7 +50,7 @@ Every `.pen` file opens with a top-level frame named `Cover`, positioned at canv
 
 ## Section frames as canvas regions
 
-Top-level frames (siblings of the Cover) belong in named *section regions* on the canvas. Each region is a logical group; not a literal `frame` containing children, but a spatial region you keep your section frames within. Use `find_empty_space_on_canvas` between regions so they don't overlap.
+Top-level frames (siblings of the Cover) belong in named *section regions* on the canvas. Each region is a logical group; not a literal `frame` containing children, but a spatial region you keep your section frames within. Use `FindEmptySpace` between regions so they don't overlap.
 
 **The standard regions** (in canvas-position order from top-left):
 
@@ -274,14 +274,14 @@ Every discipline rule in this skill (naming, context, components-first, themes, 
 Practically, this means:
 
 - **Layer names should describe role, not appearance.** A node named `BlueButton` reads as "a blue button" to a human and "no useful semantic information" to an AI. A node named `PrimaryAction` reads as "a primary action" to both, and the AI can map it to `<button>` with an appropriate ARIA role.
-- **`context` should describe behaviour, not visual specs.** `batch_get` reads colours, sizes, and spacing from the design's structure. `context` is for the things that *can't* be inferred: data dependencies, interaction patterns, accessibility roles, conditional logic.
+- **`context` should describe behaviour, not visual specs.** `Get` reads colours, sizes, and spacing from the design's structure. `context` is for the things that *can't* be inferred: data dependencies, interaction patterns, accessibility roles, conditional logic.
 - **Components are first-class, not decorative.** A button drawn from primitives in three different places becomes three different buttons to an AI. A `ref` to a `Button` component becomes one button instantiated three times, far more useful for downstream code generation.
 - **The Cover and SourceOfTruth section answer "what's canonical?"** without the AI having to guess. Code generators should only generate from SourceOfTruth.
 - **Status (file and component) tells the AI what's safe to use.** A `deprecated` component should be flagged when an AI is about to use it.
 
 You're designing for AI-assisted handoff as a first-class consumer. Every discipline rule you follow makes the next AI's job easier, and reduces the cost of generating, reviewing, or shipping the design.
 
-## Pencil expression: putting it together
+## Pen expression: putting it together
 
 A well-organised `.pen` looks like:
 
@@ -358,7 +358,7 @@ Fix what fails. The point of the discipline is to make the file readable in 30 s
 - SKILL.md § Discipline rules § File architecture: the always-apply rules (Cover frame, section regions, hierarchical naming).
 - SKILL.md § Design-system convention: when to scaffold `design-system/` markdown files alongside `.pen` files.
 - [`composition-patterns.md`](composition-patterns.md): component status workflow.
-- [`pen-schema.md`](pen-schema.md): `.pen` data model, `.lib.pen` libraries, imports.
-- [`mcp-tools.md`](mcp-tools.md): `find_empty_space_on_canvas` for placing section regions.
+- The runtime schema (`read_skill({ path: "pen-schema.md" })`): `.pen` data model, `.lib.pen` libraries, imports.
+- [`runtime-tools.md`](runtime-tools.md): `FindEmptySpace` for placing section regions.
 - [`states.md`](states.md): state vocabulary for the `[State]` slot in hierarchical names.
 - [`flows.md`](flows.md): multi-screen flow orchestration; flow patterns map to the `[Flow]` slot.

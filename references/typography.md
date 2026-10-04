@@ -127,7 +127,7 @@ Three consecutive type sizes within 2px of each other (14, 16, 18) read as no sc
 ## Readability
 
 ### Measure (line length)
-Body copy reads best at 60–75 characters per line. Pencil's SKILL.md uses 65ch as the safe ceiling on long-form prose. Use `width: "fill_container(max-65ch)"` patterns where possible.
+Body copy reads best at 60–75 characters per line. This skill's SKILL.md uses 65ch as the safe ceiling on long-form prose. Use `width: "fill_container(max-65ch)"` patterns where possible.
 
 Long-form text (blog posts, documentation, manifesto pages) sits at 60–70ch.
 Short-form UI text (cards, list items, modals) can go wider, up to 90ch, because the chunks are small.
@@ -208,7 +208,7 @@ Pair mono with a grotesque body or a serif body, not with another mono. Two mono
 - **Brand.** Larger scale (96–160px hero type is fine), more dramatic weight contrast, room for expressive display fonts. See [brand.md](brand.md) for pairings by direction.
 - **Product.** Tighter scale (24–28px max for most headings), mono numerals on data, small caps on metadata labels, conservative tracking. See [product.md](product.md) for data-typography guidance.
 
-## Pencil-specific
+## Pen-specific
 
 ### Setting fonts in `.pen`
 Type nodes use `fontFamily`, `fontWeight`, `fontSize`, `lineHeight`, `letterSpacing`, and `textAlign` properties. Example:
@@ -218,7 +218,7 @@ T1=Insert("parent", {
   type: "text",
   content: "Pricing",
   fontFamily: "Söhne",
-  fontWeight: 600,
+  fontWeight: "600",
   fontSize: 24,
   lineHeight: 1.15,
   letterSpacing: -0.01,
@@ -228,39 +228,33 @@ T1=Insert("parent", {
 
 Text without a `fill` renders invisible. Always set the fill, ideally to a `$variable` so dark mode flips automatically.
 
-### Type tokens via `set_variables`
-Declare type tokens once and reference them everywhere so font changes apply globally:
+### Type tokens via `SetVariables`
+Declare type tokens once and reference them everywhere so font changes apply globally. A font family does not vary by mode, so these are plain `string` variables (read `Print(GetVariables())` first and skip names that exist):
 
-```
-set_variables({
-  "fontDisplay": { mode: { light: "Söhne", dark: "Söhne" } },
-  "fontBody": { mode: { light: "Söhne", dark: "Söhne" } },
-  "fontMono": { mode: { light: "Berkeley Mono", dark: "Berkeley Mono" } }
+```js
+SetVariables({
+  fontDisplay: { type: "string", value: "Söhne" },
+  fontBody: { type: "string", value: "Söhne" },
+  fontMono: { type: "string", value: "Berkeley Mono" }
 })
 ```
 
 Then text nodes bind to `fontFamily: "$fontDisplay"` instead of literal font names. Switching the brand from Söhne to Geist becomes a single variable update.
 
 ### OpenType features
-Pencil exposes OpenType features via `fontFeatureSettings` or analogous properties. For tabular figures on a column of numbers:
+The text schema has no OpenType feature property (the text style properties are `fontFamily`, `fontSize`, `fontWeight`, `letterSpacing`, `fontStyle`, `lineHeight`, `underline`, `strikethrough`, `textAlign`, `textAlignVertical`, `href`), and a property that is not in the schema is not supported. Do not set `fontFeatureSettings`. Record the intent for engineering in `context` instead, and choose a font whose default figures suit the content (a monospace or a family with tabular defaults for numeric columns):
 
-```
-Update("<numberColumn>", { fontFeatureSettings: "tnum" })
-```
-
-For stylistic sets:
-
-```
-Update("<displayHeading>", { fontFeatureSettings: "ss01" })
+```js
+Update(numberColumnId, { context: "Numeric column. Ship with font-variant-numeric: tabular-nums." })
 ```
 
-Check the schema reference (`references/pen-schema.md`) for the current property name if `fontFeatureSettings` doesn't resolve.
+The same applies to stylistic sets (`ss01`), optical sizing, and `text-wrap: balance`: note them in `context`.
 
 ### Verification
 After laying out type, check:
 - Body line length under 75ch
 - Heading sizes step on a chosen ratio (no consecutive steps within 2px)
-- Tabular figures activated on every numeric column
+- Every numeric column uses a tabular-figure font or carries a `context` note asking for tabular figures
 - Light-on-dark text has the line-height bump applied
 - No italic on UI labels (only on prose emphasis)
 - The font is named, not the system default

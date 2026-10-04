@@ -4,17 +4,17 @@ A worked walkthrough of the seven-step workflow for the prompt:
 
 > *"Design a signup flow with email + password, then email verification, then a welcome confirmation page."*
 
-Assume: Pencil desktop running, no `.pen` open, the project has a `design/system.lib.pen` library that includes `Input`, `ButtonPrimary`, `LinkText`, `Checkbox`.
+Assume: the pen.dev desktop app is running with an empty active `.pen`, and the user has attached the project's `design/system.lib.pen` library (Libraries tab), which includes `Input`, `ButtonPrimary`, `LinkText`, `Checkbox`. Code blocks are `execute` snippets; each call also carries the document's `filePath`. Library component ids and descendant keys are placeholders for what you read from the inventory.
 
 ---
 
-## Step 1: Detect host
+> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
 
-```
-get_editor_state({ include_schema: false })
-```
+## Step 1: Discover the runtime
 
-Result: succeeds. No active document.
+List the server's tools, call `get_app_state()`, then `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`.
+
+Result: succeeds. The active document is empty. Say which file you are editing.
 
 ## Step 2: Understand aesthetic direction
 
@@ -22,14 +22,15 @@ No explicit direction given. This is a signup conversion flow, so the design sho
 
 Announced direction: *"utility auth card: centred form, hairline border, no shadow, dot stepper (not numbered), specific CTAs. The welcome page breaks the card pattern to signal completion."*
 
-## Step 3: Load guidelines + inventory components
+## Step 3: Load guides + inventory components
 
-Call `get_guidelines()`, then load `Web App`.
+Read `read_skill({ path: "guide/web-app.md" })`.
 
-Inventory the library:
+Inventory components and tokens:
 
-```
-batch_get({ filePath: "./design/system.lib.pen", patterns: [{ reusable: true }], readDepth: 2 })
+```js
+Get(n => n.reusable && Print(n.id, n.name))
+Print(GetVariables())
 ```
 
 Components: `Input`, `ButtonPrimary`, `ButtonSecondary`, `LinkText`, `Checkbox`. The `Input` component declares `default`, `hover`, `focus`, `error`, and `success` variants.
@@ -38,120 +39,121 @@ Components: `Input`, `ButtonPrimary`, `ButtonSecondary`, `LinkText`, `Checkbox`.
 
 > *"I'll create three sibling top-level frames at 1440×900: `Signup_Step1_Email`, `Signup_Step2_Verify`, `Signup_Step3_Welcome`. Step 1 is a centred auth card with email + password fields, a dot stepper showing 1-of-3, and the email field in error state on the canvas. Step 2 is a slimmer card with a 6-digit code input. Step 3 breaks the card shape entirely: icon, title, single CTA, no card wrapper. Direction: utility auth register — hairline borders, no shadows, dot steppers not numbered."*
 
-## Step 4.5: Open document
+## Step 4.5: Confirm the document and library
 
-```
-(no open_document tool — user opens/creates the file in Pencil Desktop so it is the active document)
-```
-
-Note the document root id; call it `doc`. Declare the mode axis and library import:
-
-```
-Update("doc", { themes: { mode: ["light", "dark"] } })
-Update("doc", { imports: { "ds": "./design/system.lib.pen" } })
-```
+The user opens or creates the file in the app; the server has no tool for that. The library is already attached, so there is no import step. The tokens already declare light and dark values, so the `mode` axis exists; nothing is written to the document root.
 
 ## Step 4.7: Place the three frames
 
 Three frames at 1440px need ~4400px of horizontal canvas. Pick anchor coordinates:
 
-```
-find_empty_space_on_canvas({ width: 1440, height: 900, padding: 80, direction: "right" })
+```js
+pos=FindEmptySpace({ width: 1440, height: 900, padding: 80, direction: "right" })
+Print(pos)
 ```
 
-Returns `(x1, y1)`. The other two frames go at `(x1 + 1520, y1)` and `(x1 + 3040, y1)`: 1440px each with an 80px gutter between, so the engineer can scrub the sequence left-to-right.
+Returns `{ x, y }`. Note the numbers; each later call rebinds them as `pos={ x: ..., y: ... }`. The other two frames go at `(pos.x + 1520, pos.y)` and `(pos.x + 3040, pos.y)`: 1440px each with an 80px gutter between, so the engineer can scrub the sequence left-to-right.
 
-## Step 5a: First batch_design (Step 1: email + password)
+## Step 5a: First `execute` call (Step 1: email + password)
 
-```
-page1=Insert("doc", { type: "frame", name: "Signup_Step1_Email", layout: "vertical", justifyContent: "center", alignItems: "center", x: <x1>, y: <y1>, width: 1440, height: 900, padding: "$space-8", fill: [{ type: "color", color: "$surface" }] })
+```js
+pos={ x: 0, y: 0 }
+page1=Insert(document, { type: "frame", name: "Signup_Step1_Email", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
 stepper=Insert(page1, { type: "frame", name: "Stepper", layout: "horizontal", gap: "$space-2", padding: "$space-4", alignItems: "center", width: "fit_content" })
-step1Dot=Insert(stepper, { type: "ellipse", name: "Step1Dot", width: 8, height: 8, fill: [{ type: "color", color: "$primary" }] })
-step1Bar=Insert(stepper, { type: "rectangle", name: "Step1Bar", width: 32, height: 2, fill: [{ type: "color", color: "$primary" }] })
-step2Dot=Insert(stepper, { type: "ellipse", name: "Step2Dot", width: 8, height: 8, fill: [{ type: "color", color: "$border" }] })
-step2Bar=Insert(stepper, { type: "rectangle", name: "Step2Bar", width: 32, height: 2, fill: [{ type: "color", color: "$border" }] })
-step3Dot=Insert(stepper, { type: "ellipse", name: "Step3Dot", width: 8, height: 8, fill: [{ type: "color", color: "$border" }] })
-card=Insert(page1, { type: "frame", name: "AuthCard", layout: "vertical", gap: "$space-4", padding: "$space-8", width: 400, cornerRadius: "$radiusLg", fill: [{ type: "color", color: "$surfaceMuted" }], stroke: { thickness: 1, fill: "$border" } })
-title=Insert(card, { type: "text", name: "Title", content: "Create your account", fontSize: "$text2xl", fontWeight: 700 })
-sub=Insert(card, { type: "text", name: "Subtitle", content: "Step 1 of 3: your details.", fontSize: "$textBase", fill: [{ type: "color", color: "$textMuted" }] })
-email=Insert(card, { type: "ref", ref: "Input", descendants: { label: { content: "Email" }, input: { placeholder: "you@example.com", value: "alex@startup.io" }, error: { content: "That email is already registered. Try signing in instead." } }, theme: { state: "error" } })
-pwd=Insert(card, { type: "ref", ref: "Input", descendants: { label: { content: "Password" }, input: { type: "password", placeholder: "8+ characters" }, helperText: { content: "Mix letters, numbers, and a symbol." } } })
+step1Dot=Insert(stepper, { type: "ellipse", name: "Step1Dot", width: 8, height: 8, fill: "$primary" })
+step1Bar=Insert(stepper, { type: "rectangle", name: "Step1Bar", width: 32, height: 2, fill: "$primary" })
+step2Dot=Insert(stepper, { type: "ellipse", name: "Step2Dot", width: 8, height: 8, fill: "$border" })
+step2Bar=Insert(stepper, { type: "rectangle", name: "Step2Bar", width: 32, height: 2, fill: "$border" })
+step3Dot=Insert(stepper, { type: "ellipse", name: "Step3Dot", width: 8, height: 8, fill: "$border" })
+card=Insert(page1, { type: "frame", name: "AuthCard", layout: "vertical", gap: "$space-4", padding: "$space-8", width: 400, cornerRadius: "$radiusLg", fill: "$surfaceMuted", stroke: "$border", strokeWidth: 1 })
+title=Insert(card, { type: "text", name: "Title", content: "Create your account", fontSize: "$text2xl", fontWeight: "700", fill: "$textPrimary" })
+sub=Insert(card, { type: "text", name: "Subtitle", content: "Step 1 of 3: your details.", fontSize: "$textBase", fill: "$textMuted" })
+email=Insert(card, { type: "ref", ref: "Input", descendants: { label: { content: "Email" }, input: { content: "alex@startup.io" }, error: { content: "That email is already registered. Try signing in instead." } }, theme: { state: "error" } })
+pwd=Insert(card, { type: "ref", ref: "Input", descendants: { label: { content: "Password" }, input: { content: "8+ characters" }, helperText: { content: "Mix letters, numbers, and a symbol." } } })
 tos=Insert(card, { type: "frame", name: "ToS", layout: "horizontal", gap: "$space-2", alignItems: "start" })
 tosCheckbox=Insert(tos, { type: "ref", ref: "Checkbox", descendants: { label: { content: "I agree to the Terms and Privacy Policy." } } })
-continue=Insert(card, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Continue" } } })
+continueBtn=Insert(card, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Continue" } } })
 signinLink=Insert(card, { type: "ref", ref: "LinkText", descendants: { label: { content: "Already have an account? Sign in" } } })
 ```
 
-15 ops.
+15 nodes. The `Input` overrides assume the library's input exposes its text as `content` on a child keyed `input`; read the real component first (`Print(Get("Input", { depth: 4 }))`). An override that includes `type` would replace the child instead of merging, so never pass `type` in a descendant entry you only mean to tweak.
 
 ## Step 6a: Screenshot and verify structure (Step 1)
 
+```js
+page1="ID_OF_PAGE1"
+Get(page1, (n, c) => c.problems && Print(n.name, c.problems))
+TakeScreenshot([page1])
 ```
-snapshot_layout({ parentId: "page1", maxDepth: 3 })
-get_screenshot({ nodeId: "page1" })
-```
+
+The visitor prints only clipped nodes; no output means no layout problems.
 
 Narrate:
 
 > *"Step 1 is on canvas. Direction match: centred auth card with dot stepper above, hairline border visible, no shadow. Non-obvious decision: dots, not numbers. Numbers suggest a menu the user can jump between; dots read as a one-way tunnel. On a signup flow, users don't navigate backwards by choice. The generic default is a numbered pill stepper (1, 2, 3 with circles), which reads as a wizard menu. The dot-plus-bar shape reads as progress. The email field is showing error state correctly with inline message. No AI-default drift to fix."*
 
-If the stepper is off-centre, fix structurally:
+If the stepper is off-centre, check the parent first: the page frame centres its children only with `alignItems: "center"`, which it already has. A stepper that still sits off-centre is usually a `fill_container` width on the stepper. Keep it `fit_content`:
 
-```
-Update("stepper", { alignSelf: "center" })
+```js
+stepper="ID_OF_STEPPER"
+Update(stepper, { width: "fit_content" })
 ```
 
-## Step 5b: Second batch_design (Step 2: verify code)
+## Step 5b: Second `execute` call (Step 2: verify code)
 
-```
-page2=Insert("doc", { type: "frame", name: "Signup_Step2_Verify", layout: "vertical", justifyContent: "center", alignItems: "center", x: <x1 + 1520>, y: <y1>, width: 1440, height: 900, padding: "$space-8", fill: [{ type: "color", color: "$surface" }] })
-stepper2=Insert(page2, { type: "frame", name: "Stepper", layout: "horizontal", gap: "$space-2", padding: "$space-4", alignItems: "center", width: "fit_content", alignSelf: "center" })
-s2dot1=Insert(stepper2, { type: "ellipse", name: "Step1Dot", width: 8, height: 8, fill: [{ type: "color", color: "$primary" }] })
-s2bar1=Insert(stepper2, { type: "rectangle", name: "Step1Bar", width: 32, height: 2, fill: [{ type: "color", color: "$primary" }] })
-s2dot2=Insert(stepper2, { type: "ellipse", name: "Step2Dot", width: 8, height: 8, fill: [{ type: "color", color: "$primary" }] })
-s2bar2=Insert(stepper2, { type: "rectangle", name: "Step2Bar", width: 32, height: 2, fill: [{ type: "color", color: "$border" }] })
-s2dot3=Insert(stepper2, { type: "ellipse", name: "Step3Dot", width: 8, height: 8, fill: [{ type: "color", color: "$border" }] })
-card2=Insert(page2, { type: "frame", name: "AuthCard", layout: "vertical", gap: "$space-4", padding: "$space-8", width: 400, cornerRadius: "$radiusLg", fill: [{ type: "color", color: "$surfaceMuted" }], stroke: { thickness: 1, fill: "$border" } })
-title2=Insert(card2, { type: "text", name: "Title", content: "Check your email", fontSize: "$text2xl", fontWeight: 700 })
-sub2=Insert(card2, { type: "text", name: "Subtitle", content: "We sent a 6-digit code to alex@startup.io.", fontSize: "$textBase", fill: [{ type: "color", color: "$textMuted" }] })
+```js
+pos={ x: 0, y: 0 }
+page2=Insert(document, { type: "frame", name: "Signup_Step2_Verify", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x + 1520, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
+stepper2=Insert(page2, { type: "frame", name: "Stepper", layout: "horizontal", gap: "$space-2", padding: "$space-4", alignItems: "center", width: "fit_content" })
+s2dot1=Insert(stepper2, { type: "ellipse", name: "Step1Dot", width: 8, height: 8, fill: "$primary" })
+s2bar1=Insert(stepper2, { type: "rectangle", name: "Step1Bar", width: 32, height: 2, fill: "$primary" })
+s2dot2=Insert(stepper2, { type: "ellipse", name: "Step2Dot", width: 8, height: 8, fill: "$primary" })
+s2bar2=Insert(stepper2, { type: "rectangle", name: "Step2Bar", width: 32, height: 2, fill: "$border" })
+s2dot3=Insert(stepper2, { type: "ellipse", name: "Step3Dot", width: 8, height: 8, fill: "$border" })
+card2=Insert(page2, { type: "frame", name: "AuthCard", layout: "vertical", gap: "$space-4", padding: "$space-8", width: 400, cornerRadius: "$radiusLg", fill: "$surfaceMuted", stroke: "$border", strokeWidth: 1 })
+title2=Insert(card2, { type: "text", name: "Title", content: "Check your email", fontSize: "$text2xl", fontWeight: "700", fill: "$textPrimary" })
+sub2=Insert(card2, { type: "text", name: "Subtitle", content: "We sent a 6-digit code to alex@startup.io.", fontSize: "$textBase", fill: "$textMuted" })
 codeRow=Insert(card2, { type: "frame", name: "CodeRow", layout: "horizontal", gap: "$space-2", justifyContent: "center" })
-d1=Insert(codeRow, { type: "frame", name: "Digit1", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: { thickness: 1, fill: "$border" } })
-d2=Insert(codeRow, { type: "frame", name: "Digit2", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: { thickness: 1, fill: "$border" } })
-d3=Insert(codeRow, { type: "frame", name: "Digit3", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: { thickness: 1, fill: "$border" } })
-d4=Insert(codeRow, { type: "frame", name: "Digit4", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: { thickness: 1, fill: "$border" } })
-d5=Insert(codeRow, { type: "frame", name: "Digit5", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: { thickness: 1, fill: "$border" } })
-d6=Insert(codeRow, { type: "frame", name: "Digit6", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: { thickness: 1, fill: "$border" } })
+d1=Insert(codeRow, { type: "frame", name: "Digit1", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1 })
+d2=Insert(codeRow, { type: "frame", name: "Digit2", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1 })
+d3=Insert(codeRow, { type: "frame", name: "Digit3", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1 })
+d4=Insert(codeRow, { type: "frame", name: "Digit4", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1 })
+d5=Insert(codeRow, { type: "frame", name: "Digit5", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1 })
+d6=Insert(codeRow, { type: "frame", name: "Digit6", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1 })
 verify=Insert(card2, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Verify email" } } })
 resend=Insert(card2, { type: "ref", ref: "LinkText", descendants: { label: { content: "Resend code" } } })
 ```
 
-19 ops. The 6-digit code input is custom: the library doesn't have a `CodeInput` yet. Surface this at the end as a library candidate.
+19 nodes. The 6-digit code input is custom: the library doesn't have a `CodeInput` yet. Surface this at the end as a library candidate.
 
-```
-get_screenshot({ nodeId: "page2" })
+```js
+page2="ID_OF_PAGE2"
+TakeScreenshot([page2])
 ```
 
 Narrate:
 
 > *"Step 2 on canvas. The email address ('alex@startup.io') appears in the subtitle, making the verification step concrete and personal. Non-obvious decision: the user's specific email in the subtitle, not the generic 'Check your inbox'. Users who check multiple accounts on the same device need to know which inbox to look at. The code cells are 48×56px, taller than wide, so they read as digit slots not general inputs."*
 
-## Step 5c: Third batch_design (Step 3: welcome)
+## Step 5c: Third `execute` call (Step 3: welcome)
 
 The confirmation page is structurally different. No card wrapper, larger icon, single action.
 
-```
-page3=Insert("doc", { type: "frame", name: "Signup_Step3_Welcome", layout: "vertical", justifyContent: "center", alignItems: "center", x: <x1 + 3040>, y: <y1>, width: 1440, height: 900, padding: "$space-8", fill: [{ type: "color", color: "$surface" }] })
+```js
+pos={ x: 0, y: 0 }
+page3=Insert(document, { type: "frame", name: "Signup_Step3_Welcome", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x + 3040, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
 welcomeBlock=Insert(page3, { type: "frame", name: "WelcomeBlock", layout: "vertical", justifyContent: "center", alignItems: "center", gap: "$space-5", padding: "$space-8", width: 480, fill: "transparent" })
-checkIcon=Insert(welcomeBlock, { type: "icon_font", name: "CheckIcon", iconFontName: "circle-check", iconFontFamily: "lucide", width: 64, height: 64, fill: [{ type: "color", color: "$success" }] })
-welcomeTitle=Insert(welcomeBlock, { type: "text", name: "Title", content: "You're in.", fontSize: "$text3xl", fontWeight: 700, textAlign: "center" })
-welcomeSub=Insert(welcomeBlock, { type: "text", name: "Subtitle", content: "We've set up your workspace. Head over and create your first project.", fontSize: "$textBase", textAlign: "center", fill: [{ type: "color", color: "$textMuted" }] })
+checkIcon=Insert(welcomeBlock, { type: "icon", name: "CheckIcon", library: "lucide", icon: "circle-check", width: 64, height: 64, fill: "$success" })
+welcomeTitle=Insert(welcomeBlock, { type: "text", name: "Title", content: "You're in.", textGrowth: "fixed-width", width: "fill_container", fontSize: "$text3xl", fontWeight: "700", textAlign: "center", fill: "$textPrimary" })
+welcomeSub=Insert(welcomeBlock, { type: "text", name: "Subtitle", content: "We've set up your workspace. Head over and create your first project.", textGrowth: "fixed-width", width: "fill_container", fontSize: "$textBase", textAlign: "center", fill: "$textMuted" })
 goCta=Insert(welcomeBlock, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Go to dashboard" } } })
 ```
 
-6 ops.
+6 nodes.
 
-```
-get_screenshot({ nodeId: "page3" })
+```js
+page3="ID_OF_PAGE3"
+TakeScreenshot([page3])
 ```
 
 Narrate:
@@ -160,12 +162,13 @@ Narrate:
 
 ## Step 7: Final visual sign-off
 
-Three pages, three screenshots:
+Three pages, three screenshots in one call:
 
-```
-get_screenshot({ nodeId: "page1" })
-get_screenshot({ nodeId: "page2" })
-get_screenshot({ nodeId: "page3" })
+```js
+page1="ID_OF_PAGE1"
+page2="ID_OF_PAGE2"
+page3="ID_OF_PAGE3"
+TakeScreenshot([page1, page2, page3])
 ```
 
 Verify per page:

@@ -103,9 +103,9 @@ Before declaring a form done (per `references/forms.md` § Verification checklis
 
 ## See also
 
-- `references/forms.md` (in the pencil-design skill): the canonical form-design reference.
-- `references/flows.md` (in the pencil-design skill): § Multi-step forms / wizards, § Settings flows for save-pattern decisions.
-- `references/microcopy.md` (in the pencil-design skill): error message anatomy, button label patterns.
+- `references/forms.md` (in the pen-design skill): the canonical form-design reference.
+- `references/flows.md` (in the pen-design skill): § Multi-step forms / wizards, § Settings flows for save-pattern decisions.
+- `references/microcopy.md` (in the pen-design skill): error message anatomy, button label patterns.
 - `tokens.md`: `$danger`, `$focusRing`, input-related tokens.
 - `components.md`: the project's `Form`, `Field`, `Input`, `Submit` component definitions.
 - `voice.md`: error message tone.

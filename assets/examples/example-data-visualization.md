@@ -8,10 +8,15 @@ This example shows the agent picking the right chart per data shape, applying a 
 
 ---
 
+> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+
 ## Step 1: Read context
 
+Run the runtime entry protocol (tool list, `get_app_state`, `read_skill` for the schema and `execute`). Code blocks are `execute` snippets; each call also carries the document's `filePath`; library ids and descendant keys are placeholders for what the inventory returns. Then inventory components and tokens:
+
 ```js
-get_editor_state();
+Get(n => n.reusable && Print(n.id, n.name))
+Print(GetVariables())
 ```
 
 The agent reads `assets/design-system/visual-style.md`, `tokens.md`, and `data-viz.md` (the project's chart palette and library commitments). Loads `references/data-viz.md` (the 25-chart selection matrix and the Okabe-Ito / ColorBrewer / Viridis palettes) and `references/layout-patterns.md` § Dashboard layouts.
@@ -37,7 +42,7 @@ Per `references/data-viz.md` § Colour-blind-safe palettes, three families:
 - **ColorBrewer Sequential / Diverging**: for ordered data (heatmaps).
 - **Viridis**: for continuous, perceptually uniform.
 
-The project commits in `assets/design-system/data-viz.md`. For this example: Okabe-Ito for categorical (bar charts, line series), Viridis for the cohort heatmap.
+The project commits in `design-system/data-viz.md`. For this example: Okabe-Ito for categorical (bar charts, line series), Viridis for the cohort heatmap.
 
 The agent commits the chart palette tokens in `tokens.md`:
 
@@ -52,7 +57,22 @@ $chart7: #D55E00 (Vermilion)
 $chart8: #CC79A7 (Reddish Purple)
 ```
 
-And calls `set_variables` to mirror them into the `.pen` file's `variables`.
+And calls `SetVariables` to mirror them into the `.pen` file's `variables` (after `Print(GetVariables())` shows the names are free):
+
+```js
+SetVariables({
+  chart1: { type: "color", value: "#000000" },
+  chart2: { type: "color", value: "#E69F00" },
+  chart3: { type: "color", value: "#56B4E9" },
+  chart4: { type: "color", value: "#009E73" },
+  chart5: { type: "color", value: "#F0E442" },
+  chart6: { type: "color", value: "#0072B2" },
+  chart7: { type: "color", value: "#D55E00" },
+  chart8: { type: "color", value: "#CC79A7" }
+})
+```
+
+The Okabe-Ito hues are mode-independent, so they carry one value. Place the dashboard with `pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })` (it is the first line of the dashboard snippet below). Note the coordinates for later calls.
 
 ## Step 4: Plan the dashboard layout
 
@@ -63,114 +83,63 @@ Three rows:
 - **Row 3 (chart + table)**: heatmap (left, 60% width) + Top customers table (right, 40% width).
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Dashboard_Analytics",
-        context: "Analytics dashboard. Three rows: KPIs (4 cards), charts (2 tiles), heatmap + table (split). Uses Okabe-Ito for categorical and Viridis for the cohort heatmap. All charts colour-blind-safe; state coding pairs colour with shape.",
-        layout: { direction: "column", padding: 32, gap: 24 },
-        children: [
-          { type: "frame", name: "Row_KPIs", layout: { direction: "row", gap: 16 } },
-          { type: "frame", name: "Row_Charts", layout: { direction: "row", gap: 16 } },
-          { type: "frame", name: "Row_HeatmapAndTable", layout: { direction: "row", gap: 16 } },
-        ],
-      },
-    },
-  ],
-});
+pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })
+dashboard=Insert(document, { type: "frame", name: "Dashboard_Analytics", x: pos.x, y: pos.y, width: 1440, layout: "vertical", gap: 24, padding: 32, fill: "$bg", clip: true, placeholder: true, context: "Analytics dashboard. Three rows: KPIs (4 cards), charts (2 tiles), heatmap + table (split). Uses Okabe-Ito for categorical and Viridis for the cohort heatmap. All charts colour-blind-safe; state coding pairs colour with shape." })
+rowKpis=Insert(dashboard, { type: "frame", name: "Row_KPIs", layout: "horizontal", gap: 16, width: "fill_container" })
+rowCharts=Insert(dashboard, { type: "frame", name: "Row_Charts", layout: "horizontal", gap: 16, width: "fill_container" })
+rowHeatmapTable=Insert(dashboard, { type: "frame", name: "Row_HeatmapAndTable", layout: "horizontal", gap: 16, width: "fill_container" })
+TakeScreenshot([dashboard])
 ```
 
 ## Step 5: Build the line chart (revenue by month)
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<row-charts-id>",
-      node: {
-        type: "frame",
-        name: "ChartTile_RevenueByMonth",
-        context: "Line chart, monthly revenue, 12-month rolling window. Single series (current period in $chart6 / Blue). Y-axis starts at zero; gridlines on the value axis only. Direct label at the line endpoint. Skeleton with axis hints during load.",
-        children: [
-          { type: "ref", componentId: "ChartTile", descendants: { title: "Revenue by month", chartType: "line", series: "<data>", colour: "$chart6" } },
-        ],
-      },
-    },
-  ],
-});
+rowCharts="ID_OF_ROW_CHARTS"
+lineTile=Insert(rowCharts, { type: "frame", name: "ChartTile_RevenueByMonth", layout: "vertical", gap: 16, padding: 24, width: "fill_container", height: 320, fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8, context: "Line chart, monthly revenue, 12-month rolling window. Single series (current period in $chart6 / Blue). Y-axis starts at zero; gridlines on the value axis only. Direct label at the line endpoint. Skeleton with axis hints during load." })
+Insert(lineTile, { type: "text", name: "ChartTitle", content: "Revenue by month", fontWeight: "600", fontSize: 16, fill: "$textPrimary" })
+Insert(lineTile, { type: "path", name: "RevenueLine", width: "fill_container", height: 220, geometry: "M0 34 L9 31 L18 32 L27 27 L36 24 L45 25 L54 20 L63 17 L72 14 L81 10 L90 8 L100 4", viewBox: [0, 0, 100, 40], stroke: "$chart6", strokeWidth: 2, strokeLinejoin: "round", context: "Revenue series. Path geometry is a placeholder for real data." })
+TakeScreenshot([lineTile])
 ```
 
 ## Step 6: Build the horizontal bar chart (conversion by channel)
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<row-charts-id>",
-      node: {
-        type: "frame",
-        name: "ChartTile_ConversionByChannel",
-        context: "Horizontal bar chart, top 8 channels by conversion. Channel names on the Y axis (long labels). Bars in $chart2 / Orange (Okabe-Ito). Sort descending by default. Value labels at the right end of each bar.",
-        children: [
-          { type: "ref", componentId: "ChartTile", descendants: { title: "Conversion by channel", chartType: "barHorizontal", series: "<data>", colour: "$chart2" } },
-        ],
-      },
-    },
-  ],
-});
+rowCharts="ID_OF_ROW_CHARTS"
+barTile=Insert(rowCharts, { type: "frame", name: "ChartTile_ConversionByChannel", layout: "vertical", gap: 12, padding: 24, width: "fill_container", height: 320, fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8, context: "Horizontal bar chart, top 8 channels by conversion. Channel names on the Y axis (long labels). Bars in $chart2 / Orange (Okabe-Ito). Sort descending by default. Value labels at the right end of each bar." })
+Insert(barTile, { type: "text", name: "ChartTitle", content: "Conversion by channel", fontWeight: "600", fontSize: 16, fill: "$textPrimary" })
+for (const [channel, pct] of [["Organic search", 92], ["Direct", 78], ["Email", 71], ["Referral", 54], ["Paid search", 47], ["Social", 33], ["Affiliate", 22], ["Display", 15]]) {
+  barRow=Insert(barTile, { type: "frame", name: "BarRow", layout: "horizontal", alignItems: "center", gap: 12, width: "fill_container" })
+  Insert(barRow, { type: "text", name: "ChannelLabel", content: channel, textGrowth: "fixed-width", width: 120, fontSize: 13, fill: "$textSecondary" })
+  track=Insert(barRow, { type: "frame", name: "BarTrack", layout: "horizontal", width: "fill_container", height: 14, fill: "$borderMuted", cornerRadius: 2 })
+  Insert(track, { type: "frame", name: "Bar", width: pct * 2, height: 14, fill: "$chart2", cornerRadius: 2 })
+  Insert(barRow, { type: "text", name: "ValueLabel", content: pct + "%", fontSize: 13, fill: "$textPrimary" })
+}
+TakeScreenshot([barTile])
 ```
 
 ## Step 7: Build the heatmap (churn cohort)
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<row-heatmap-id>",
-      node: {
-        type: "frame",
-        name: "ChartTile_ChurnCohort",
-        context: "Cohort heatmap. Y axis: cohort (signup month). X axis: months since signup. Cell value: % of cohort still active. Viridis sequential colour scale (perceptually uniform, colour-blind-safe). Diverging value not appropriate; sequential right.",
-        children: [
-          { type: "ref", componentId: "ChartTile", descendants: { title: "Churn cohort", chartType: "heatmap", colourScale: "viridis", data: "<matrix>" } },
-        ],
-      },
-    },
-  ],
-});
+rowHeatmapTable="ID_OF_ROW_HEATMAP_TABLE"
+heatTile=Insert(rowHeatmapTable, { type: "frame", name: "ChartTile_ChurnCohort", layout: "vertical", gap: 12, padding: 24, width: "fill_container", fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8, context: "Cohort heatmap. Y axis: cohort (signup month). X axis: months since signup. Cell value: % of cohort still active. Viridis sequential scale, dark = low retention. Each cell also carries the percentage as text so colour is never the only signal." })
+Insert(heatTile, { type: "text", name: "ChartTitle", content: "Churn cohort", fontWeight: "600", fontSize: 16, fill: "$textPrimary" })
+const viridis = ["#440154", "#414487", "#2A788E", "#22A884", "#7AD151", "#FDE725"]
+for (const cohort of ["Jan", "Feb", "Mar", "Apr", "May"]) {
+  heatRow=Insert(heatTile, { type: "frame", name: "Cohort_" + cohort, layout: "horizontal", gap: 4, alignItems: "center" })
+  Insert(heatRow, { type: "text", name: "CohortLabel", content: cohort, textGrowth: "fixed-width", width: 40, fontSize: 12, fill: "$textSecondary" })
+  viridis.forEach((color, i) => { cell=Insert(heatRow, { type: "frame", name: "Cell", layout: "horizontal", alignItems: "center", justifyContent: "center", width: 48, height: 28, fill: color }); Insert(cell, { type: "text", name: "CellValue", content: String(100 - i * 14) + "%", fontSize: 11, fill: i < 3 ? "#FFFFFF" : "#000000" }) })
+}
+TakeScreenshot([heatTile])
 ```
 
 ## Step 8: Build the top customers table
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<row-table-id>",
-      node: {
-        type: "frame",
-        name: "TableTile_TopCustomers",
-        context: "Top 10 customers by MRR. Columns: Customer, MRR, Tenure, Status. Sort by MRR descending by default. Tabular numerics on MRR column. Sparkline column shows MRR trend (last 6 months).",
-        children: [
-          { type: "ref", componentId: "TableTile", descendants: { columns: "<spec>", rows: "<data>", virtualised: true } },
-        ],
-      },
-    },
-  ],
-});
+dashboard="ID_OF_DASHBOARD"
+rowHeatmapTable="ID_OF_ROW_HEATMAP_TABLE"
+tableTile=Insert(rowHeatmapTable, { type: "ref", ref: "TableTile", name: "TableTile_TopCustomers", width: "fill_container", context: "Top 10 customers by MRR. Columns: Customer, MRR, Tenure, Status. Sort by MRR descending by default. Tabular numerics on MRR column. Status pairs colour with a text label. Virtualised after 50 rows." })
+Update(dashboard, { placeholder: false })
+TakeScreenshot([dashboard])
 ```
 
 ## Step 9: Default chart styling
@@ -203,8 +172,10 @@ Per `references/data-viz.md` § Loading states for charts:
 ## Step 12: Verify with one screenshot
 
 ```js
-get_screenshot({ documentId, nodeId: "<dashboard-frame-id>" });
-get_screenshot({ documentId, nodeId: "<dashboard-frame-id>", theme: { mode: "dark" } });
+dashboard="ID_OF_DASHBOARD"
+TakeScreenshot([dashboard])
+Update(dashboard, { theme: { mode: "dark" } })
+TakeScreenshot([dashboard])
 ```
 
 Confirm:
@@ -222,6 +193,6 @@ Run a colour-blind simulator (Stark, Sim Daltonism, Chrome DevTools Vision Defic
 - `references/data-viz.md`: 25-chart selection matrix, colour-blind-safe palettes, dashboard tile shapes.
 - `references/layout-patterns.md` § Dashboard layouts.
 - `references/states.md` § Loading taxonomy.
-- `assets/design-system/data-viz.md`: project's chart palette and library commitments.
+- `design-system/data-viz.md`: project's chart palette and library commitments.
 - `assets/examples/example-dashboard.md`: simpler dashboard example.
-- `assets/design-system/tokens.md`: chart palette tokens (`$chart1` through `$chart8`).
+- `design-system/tokens.md`: chart palette tokens (`$chart1` through `$chart8`).

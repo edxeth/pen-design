@@ -25,7 +25,7 @@ Identify which weakness sources are dragging the design toward *"safe"*:
 - **Predictable composition.** Three balanced columns, centred hero, symmetric padding everywhere. The page reads as a template even before the content lands.
 - **Static.** No motion sequencing on entrance, no scroll-anchored reveals, no hover affordances with personality (or hover affordances at all, on brand work).
 
-Run `get_screenshot` on the top-level frame, squint, and ask: *"where does the eye land first?"* If the answer is *"nowhere obvious"*, the design lacks a focal point. That's the most common amplification gap, and it usually outranks any individual fix below.
+Run `TakeScreenshot` on the top-level frame, squint, and ask: *"where does the eye land first?"* If the answer is *"nowhere obvious"*, the design lacks a focal point. That's the most common amplification gap, and it usually outranks any individual fix below.
 
 ## Plan
 

@@ -120,7 +120,7 @@ Brand onboarding (the marketing landing → signup → first session arc) is sha
 ### Product
 Product onboarding lives in the product surface itself. It's the first-session empty states, the guided first action, the contextual nudges as the user explores. It rarely benefits from a separate onboarding *"flow"*; the onboarding IS the product's first-use behaviour.
 
-## Pencil-specific
+## Pen-specific
 
 ### Designing the first-use frame as a sibling
 For product surfaces, build the first-use state as a sibling frame next to the populated state. The two frames share components but have different content shapes. Name them clearly: `Dashboard_FirstUse`, `Dashboard_Populated`. The handoff to engineering then has both states visible.
@@ -135,4 +135,4 @@ For products where onboarding is a guided multi-step flow (workspace setup, inte
 On whatever frame represents the activation moment in the design, write the intent into `context`: *"Activation moment: first task created. Trigger the activation toast (`ActivationToast` component) on successful creation."* This tells the engineer not to treat the moment as just-another-action.
 
 ### Verify against first-time-user eyes
-The most common Pencil onboarding failure: designing it with full product knowledge in mind. The agent has the schema, the product spec, the brand brief; the user has none of these. Test the onboarding by walking it with no prior context: *"If I just landed here, would I know what to do?"* Most generated onboarding fails this test.
+The most common Pen onboarding failure: designing it with full product knowledge in mind. The agent has the schema, the product spec, the brand brief; the user has none of these. Test the onboarding by walking it with no prior context: *"If I just landed here, would I know what to do?"* Most generated onboarding fails this test.

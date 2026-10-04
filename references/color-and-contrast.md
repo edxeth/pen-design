@@ -183,47 +183,42 @@ Run these checks before declaring the design done. The full accessibility protoc
 
 If a check fails, fix it before reporting done. Don't note it as a TODO.
 
-## Pencil-specific
+## Pen-specific
 
 ### Declaring colour variables
-Use `set_variables` to declare the colour palette upfront, before placing any frames. Every colour resolves to a token from then on:
+Use `SetVariables` to declare the colour palette upfront, before placing any frames (after `Print(GetVariables())` confirms these names are free). Every colour resolves to a token from then on:
 
-```
-set_variables({
-  "bg": { mode: { light: "#FAFAF8", dark: "#1A1B19" } },
-  "bgSurface": { mode: { light: "#F4F5F2", dark: "#252622" } },
-  "border": { mode: { light: "#E5E7E1", dark: "#3A3B36" } },
-  "text": { mode: { light: "#262825", dark: "#F0F1ED" } },
-  "textMuted": { mode: { light: "#74766F", dark: "#A3A59E" } },
-  "accent": { mode: { light: "#3E9D55", dark: "#5BBA72" } }
+```js
+const themed = (light, dark) => ({ type: "color", value: [{ value: light, theme: { mode: "light" } }, { value: dark, theme: { mode: "dark" } }] })
+SetVariables({
+  bg: themed("#FAFAF8", "#1A1B19"),
+  bgSurface: themed("#F4F5F2", "#252622"),
+  border: themed("#E5E7E1", "#3A3B36"),
+  text: themed("#262825", "#F0F1ED"),
+  textMuted: themed("#74766F", "#A3A59E"),
+  accent: themed("#3E9D55", "#5BBA72")
 })
 ```
 
 Note the accent shifts slightly in dark mode (lighter, slightly less saturated) per the dark-mode rules above.
 
 ### The theme axis
-For documents with light + dark variants, declare the `mode` theme axis on the document root before placing frames:
+For documents with light + dark variants, the `mode` axis registers automatically the first time you pass themed values to `SetVariables` (see above). There is no separate axis declaration and nothing to write to the document root. Individual frames can then render in a specific mode via:
 
-```
-Update(docRootId, { themes: { mode: ["light", "dark"] } })
-```
-
-Then individual frames can render in a specific mode via:
-
-```
-Update("<pageFrameId>", { theme: { mode: "dark" } })
+```js
+Update(pageFrameId, { theme: { mode: "dark" } })
 ```
 
 This lets you screenshot the same design under both modes from the same `.pen` file.
 
 ### Audit existing files
-For files that pre-date the discipline rules, use `search_all_unique_properties` to find raw hex values still in use:
+For files that pre-date the discipline rules, use a `Get` visitor to list raw hex values still in use:
 
-```
-search_all_unique_properties({ property: "fill" })
+```js
+Get(pageId, n => typeof n.fill === "string" && n.fill[0] === "#" && Print(n.id, n.name, n.fill))
 ```
 
-Any returned hex string (not starting with `$`) is a bug. Use `replace_all_matching_properties` to bulk-fix where the same hex maps to a known variable.
+Any printed hex string (not starting with `$`) is a bug. Bind each to the right variable in the same pass where the hex maps to a known token, for example `Get(pageId, n => n.fill === "#3E9D55" && Update(n.id, { fill: "$accent" }))`. Repeat for `stroke` and for text nodes.
 
 ### Verifying contrast under both modes
-After laying out a surface, screenshot it twice: once with `theme.mode: "light"`, once with `theme.mode: "dark"`. Run the WCAG AA contrast check on both. Tokens often pass one and fail the other; both must pass before the design is done.
+After laying out a surface, screenshot it twice with `TakeScreenshot`: once with `theme.mode: "light"`, once with `theme.mode: "dark"` (set with `Update` on the page frame). Run the WCAG AA contrast check on both. Tokens often pass one and fail the other; both must pass before the design is done.

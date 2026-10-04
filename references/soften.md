@@ -16,7 +16,7 @@ For the per-register depth, see [brand.md](brand.md) and [product.md](product.md
 
 ## Assess current state
 
-Run `get_screenshot` and identify which intensity sources are pulling the design toward *"too much"*:
+Run `TakeScreenshot` and identify which intensity sources are pulling the design toward *"too much"*:
 
 - **Saturation everywhere.** Multiple high-chroma colours competing for the eye. Two accents at the same intensity. Backgrounds that aren't backing down.
 - **High contrast where it doesn't matter.** Borders the same weight as the focal element; text the same darkness as headings; every element fighting for the same hierarchy level.
@@ -56,7 +56,7 @@ Reducing colour is where most softening lives.
 Visual weight is the second softening axis.
 
 - Reduce font weights. 900 → 600, 700 → 500, 600 → 400. The hierarchy holds because the size and space contrast carry it.
-- Replace heavy borders with hairlines or with whitespace. A 2px border softens to 1px; many borders soften to *"no border, increased gap"*. Pencil's gap-over-border discipline supports this.
+- Replace heavy borders with hairlines or with whitespace. A 2px border softens to 1px; many borders soften to *"no border, increased gap"*. Pen's gap-over-border discipline supports this.
 - Reduce or remove shadows. Hard drop-shadows soften to subtle elevation; subtle elevations soften to *"no shadow, slight background-tone shift"*.
 - Increase whitespace. Generous space around an element gives it presence without requiring weight; this is the *"signal hierarchy through space, not chrome"* move.
 

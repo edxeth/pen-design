@@ -96,7 +96,7 @@ Record interactions at 60fps when reviewing with a designer; phone screen-record
 
 - `motion.md`: the timing tokens this file references (`$durationFast`, `$durationBase`, `$durationSlow`) and the easing variables.
 - `tokens.md`: durations live as tokens alongside spacing, colour, and type.
-- `references/modern-patterns.md` (in the pencil-design skill): § Animation & motion timing tables, plus the GPU-only and never-`transition: all` rules.
-- `references/interactions.md` (in the pencil-design skill): § Loading states, the show-delay and min-visible-time windows referenced above.
-- `references/accessibility.md` (in the pencil-design skill): `prefers-reduced-motion` patterns.
+- `references/modern-patterns.md` (in the pen-design skill): § Animation & motion timing tables, plus the GPU-only and never-`transition: all` rules.
+- `references/interactions.md` (in the pen-design skill): § Loading states, the show-delay and min-visible-time windows referenced above.
+- `references/accessibility.md` (in the pen-design skill): `prefers-reduced-motion` patterns.
 - View Transitions API spec: https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API

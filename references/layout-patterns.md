@@ -4,7 +4,7 @@ How the agent picks the *shape* of a page. Most AI-generated UIs default to the 
 
 **What this file owns:** the named layout patterns the agent picks from for marketing pages, dashboards, settings, list-detail screens, and empty pages. For each pattern: when it works, when it doesn't, real-world exemplars that ship it well.
 
-**What this file does NOT own:** the typography, colour, and spacing that fill the layout. That's [`assets/design-system/tokens.md`](../assets/design-system/tokens.md) and the per-project commitments. Component-level state (loading, error, hover) is in [`states.md`](states.md). Visual hierarchy within a chosen layout is in [`visual-hierarchy.md`](visual-hierarchy.md). Microcopy that fills the layout is in [`microcopy.md`](microcopy.md).
+**What this file does NOT own:** the typography, colour, and spacing that fill the layout. That's `design-system/tokens.md` (in your project) and the per-project commitments. Component-level state (loading, error, hover) is in [`states.md`](states.md). Visual hierarchy within a chosen layout is in [`visual-hierarchy.md`](visual-hierarchy.md). Microcopy that fills the layout is in [`microcopy.md`](microcopy.md).
 
 ## When to load this file
 
@@ -131,7 +131,7 @@ The 404, 500, and offline pages are a brand opportunity. Treat them as designed 
 
 First-run welcome pages are different from empty states (which live inside a populated product). They're the user's first interaction. Show what the product can do: sample data, a guided tour, or a 60-second video. See [`example-onboarding-flow.md`](../assets/examples/example-onboarding-flow.md) (Phase 4).
 
-## Pencil expression
+## Pen expression
 
 Layout patterns map to top-level frame structure in `.pen`:
 
@@ -139,7 +139,7 @@ Layout patterns map to top-level frame structure in `.pen`:
 - **Dashboards.** A single top-level frame named for the route (`Dashboard`, `Inbox`, `Settings`). Inside, the layout primitives (`Sidebar`, `Main`, `DetailPanel`) are reusable components imported from the design system.
 - **Settings pages.** One frame per settings section, all sharing a `SettingsLayout` reusable that holds the navigation. Each section frame names its scope: `Settings_Profile`, `Settings_Billing`, `Settings_Notifications`.
 - **List-detail.** The layout is a `MasterDetail` reusable; the list and detail content are slotted in. Document the resize behaviour and the modal-on-mobile fallback in the layout's `context`.
-- **Fault states.** Sibling frames per code (`404Page`, `500Page`, `OfflinePage`), each instantiating a single `ErrorBlock` component with overrides. See [`states.md`](states.md) § Authoring screen errors in Pencil.
+- **Fault states.** Sibling frames per code (`404Page`, `500Page`, `OfflinePage`), each instantiating a single `ErrorBlock` component with overrides. See [`states.md`](states.md) § Authoring screen errors in Pen.
 
 ## Anti-patterns
 
@@ -171,7 +171,7 @@ These read as layout-blind designs and should be fixed in passing:
 - [`states.md`](states.md): empty, error, and fault state vocabulary for the empty-page templates.
 - [`flows.md`](flows.md): how the user moves between pages within these layouts (modal vs page, back-stack, deep links).
 - [`microcopy.md`](microcopy.md): the words that fill these layouts.
-- [`assets/design-system/patterns.md`](../assets/design-system/patterns.md): the project's chosen layouts, lifted from this menu.
+- `design-system/patterns.md` (in your project): the project's chosen layouts, lifted from this menu.
 - [`assets/design-system/navigation.md`](../assets/design-system/navigation.md): the project's chosen navigation pattern (Phase 4).
 - [`assets/examples/example-marketing-page.md`](../assets/examples/example-marketing-page.md): worked example of a non-three-card-grid marketing page (Phase 4).
 - [`assets/examples/example-dashboard.md`](../assets/examples/example-dashboard.md): worked example of a dashboard with proper hierarchy (Phase 4).

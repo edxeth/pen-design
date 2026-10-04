@@ -88,7 +88,7 @@ Proportional:    Tabular:
 12,345           12,345
 ```
 
-Most modern UI fonts (Geist, SF Pro, Söhne, Inter) support tabular figures via OpenType (`font-feature-settings: 'tnum'` in CSS, the equivalent property in Pencil). Use this feature explicitly on tables and numeric columns.
+Most modern UI fonts (Geist, SF Pro, Söhne, Inter) support tabular figures via OpenType (`font-feature-settings: 'tnum'` in CSS, the equivalent property in Pen). Use this feature explicitly on tables and numeric columns.
 
 For dedicated data surfaces (trading interfaces, log viewers, observability), reach for a true monospace (JetBrains Mono, Berkeley Mono, IBM Plex Mono) at least for the numeric content.
 
@@ -175,7 +175,7 @@ In addition to the bans in SKILL.md, product work has its own:
 - **Generic admin chrome.** The same sidebar + topbar + main area template applied without thought. The chrome itself can be a brand expression; don't waste the surface area.
 - **Modal-as-first-thought.** Already banned in SKILL.md; worth repeating because product work falls into it for every editing surface. Most edits should be inline or progressive, not modal.
 
-## Pencil-specific
+## Pen-specific
 
 ### Density tokens
 Declare density-aware spacing tokens so the same components can render in different densities across surfaces:
@@ -189,21 +189,21 @@ $spacingRow_airy: 24
 Then frames bind their row-spacing variable based on the density they're representing. This lets the same `Row` component serve a dense table and an airy settings list without forking the component.
 
 ### Table anatomy
-A product table in Pencil usually wants:
+A product table in Pen usually wants:
 
-- A header row with `fontWeight: 500`, slightly muted text colour
+- A header row with `fontWeight: "500"`, slightly muted text colour
 - Body rows with mono or tabular figures on numeric columns
 - Hairline borders (or no borders, just spacing rhythm) between rows
 - Sticky header if the table will scroll
 - Right-align numeric columns, left-align text columns
 
-Build the table as a frame with auto-layout direction `column`, each row a frame with auto-layout direction `row`. The header is a separate frame above. For a worked table build, see the table section of `references/chart-anatomy.md`.
+Build the table as a frame with `layout: "vertical"`, each row a frame with `layout: "horizontal"`. The header is a separate frame above. For a worked table build, see the table section of `references/chart-anatomy.md`.
 
 ### Empty-state component
 Build a reusable `EmptyState` component in your `.lib.pen` with slots for icon, headline, body copy, and primary action. The four empty-state types (first-use, no-results, no-permission, post-action) become variants of the same component rather than four hand-built surfaces.
 
 ### Component-first discipline
-Product work compounds the components-first rule from SKILL.md. A dashboard built from primitives instead of a `KpiCard`, `DataTable`, and `EmptyState` library is a maintenance bug at scale. Scan the `imports` field and `reusable: true` nodes first; build from primitives only when the library genuinely lacks a fit.
+Product work compounds the components-first rule from SKILL.md. A dashboard built from primitives instead of a `KpiCard`, `DataTable`, and `EmptyState` library is a maintenance bug at scale. Inventory the reusable components first (including any attached library); build from primitives only when the library genuinely lacks a fit.
 
 ### Dark mode parity
 Product UIs are routinely used in dark mode. Every colour variable carries both light and dark values from the first variable declaration onward. Verify under both modes before declaring done. Tokens that pass contrast in one mode often fail in the other; `accessibility.md` has the verification approach.

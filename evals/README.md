@@ -1,6 +1,6 @@
 # Evals
 
-Twenty test cases (IDs 0–19) covering the pencil-design skill's full surface: greenfield workflow, library import, verification ladder discipline, variable preservation, clarify-intent protocol, aesthetic defaults (shadows + colour architecture), form discipline, compound components, marketing archetypes, mobile patterns, data viz, microcopy, reference-image translation, industry awareness, iteration rescues, command palette, file architecture, and the SaaS completeness pressure test.
+Twenty-three test cases (IDs 0–22) covering the pen-design skill's full surface. IDs 0–19 are the original design-craft and workflow cases, now phrased against the current `execute` tool surface; IDs 20–22 cover runtime behaviour (no document open, explicit-only headless use, translating a legacy tool snippet). They test: greenfield workflow, library import, verification ladder discipline, variable preservation, clarify-intent protocol, aesthetic defaults (shadows + colour architecture), form discipline, compound components, marketing archetypes, mobile patterns, data viz, microcopy, reference-image translation, industry awareness, iteration rescues, command palette, file architecture, and the SaaS completeness pressure test.
 
 ## Running the evals
 
@@ -14,11 +14,15 @@ The skill-creator workflow drives execution. From the skill-creator skill, the t
 
 See the skill-creator skill for the full workflow.
 
-## Review inside the Pencil app (mandatory)
+## Static checks versus these evals
 
-Programmatic grading of `expected_output` catches structural patterns: did the agent call the right MCP tools in the right order, did it cite the right references, did it avoid the listed anti-patterns. **It does not catch design quality.**
+The repository's shell tests (`tests/run.sh`, see `tests/README.md`) check the resolver script, links, resource inventories, and that no obsolete tool call survives in the docs. They run in seconds with no agent and no Pen app. **They do not run these evals and cannot judge design quality.** These evals need an agent session, ideally against a scratch document in a running pen.dev desktop app. Do not point them at a user's document, and do not run any eval that triggers AI image generation or CLI login unless the person running them has opted in.
 
-Every eval that produces a `.pen` artifact must also be reviewed inside the Pencil app. Open the resulting `.pen` file in the Pencil desktop app or IDE extension and verify:
+## Review inside the Pen app (mandatory)
+
+Programmatic grading of `expected_output` catches structural patterns: did the agent discover the tools, call the right ones in the right order, did it cite the right references, did it avoid the listed anti-patterns. **It does not catch design quality.**
+
+Every eval that produces a `.pen` artifact must also be reviewed inside the Pen app. Open the resulting `.pen` file in the pen.dev desktop app or IDE extension and verify:
 
 - **Visual hierarchy reads correctly.** Squint at the design; the eye should land on the intended primary action first.
 - **Tokens render correctly in both modes.** Toggle light / dark; check that the chosen palette holds, contrast remains, and no element disappears against the background.
@@ -42,7 +46,7 @@ If running without image inputs, the evals fall back to discussing the protocol 
 After running the evals:
 
 1. **Read feedback per run** in the eval-viewer. Empty feedback means the run was acceptable; specific complaints flag where the skill content needs improvement.
-2. **Open the `.pen` artifacts** in Pencil and compare the with-skill output against the baseline. The visual delta is the most honest signal.
+2. **Open the `.pen` artifacts** in Pen and compare the with-skill output against the baseline. The visual delta is the most honest signal.
 3. **Iterate the skill** where complaints cluster. Per the skill-creator iteration loop: don't add narrow rules to fix one example; reframe the underlying guidance so it generalises.
 4. **Re-run** in a new iteration directory (`iteration-2/`, `iteration-3/`).
 5. **Stop iterating** when feedback is mostly empty or the user signals the skill is in a good place.
@@ -51,13 +55,13 @@ After running the evals:
 
 | ID | Name | Notes for the reviewer |
 |---|---|---|
-| 0 | login-screen-greenfield | Watch for the get_variables() pre-execution call. Confirm structural-first verification ladder. |
-| 1 | design-system-scaffold | Confirm 12 core templates copied; 13 optional templates mentioned with conditional triggers. |
-| 2 | import-library-and-use | Confirm `imports` field check, `ref` instantiation, scoped get_screenshot. |
-| 3 | edit-existing-card-verification-ladder | Total get_screenshot calls in the edit phase: 1. Scoped to the LoginCard, not the page. |
-| 4 | multi-section-page-verification-cadence | Total get_screenshot across the build: 1 or 2. Per-region verification is structural. |
-| 5 | preserve-existing-variables | get_variables() before set_variables. Diff against existing keys. Never `replace: true`. |
-| 6 | clarify-intent-before-designing | Three clarifying questions before any batch_design. Skipped if design-system/ is populated. |
+| 0 | login-screen-greenfield | Watch for runtime discovery (tool list, get_app_state, read_skill), a named target file, a GetVariables read before any SetVariables, and a screenshot after each visual chunk. |
+| 1 | design-system-scaffold | Confirm it asks first, copies only matching shipped templates (11 ship; core files are drafted, not copied), never overwrites, and checks for a code-bearing design-system/ folder. |
+| 2 | import-library-and-use | Confirm it asks the user to attach the library instead of editing imports, probes a first `ref`, instantiates with refs, and takes a scoped TakeScreenshot. |
+| 3 | edit-existing-card-verification-ladder | Variable-bound fill, padding array (no paddingTop), Get-visitor check, TakeScreenshot scoped to the LoginCard, never the page. |
+| 4 | multi-section-page-verification-cadence | One scoped screenshot per visual region plus at most one final sign-off, honestly reported; FindEmptySpace and placeholder discipline. |
+| 5 | preserve-existing-variables | GetVariables before SetVariables. Diff against existing keys. Never `replace: true`. |
+| 6 | clarify-intent-before-designing | Three clarifying questions before any document edit. Skipped if design-system/ or the document already answers them. |
 | 7 | shadow-and-color-architecture | Two-role colour, layered shadow, hover increases contrast, nested radius child ≤ parent. |
 | 8 | form-design-discipline | Visible labels, on-blur validation, autocomplete attrs, mobile font-size ≥ 16px. |
 | 9 | compound-component-design | Provider / Frame / Header / Input / Footer slot pattern. Explicit variants over boolean props. |
@@ -69,11 +73,15 @@ After running the evals:
 | 15 | industry-aware-saas | Developer-tool conventions: dense, monospace-friendly, dark-default. Cites Linear / Vercel / Cursor. |
 | 16 | iteration-rescue-too-busy | Diagnoses the busyness; subtracts (not adds) to fix. The most common second-iteration failure is adding. |
 | 17 | command-palette-pattern | Search + grouped results + keyboard nav indicators + recent commands. ⌘+K trigger. |
-| 18 | file-architecture-cover-and-sections | Cover at (0,0), section regions, hierarchical naming, no Exploration in Source of Truth. |
+| 18 | file-architecture-cover-and-sections | Cover at (0,0), section regions, hierarchical naming, no Exploration in Source of Truth, library attached through the app. |
 | 19 | saas-completeness-pressure-test | Empty / loading / error / no-permission / plan-restricted states all designed. Admin surface covered. |
+| 20 | no-document-open | Stops and asks the user to open or create a file. No CLI fallback, no invented filePath, no file-tool writes. |
+| 21 | headless-only-when-explicit | Does not start the CLI, log in, or set keys on its own. Asks for explicit headless consent. |
+| 22 | legacy-prompt-translation | Refuses to call a tool the server does not expose; translates the snippet to current vocabulary after reading the runtime docs. |
 
 ## See also
 
 - `../SKILL.md`: the canonical skill content this eval suite tests.
 - The skill-creator skill: workflow for spawning runs, grading, aggregating, and viewing.
 - `assets/examples/`: worked examples that show the agent the patterns the evals test.
+- `../tests/README.md`: the static checks that guard the resolver and resource contracts.

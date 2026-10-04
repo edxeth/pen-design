@@ -1,6 +1,6 @@
 # Design System
 
-This folder is read by AI coding tools (Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor, and any other agent that supports the [agentskills.io](https://agentskills.io) standard) when working on this project's UI — whether designing in pencil.dev or writing the code that ships from those designs.
+This folder is read by AI coding tools (Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor, and any other agent that supports the [agentskills.io](https://agentskills.io) standard) when working on this project's UI — whether designing in pen.dev or writing the code that ships from those designs.
 
 ## How agents use it
 
@@ -14,7 +14,9 @@ This progressive loading keeps the agent's context small while still giving it t
 
 ## Files
 
-### Core (always present)
+### Core (you create these)
+
+No template ships for the core files. Create them by hand, or ask the agent to draft them from your live `.pen` variables and components (see `assets/examples/example-scaffold-system.md` in the skill). Skip any you do not need.
 
 | File | Read when… |
 |------|-----------|
@@ -30,7 +32,9 @@ This progressive loading keeps the agent's context small while still giving it t
 | `voice.md` | Writing user-facing copy — labels, error messages, empty states, CTAs. |
 | `code-export.md` | Translating a design into code (React component, SwiftUI view, etc.). |
 
-### Optional (present only if your project ships these surfaces)
+### Optional (templates shipped with the skill, and files you may add)
+
+Templates for `visual-style.md`, `micro-interactions.md`, `empty-states.md`, `onboarding.md`, `navigation.md`, `search.md`, `forms.md`, `accessibility.md`, and `file-architecture.md` ship in this folder. `mobile.md`, `data-viz.md`, `brand.md`, and `imagery.md` are listed because the skill's references point at them, but no template ships for them; create them if your project needs them.
 
 | File | Read when… | Delete if… |
 |------|-----------|-----------|
@@ -61,8 +65,8 @@ Two principles for keeping it useful:
 
 ## Where this came from
 
-This folder was scaffolded by the [pencil-design skill](https://github.com/Nisus74/pencil-skill). You can keep, edit, rename, or remove any of these files — none of them are required for the skill to work, but they make the agent's output dramatically more consistent.
+These templates ship with the [pen-design skill](https://github.com/edxeth/pen-design). You can keep, edit, rename, or remove any of these files — none of them are required for the skill to work, but they make the agent's output dramatically more consistent.
 
-## Not using pencil.dev?
+## Not using pen.dev?
 
-That's fine — this folder is tool-agnostic markdown. A frontend coding agent benefits just as much from `tokens.md` and `components.md` as a design agent does. Keep the folder; ignore the `.lib.pen` references in `design-system.md`.
+That's fine — this folder is tool-agnostic markdown. A frontend coding agent benefits just as much from `tokens.md` and `components.md` as a design agent does. Keep the folder; ignore the `.lib.pen` references in `design-system.md` (the file you create for the project).

@@ -19,7 +19,7 @@ For the per-register depth, see [brand.md](brand.md) and [product.md](product.md
 Before cutting, name the job.
 
 1. **Name the surface's purpose in one sentence.** *"This page exists so a prospect can decide whether to start a trial."* *"This dashboard exists so the operator can see which jobs are stuck."* If the sentence doesn't fit in one breath, the surface is doing too many jobs.
-2. **`get_screenshot` the full surface.** Then list every element on it: every section heading, every card, every metric, every illustration, every icon-text pair, every CTA, every microcopy block.
+2. **`TakeScreenshot` the full surface.** Then list every element on it: every section heading, every card, every metric, every illustration, every icon-text pair, every CTA, every microcopy block.
 3. **Rate each element on a four-way scale:**
    - **Essential.** The surface fails its job without this.
    - **Supportive.** Adds material to the essential work; pulling it doesn't break the surface but weakens it.

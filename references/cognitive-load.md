@@ -17,7 +17,7 @@ Mental energy the design forces on top of the task. A confusingly-labelled butto
 ### Germane load
 The mental work that helps the user build understanding. A well-named control teaches; a clear hierarchy makes the surface re-learnable; a thoughtful empty state explains what the populated state will be. This is the load to invest in; it pays back across repeat visits.
 
-A good Pencil design *minimises extraneous* load, *respects intrinsic* load (doesn't pretend hard tasks are simple), and *invests in germane* load (teaches the surface as the user works).
+A good Pen design *minimises extraneous* load, *respects intrinsic* load (doesn't pretend hard tasks are simple), and *invests in germane* load (teaches the surface as the user works).
 
 ## Attention budget per surface
 
@@ -82,7 +82,7 @@ These are unforced extraneous-load multipliers; refuse them on sight.
 - **Tooltips substituting for clear labels.** *"Click to find out what this does."* Tooltips are footnotes; the primary copy should communicate.
 - **Empty states that don't explain.** *"No items."* The user has to figure out *what* would have been here and *why* it isn't.
 
-## Pencil-specific
+## Pen-specific
 
 ### Use `context` to keep cognitive load down for the next agent
 The discipline rule in SKILL.md about populating `context` on every non-trivial node is itself a cognitive-load move. Each `context` reduces the load on the next agent reading the design: they don't have to reverse-engineer what a node was for; the prior author told them.
@@ -90,12 +90,12 @@ The discipline rule in SKILL.md about populating `context` on every non-trivial 
 The same logic applies to `name`: a meaningful semantic name (`PrimaryAction`, `SearchResultsEmpty`) is a cognitive-load reduction for everyone who reads the file later.
 
 ### Screenshot rhythm and load
-The screenshot loop in SKILL.md works partly because it caps the cognitive load on each iteration. A small `batch_design` chunk plus one screenshot plus a narrated reaction is easier for the agent to reason about than 60 ops at once. The same applies to the user watching the design unfold.
+The screenshot loop in SKILL.md works partly because it caps the cognitive load on each iteration. A small `execute` chunk plus one screenshot plus a narrated reaction is easier for the agent to reason about than 60 ops at once. The same applies to the user watching the design unfold.
 
 If a design feels overwhelming to compose, the chunks are too large. Shrink the chunk, screenshot more often.
 
 ### When to ask the user about familiarity
-If a Pencil design is for a known user archetype (existing product team using their daily tool), the agent can default to higher density without asking. If the user archetype is unknown or first-time-heavy (marketing landing, onboarding, public app), default to airier composition and surface the question: *"Is this for first-time users or experienced ones? It changes the density call."*
+If a Pen design is for a known user archetype (existing product team using their daily tool), the agent can default to higher density without asking. If the user archetype is unknown or first-time-heavy (marketing landing, onboarding, public app), default to airier composition and surface the question: *"Is this for first-time users or experienced ones? It changes the density call."*
 
 ### Verify load against the populated state
-The most common cognitive-load mistake in Pencil work: designing the empty or low-data version of a surface, where everything looks calm, then shipping it without testing the populated state. A dashboard with three rows in design is unrecognisable from the same dashboard with three hundred rows in production. Always populate at least one design frame with realistic data volume before declaring it done.
+The most common cognitive-load mistake in Pen work: designing the empty or low-data version of a surface, where everything looks calm, then shipping it without testing the populated state. A dashboard with three rows in design is unrecognisable from the same dashboard with three hundred rows in production. Always populate at least one design frame with realistic data volume before declaring it done.

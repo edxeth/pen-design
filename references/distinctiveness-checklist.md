@@ -14,7 +14,7 @@ This isn't a polish loop. It runs **at most once**, with an explicit kill switch
 
 1. Take the final screenshot of the design (whole page, not a subtree).
 2. Walk the 9 questions below in order. For each, answer aloud: *yes (passes)*, *no (fails, propose one fix)*, or *not applicable (skip this one for this task)*.
-3. If any item fails, propose ONE concrete fix per failed item, not a list, one fix that addresses the root issue. Apply the fixes in a single follow-up `batch_design` chunk.
+3. If any item fails, propose ONE concrete fix per failed item, not a list, one fix that addresses the root issue. Apply the fixes in a single follow-up `execute` chunk.
 4. Take a final post-revision screenshot. Stop. Hand back.
 
 If 0 items fail: the design passed. Hand back without changes.

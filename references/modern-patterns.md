@@ -28,7 +28,7 @@ Media queries respond to the viewport. Container queries respond to the parent c
 - Top-level navigation chrome.
 - Anything where "the device is small" is the actual signal, not "the container is small."
 
-**Pencil expression.** A `frame` with `width: "fill_container"` plus internal auto-layout that adapts to the actually-measured width is the design-side analog. Encode the responsive variants in the component's `descendants` overrides and let the engineer ship the container-query CSS:
+**Pen expression.** A `frame` with `width: "fill_container"` plus internal auto-layout that adapts to the actually-measured width is the design-side analog. Encode the responsive variants in the component's `descendants` overrides and let the engineer ship the container-query CSS:
 
 ```
 ProductCard (reusable: true, layout: "vertical", gap: "$space-4", padding: "$space-5")
@@ -126,7 +126,7 @@ Without an abort, slow-running AI feels broken — users don't know if it's stil
 
 ## Animation & motion
 
-Animation is one of the strongest "feels finished" signals in product design and one of the easiest to get wrong. The rules below apply unless the project's [`motion.md`](../assets/design-system/motion.md) overrides them.
+Animation is one of the strongest "feels finished" signals in product design and one of the easiest to get wrong. The rules below apply unless the project's `design-system/motion.md` overrides them.
 
 **Timing by interaction type.** Different interactions earn different durations:
 
@@ -186,7 +186,7 @@ Avoid layout-shifting hover patterns (`translateY(-8px)`, `scale(1.05)`); they l
 
 **Reduced motion.** Respect `prefers-reduced-motion: reduce` (already covered in [`accessibility.md`](accessibility.md)). When set, transitions > 200ms become instant; loops disable; micro-interactions ≤ 120ms stay (they're imperceptible to most users and provide the affordance signal).
 
-For the project's specific durations, easings, and the skeleton shimmer pattern, see [`assets/design-system/motion.md`](../assets/design-system/motion.md).
+For the project's specific durations, easings, and the skeleton shimmer pattern, see `design-system/motion.md` (in your project).
 
 ## Modern UI affordances
 
@@ -204,7 +204,7 @@ Anatomy:
 
 When to design one: any product the user opens daily, any product with > 10 navigation destinations, any product with frequent actions the user repeats. Skip if the product is pure-content (a blog, a marketing site).
 
-In Pencil, build the palette as a reusable `CommandPalette` component with slots for `SearchInput`, `Results`, `EmptyState`. Document the keyboard contract in `context`.
+In Pen, build the palette as a reusable `CommandPalette` component with slots for `SearchInput`, `Results`, `EmptyState`. Document the keyboard contract in `context`.
 
 **Slash commands.** A text input where typing `/` opens a context menu of commands the user can run inline. Standard in Notion, Slack, GitHub PR comments, Discord. Two patterns:
 
@@ -217,7 +217,7 @@ Anatomy:
 - A filter input narrows the menu options.
 - Arrow keys move; Enter selects; Esc closes; clicking outside closes.
 
-In Pencil, design the menu as a popover component anchored to the input's caret position. Document the trigger and dismissal contract.
+In Pen, design the menu as a popover component anchored to the input's caret position. Document the trigger and dismissal contract.
 
 **AI input affordances.** When an input accepts AI prompts, the affordance should make this discoverable:
 
@@ -262,7 +262,7 @@ For images that take a few hundred ms to load, a low-quality preview placeholder
 - **Dominant-color placeholder.** A solid color (the average of the image) rendered immediately; the image fades in over it. Cheaper than LQIP for sites that don't pre-process images.
 - **SVG silhouette.** For product photography or illustrations with a clear shape, a flat SVG silhouette in `$surfaceMuted` while the image loads.
 
-In Pencil, document the LQIP intent on image nodes: *"Uses LQIP — blurred preview shown until full image loads."* The engineer ships the runtime.
+In Pen, document the LQIP intent on image nodes: *"Uses LQIP — blurred preview shown until full image loads."* The engineer ships the runtime.
 
 Document imagery treatment decisions in the project's image guidelines or as `context` on image node placeholders in the design.
 
@@ -276,7 +276,7 @@ The animation is subtle: a 120ms fade-in plus a tiny `translateY(4px → 0)`. St
 
 On the web, hovering a link typically gives the browser ~200ms before the user clicks. Prefetching the destination on hover means the navigation feels instant on click. This is a code-side pattern (the engineer triggers prefetch on `mouseenter`), but designs that *enable* prefetch — small, fast routes; lightweight detail pages — feel snappier.
 
-In Pencil, link nodes can document: *"Prefetched on hover. Detail page is < 50KB; hover-to-click is typically instant."*
+In Pen, link nodes can document: *"Prefetched on hover. Detail page is < 50KB; hover-to-click is typically instant."*
 
 ## Modern dark mode
 

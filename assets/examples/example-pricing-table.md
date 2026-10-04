@@ -8,10 +8,18 @@ This example shows the agent designing a three-tier pricing table with the highl
 
 ---
 
+> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+
 ## Step 1: Read context
 
 ```js
-get_editor_state();
+get_app_state()
+read_skill()
+read_skill({ path: "pen-schema.md" })
+read_skill({ path: "execute.md" })
+read_skill({ path: "guide/landing-page.md" })
+Get(n => n.reusable && Print(n.id, n.name))
+Print(GetVariables())
 ```
 
 The agent reads `assets/design-system/visual-style.md`, `tokens.md`, and `voice.md` (for pricing copy tone). Loads `references/layout-patterns.md` § Pricing tables and `SKILL.md` § Aesthetic defaults: Shadows.
@@ -37,26 +45,12 @@ Three pricing cards in a row, equal width. Pro tier in the middle, highlighted. 
 - Optional secondary CTA below the feature list.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Marketing_Pricing",
-        context: "Three-tier pricing (Free / Pro / Team). Pro is the highlighted recommended tier: coloured border using $accent, layered shadow (ambient + direct), 'Most popular' badge. Don't combine all four treatments; coloured border + badge is the chosen pair.",
-        layout: { direction: "column", padding: 64, gap: 48, align: "center" },
-        children: [
-          { type: "text", text: "Pricing", fontFamily: "$fontDisplay", fontWeight: "$fontWeightBold" },
-          { type: "text", text: "Pick the plan that fits your team. All plans include unlimited projects.", color: "$textSecondary" },
-          { type: "frame", name: "PricingRow", layout: { direction: "row", gap: 24, align: "stretch" }, children: [] },
-        ],
-      },
-    },
-  ],
-});
+pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })
+Print(pos)
+page=Insert(document, { type: "frame", name: "Marketing_Pricing", x: pos.x, y: pos.y, width: 1440, layout: "vertical", alignItems: "center", padding: 64, gap: 48, fill: "$bg", clip: true, placeholder: true, context: "Three-tier pricing (Free / Pro / Team). Pro is the highlighted recommended tier: coloured border using $accent, layered shadow (ambient + direct), 'Most popular' badge. Don't combine all four treatments; coloured border + badge is the chosen pair." })
+Insert(page, { type: "text", name: "Heading", content: "Pricing", fontFamily: "$fontDisplay", fontWeight: "700", fontSize: 40, fill: "$textPrimary" })
+Insert(page, { type: "text", name: "Subheading", content: "Pick the plan that fits your team. All plans include unlimited projects.", fontSize: 16, fill: "$textSecondary" })
+row=Insert(page, { type: "frame", name: "PricingRow", layout: "horizontal", gap: 24, alignItems: "start" })
 ```
 
 ## Step 4: Build the Free tier
@@ -64,88 +58,35 @@ batch_design({
 Plain card, no highlight. Use `Card_Pricing` with default treatment.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<pricing-row-id>",
-      node: {
-        type: "ref",
-        componentId: "Card_Pricing",
-        descendants: {
-          tier: "Free",
-          price: "$0",
-          period: "forever",
-          description: "For trying things out.",
-          ctaLabel: "Start free",
-          ctaVariant: "Secondary",
-          features: [
-            "Up to 3 projects",
-            "Unlimited members",
-            "Community support",
-            "1 GB storage",
-          ],
-        },
-      },
-    },
-  ],
-});
+row="ID_OF_ROW"
+free=Insert(row, { type: "ref", ref: "Card_Pricing", name: "Tier_Free", descendants: { Tier: { content: "Free" }, Price: { content: "$0" }, Period: { content: "forever" }, Description: { content: "For trying things out." }, CtaLabel: { content: "Start free" } } })
+freeFeatures=Replace(free + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
+for (const f of ["Up to 3 projects", "Unlimited members", "Community support", "1 GB storage"]) Insert(freeFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
+TakeScreenshot([free])
 ```
 
 ## Step 5: Build the Pro tier (highlighted)
 
-Per `references/layout-patterns.md` § Pricing tables: the highlighted tier carries a coloured border (one accent), a layered shadow, a slight scale-up, and either a badge. Don't combine all four. Coloured border + badge is the canonical pair (per the user's brief).
+Per `references/layout-patterns.md` § Pricing tables: the highlighted tier carries a coloured border (one accent), a layered shadow, a slight scale-up, or a badge. Don't combine all four. Coloured border + badge is the canonical pair (per the user's brief).
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<pricing-row-id>",
-      node: {
-        type: "ref",
-        componentId: "Card_Pricing_Highlighted",
-        descendants: {
-          tier: "Pro",
-          price: "$12",
-          period: "per user / month",
-          description: "For growing teams.",
-          badge: "Most popular",
-          ctaLabel: "Start Pro trial",
-          ctaVariant: "Primary",
-          features: [
-            "Everything in Free",
-            "Unlimited projects",
-            "Priority support",
-            "100 GB storage",
-            "Custom roles & permissions",
-            "Audit log",
-          ],
-        },
-      },
-    },
-  ],
-});
+row="ID_OF_ROW"
+cardHL="ID_OF_CARD_PRICING_HIGHLIGHTED"
+pro=Insert(row, { type: "ref", ref: cardHL, name: "Tier_Pro" })
+proFeatures=Replace(pro + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
+for (const f of ["Everything in Free", "Unlimited projects", "Priority support", "100 GB storage", "Custom roles & permissions", "Audit log"]) Insert(proFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
+TakeScreenshot([pro])
 ```
 
-The `Card_Pricing_Highlighted` component (defined in `design-system.lib.pen`):
+The Pro instance needs `Card_Pricing_Highlighted` to exist first (`cardHL` above is its id). If the library does not have it, define it before running the Pro call, in the library document:
 
 ```js
-{
-  name: "Card_Pricing_Highlighted",
-  reusable: true,
-  context: "Highlighted pricing card. Coloured border ($accent, 2px). Layered shadow (ambient + direct, two layers minimum per SKILL.md § Shadows). 'Most popular' badge anchored to the top-right of the card. Hover: subtle lift via translateY(-2px); shadow deepens. Status: ready.",
-  fill: "$surface",
-  border: { width: 2, colour: "$accent" },
-  shadow: [
-    { x: 0, y: 1, blur: 2, colour: "rgba(0,0,0,0.04)" },
-    { x: 0, y: 8, blur: 24, colour: "rgba(0,0,0,0.08)" },
-  ],
-  cornerRadius: 12,
-  // ... slots for tier name, price, badge, features, CTA
-}
+pos={ x: 0, y: 0 }
+cardHL=Insert(document, { type: "frame", name: "Card_Pricing_Highlighted", reusable: true, x: pos.x, y: pos.y - 700, layout: "vertical", gap: 16, padding: 32, width: 360, cornerRadius: 12, fill: "$surface", stroke: "$accent", strokeWidth: 2, effect: [{ type: "shadow", shadowType: "outer", offset: { x: 0, y: 1 }, blur: 2, color: "#0000000A" }, { type: "shadow", shadowType: "outer", offset: { x: 0, y: 8 }, blur: 24, color: "#00000014" }], placeholder: true, context: "Highlighted pricing card. Coloured border ($accent, 2px). Layered shadow (ambient + direct, two layers minimum per SKILL.md § Shadows). 'Most popular' badge at the top of the card. Hover lift is a handoff note (no motion in the file). Status: ready." })
+badge=Insert(cardHL, { type: "frame", name: "PopularBadge", layout: "horizontal", padding: [4, 12], cornerRadius: 999, fill: "$accent" })
+Insert(badge, { type: "text", name: "BadgeLabel", content: "Most popular", fontSize: 12, fontWeight: "500", fill: "$bg" })
+Insert(cardHL, { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container", slot: [] })
+Update(cardHL, { placeholder: false })
 ```
 
 Two-role colour per `SKILL.md` § Aesthetic defaults: Colour (and `references/colour-palettes.md` § Two-role architecture refresher): the card uses `$surface` (neutral) for the base + `$accent` (one hue) for the border. Don't add a second accent for the badge; the badge uses the same `$accent`.
@@ -155,35 +96,13 @@ Two-role colour per `SKILL.md` § Aesthetic defaults: Colour (and `references/co
 Plain card, similar to Free but with more features.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<pricing-row-id>",
-      node: {
-        type: "ref",
-        componentId: "Card_Pricing",
-        descendants: {
-          tier: "Team",
-          price: "$24",
-          period: "per user / month",
-          description: "For teams that need scale.",
-          ctaLabel: "Contact sales",
-          ctaVariant: "Secondary",
-          features: [
-            "Everything in Pro",
-            "SSO + SCIM",
-            "SLA 99.9%",
-            "Dedicated CSM",
-            "Custom contract",
-            "1 TB storage",
-          ],
-        },
-      },
-    },
-  ],
-});
+page="ID_OF_PAGE"
+row="ID_OF_ROW"
+team=Insert(row, { type: "ref", ref: "Card_Pricing", name: "Tier_Team", descendants: { Tier: { content: "Team" }, Price: { content: "$24" }, Period: { content: "per user / month" }, Description: { content: "For teams that need scale." }, CtaLabel: { content: "Contact sales" } } })
+teamFeatures=Replace(team + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
+for (const f of ["Everything in Pro", "SSO + SCIM", "SLA 99.9%", "Dedicated CSM", "Custom contract", "1 TB storage"]) Insert(teamFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
+Update(page, { placeholder: false })
+TakeScreenshot([page])
 ```
 
 ## Step 7: Microcopy pass
@@ -226,8 +145,10 @@ The badge stays in place; the layered shadow renders the same.
 ## Step 11: Verify with one screenshot
 
 ```js
-get_screenshot({ documentId, nodeId: "<marketing-pricing-frame-id>" });
-get_screenshot({ documentId, nodeId: "<marketing-pricing-frame-id>", theme: { mode: "dark" } });
+page="ID_OF_PAGE"
+TakeScreenshot([page])
+Update(page, { theme: { mode: "dark" } })
+TakeScreenshot([page])
 ```
 
 Confirm:
@@ -246,5 +167,5 @@ Confirm:
 - `references/data-viz.md` § Pairing colour with shape (for the feature comparison checkmarks).
 - `SKILL.md` § Aesthetic defaults: Shadows, Colour.
 - `assets/design-system/visual-style.md`: project's chosen style and palette.
-- `assets/design-system/components.md`: `Card_Pricing` and `Card_Pricing_Highlighted` definitions.
-- `assets/design-system/voice.md`: pricing-related microcopy tone.
+- `design-system/components.md`: `Card_Pricing` and `Card_Pricing_Highlighted` definitions.
+- `design-system/voice.md`: pricing-related microcopy tone.

@@ -1,6 +1,6 @@
 # Fortify
 
-Fortify is the production-readiness pass. The happy path is done; this work makes the design survive contact with reality. Long copy, missing images, slow networks, error responses, screen sizes the model didn't think of, languages where words run twice as long, users who turned reduced-motion on. Skipping fortify is the single biggest gap in AI-generated design and the most common reason a Pencil comp falls apart in engineering.
+Fortify is the production-readiness pass. The happy path is done; this work makes the design survive contact with reality. Long copy, missing images, slow networks, error responses, screen sizes the model didn't think of, languages where words run twice as long, users who turned reduced-motion on. Skipping fortify is the single biggest gap in AI-generated design and the most common reason a Pen comp falls apart in engineering.
 
 Use this reference once the design's direction is settled and the primary surfaces are built. Don't fortify a design that's still being shaped; the work compounds against changes upstream.
 
@@ -43,10 +43,10 @@ Decide which gaps ship now and which get deferred with a written justification. 
 
 ### Component states
 
-For every interactive node, build the states it ships. The two structural options in Pencil:
+For every interactive node, build the states it ships. The two structural options in Pen:
 
 - **Sibling frames inside a `reusable` component.** One frame per state, named clearly (*"default"*, *"hover"*, *"pressed"*, *"disabled"*, *"loading"*, *"error"*).
-- **State theme axis.** Declare `state` as a theme axis via `set_variables` and render the same component frame under different `state` values. Useful when many components share the same state tokens.
+- **State theme axis.** Declare `state` as a theme axis via `SetVariables` and render the same component frame under different `state` values. Useful when many components share the same state tokens.
 
 Both approaches are documented in [states.md](states.md); pick one per component family and stay in it.
 
@@ -88,7 +88,7 @@ Replace dummy content with realistic non-English samples for at least one screen
 
 - **German for headline-length stress testing.** *"Einstellungen"* (12 chars for *"Settings"*); *"Geschäftsbedingungen"* (20 chars for *"Terms"*).
 - **Finnish or Hungarian for body-length stress.** Often runs 30–50% longer than English equivalents.
-- **RTL flip for one screenshot.** Set the document or frame to RTL, render, check for icons pointing the wrong way, controls reversed, alignment broken. Pencil supports this via the `direction` property on frames.
+- **RTL flip for one screenshot.** Set the document or frame to RTL, render, check for icons pointing the wrong way, controls reversed, alignment broken. Pen supports this via the `direction` property on frames.
 - **Right-to-left text rendering.** Hebrew or Arabic samples for one or two text blocks; verify the layout still holds.
 
 Cross-link [accessibility.md](accessibility.md) § i18n and RTL for the deeper coverage.

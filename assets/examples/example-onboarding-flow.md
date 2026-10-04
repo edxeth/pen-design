@@ -8,10 +8,25 @@ This example shows the agent designing a multi-step onboarding flow with progres
 
 ---
 
+> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+
 ## Step 1: Read context
 
+Run the runtime entry protocol (tool list, `get_app_state`, `read_skill` for the schema and `execute`), and inventory the library. Code blocks are `execute` snippets; each call also carries the document's `filePath`; library ids and descendant keys are placeholders for what the inventory returns.
+
+```text
+get_app_state()
+read_skill()
+read_skill({ path: "pen-schema.md" })
+read_skill({ path: "execute.md" })
+read_skill({ path: "guide/web-app.md" })
+```
+
+Then the inventory, as an `execute` snippet:
+
 ```js
-get_editor_state();
+Get(n => n.reusable && Print(n.id, n.name))
+Print(GetVariables())
 ```
 
 The agent reads `assets/design-system/visual-style.md`, `tokens.md`, `forms.md` (project's form patterns), `onboarding.md` (project commits guided onboarding with sample-data option), and `voice.md` (microcopy tone). Loads `references/flows.md` § Onboarding flows, § Multi-step forms / wizards, and `references/states.md` § Onboarding states.
@@ -32,29 +47,35 @@ Sibling top-level frames per step + state.
 ## Step 3: Find canvas space and create the wizard wrapper
 
 ```js
-find_empty_space_on_canvas({ documentId, width: 1440, height: 900 });
+pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })
+Print(pos)
 ```
 
-Build a `WizardLayout` reusable that holds the progress indicator, content slot, and footer (Back / Continue / Skip). Each onboarding step instantiates `WizardLayout` with the step's content in the slot.
+Build the wizard shell once as a helper in the snippet: progress indicator, content frame, and footer (Back / Continue / Skip). Each onboarding step calls it and receives the step's frame and content frame, so the three steps stay structurally identical. If the library ships a wizard component, instantiate that instead. Note the returned ids (`step1Content`, and so on) from the response; later calls rebind them as literals to insert into them.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Onboarding_01_WorkspaceName",
-        context: "Onboarding step 1 of 3. Workspace name input. Skippable. Progress indicator: stepper, 1/3 active. Footer: Back disabled (first step), Continue primary, Skip text-link.",
-        children: [
-          { type: "ref", componentId: "WizardLayout", descendants: { progress: "1/3", content: "<step-1-form>", canSkip: true } },
-        ],
-      },
-    },
-  ],
-});
+pos={ x: 0, y: 0 }
+const shell = (name, step, ctx, x) => {
+  const frame=Insert(document, { type: "frame", name, x, y: pos.y, width: 1440, height: 900, layout: "vertical", alignItems: "center", justifyContent: "center", gap: 32, padding: 64, fill: "$bg", clip: true, placeholder: true, context: ctx })
+  const stepper=Insert(frame, { type: "frame", name: "Stepper", layout: "horizontal", gap: 8, alignItems: "center" })
+  for (const i of [1, 2, 3]) Insert(stepper, { type: "ellipse", name: "Step" + i + "Dot", width: 10, height: 10, fill: i <= step ? "$accent" : "$border" })
+  const content=Insert(frame, { type: "frame", name: "Content", layout: "vertical", gap: 24, width: 560 })
+  const footer=Insert(frame, { type: "frame", name: "Footer", layout: "horizontal", gap: 16, alignItems: "center", justifyContent: "space_between", width: 560 })
+  Insert(footer, { type: "ref", ref: "ButtonGhost", name: "Back", enabled: step > 1, descendants: { label: { content: "Back" } } })
+  Insert(footer, { type: "ref", ref: "LinkText", name: "Skip", descendants: { label: { content: "Skip" } } })
+  Insert(footer, { type: "ref", ref: "ButtonPrimary", name: "Continue", descendants: { label: { content: "Continue" } } })
+  return { frame, content }
+}
+s1=shell("Onboarding_01_WorkspaceName", 1, "Onboarding step 1 of 3. Workspace name input. Skippable. Progress indicator: stepper, 1/3 active. Footer: Back disabled (first step), Continue primary, Skip text-link.", pos.x)
+step1Frame=s1.frame
+step1Content=s1.content
+s2=shell("Onboarding_02_Role", 2, "Onboarding step 2 of 3. Role choice. Skippable. Stepper 2/3 active. Footer: Back, Continue primary, Skip text-link.", pos.x + 1520)
+step2Frame=s2.frame
+step2Content=s2.content
+s3=shell("Onboarding_03_SampleData", 3, "Onboarding step 3 of 3. Sample data or blank workspace. Skippable. Stepper 3/3 active.", pos.x + 3040)
+step3Frame=s3.frame
+step3Content=s3.content
+TakeScreenshot([step1Frame])
 ```
 
 ## Step 4: Pick the progress indicator
@@ -72,24 +93,14 @@ For three steps, use a stepper. Active step: filled circle; completed step: fill
 Single text input. Auto-focused on screen entry. Helper text below input: 'You can change this later in settings.'
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<step-1-content-slot>",
-      node: {
-        type: "frame",
-        name: "Step1_Form",
-        children: [
-          { type: "text", text: "What's your workspace called?", fontFamily: "$fontDisplay", fontWeight: "$fontWeightBold" },
-          { type: "text", text: "This is the name your team will see.", fontFamily: "$fontBody", color: "$textSecondary" },
-          { type: "ref", componentId: "Field", descendants: { label: "Workspace name", input: "<text-input>", helper: "You can change this later in settings." } },
-        ],
-      },
-    },
-  ],
-});
+step1Frame="ID_OF_STEP1_FRAME"
+step1Content="ID_OF_STEP1_CONTENT"
+step1Form=Insert(step1Content, { type: "frame", name: "Step1_Form", layout: "vertical", gap: 16, width: "fill_container" })
+Insert(step1Form, { type: "text", name: "StepTitle", content: "What's your workspace called?", fontFamily: "$fontDisplay", fontWeight: "700", fontSize: 32, fill: "$textPrimary" })
+Insert(step1Form, { type: "text", name: "StepSubtitle", content: "This is the name your team will see.", textGrowth: "fixed-width", width: "fill_container", fill: "$textSecondary" })
+workspaceName=Insert(step1Form, { type: "ref", ref: "Field", name: "WorkspaceNameField", descendants: { label: { content: "Workspace name" }, helper: { content: "You can change this later in settings." } }, context: "Auto-focused on screen entry. Autosaves on blur to local storage. Required to continue unless skipped." })
+Update(step1Frame, { placeholder: false })
+TakeScreenshot([step1Frame])
 ```
 
 Validation per `assets/design-system/forms.md` § Validation timing: on-blur for sync constraints (length ≥ 1, max 50 chars). On Continue: validate, focus first error if any, advance if clean.
@@ -101,25 +112,14 @@ Choose from a list of roles (Admin, Editor, Viewer, etc.). Use radio buttons or 
 For ≤ 4 roles, use tile grid (each role as a card with icon + label + description). For 5+, use a list.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<step-2-content-slot>",
-      node: {
-        type: "frame",
-        name: "Step2_RoleGrid",
-        layout: { direction: "row", gap: 16 },
-        children: [
-          { type: "ref", componentId: "RoleTile", descendants: { icon: "shield-star", label: "Admin", description: "Full access to settings, members, billing." } },
-          { type: "ref", componentId: "RoleTile", descendants: { icon: "edit", label: "Editor", description: "Create and edit content." } },
-          { type: "ref", componentId: "RoleTile", descendants: { icon: "eye", label: "Viewer", description: "Read-only access." } },
-        ],
-      },
-    },
-  ],
-});
+step2Frame="ID_OF_STEP2_FRAME"
+step2Content="ID_OF_STEP2_CONTENT"
+step2RoleGrid=Insert(step2Content, { type: "frame", name: "Step2_RoleGrid", layout: "horizontal", gap: 16, width: "fill_container" })
+for (const [icon, label, description] of [["shield-check", "Admin", "Full access to settings, members, billing."], ["pencil", "Editor", "Create and edit content."], ["eye", "Viewer", "Read-only access."]]) {
+  Insert(step2RoleGrid, { type: "ref", ref: "RoleTile", name: "Role_" + label, width: "fill_container", descendants: { icon: { icon }, label: { content: label }, description: { content: description } }, context: "Single select. Selected state uses $accent border and $accentMuted background." })
+}
+Update(step2Frame, { placeholder: false })
+TakeScreenshot([step2Frame])
 ```
 
 Selection state on `RoleTile`: `$accent` border + `$accentMuted` background.
@@ -129,33 +129,13 @@ Selection state on `RoleTile`: `$accent` border + `$accentMuted` background.
 Two-option choice: 'Start with sample data' or 'Start blank'.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<step-3-content-slot>",
-      node: {
-        type: "frame",
-        name: "Step3_SampleDataChoice",
-        layout: { direction: "row", gap: 16 },
-        children: [
-          { type: "ref", componentId: "OptionCard", descendants: {
-            icon: "sparkles",
-            label: "Start with sample data",
-            description: "Pre-populated workspace with realistic example projects. Replace anytime.",
-            badge: "Recommended for first-time users",
-          }},
-          { type: "ref", componentId: "OptionCard", descendants: {
-            icon: "layout-grid",
-            label: "Start blank",
-            description: "Empty workspace. Create your first project right away.",
-          }},
-        ],
-      },
-    },
-  ],
-});
+step3Frame="ID_OF_STEP3_FRAME"
+step3Content="ID_OF_STEP3_CONTENT"
+step3Choice=Insert(step3Content, { type: "frame", name: "Step3_SampleDataChoice", layout: "horizontal", gap: 16, width: "fill_container" })
+Insert(step3Choice, { type: "ref", ref: "OptionCard", name: "Option_SampleData", width: "fill_container", descendants: { icon: { icon: "sparkles" }, label: { content: "Start with sample data" }, description: { content: "Pre-populated workspace with realistic example projects. Replace anytime." }, badge: { content: "Recommended for first-time users" } } })
+Insert(step3Choice, { type: "ref", ref: "OptionCard", name: "Option_Blank", width: "fill_container", descendants: { icon: { icon: "layout-grid" }, label: { content: "Start blank" }, description: { content: "Empty workspace. Create your first project right away." } } })
+Update(step3Frame, { placeholder: false })
+TakeScreenshot([step3Frame])
 ```
 
 Per `assets/design-system/onboarding.md` § With sample data vs blank slate: most products benefit from offering both. Sample data leans toward Recommended for first-time users.
@@ -179,26 +159,15 @@ The design's `context` documents the persistence: *'Workspace name auto-saves on
 If the project ships a welcome screen before step 1: full-screen takeover or centred modal, brand voice, single primary action 'Get started'. Optional 'I'll do this later' link.
 
 ```js
-batch_design({
-  documentId,
-  ops: [
-    {
-      op: "C",
-      parent: "<canvas-root-id>",
-      node: {
-        type: "frame",
-        name: "Onboarding_Welcome",
-        context: "Welcome screen. Brand voice. Single primary action 'Get started'. Optional 'I'll do this later' text link routes to empty state of the primary surface.",
-        children: [
-          { type: "text", text: "Welcome to <Product>", fontFamily: "$fontDisplay", fontWeight: "$fontWeightBold" },
-          { type: "text", text: "Three quick steps to set up your workspace.", color: "$textSecondary" },
-          { type: "ref", componentId: "Button.Primary", descendants: { label: "Get started" } },
-          { type: "ref", componentId: "TextLink", descendants: { label: "I'll do this later" } },
-        ],
-      },
-    },
-  ],
-});
+step1Frame="ID_OF_STEP1_FRAME"
+pos=FindEmptySpace({ width: 1440, height: 900, direction: "left", padding: 80, nodeId: step1Frame })
+welcome=Insert(document, { type: "frame", name: "Onboarding_Welcome", x: pos.x, y: pos.y, width: 1440, height: 900, layout: "vertical", alignItems: "center", justifyContent: "center", gap: 24, padding: 64, fill: "$bg", clip: true, placeholder: true, context: "Welcome screen. Brand voice. Single primary action 'Get started'. Optional 'I'll do this later' text link routes to empty state of the primary surface." })
+Insert(welcome, { type: "text", name: "WelcomeTitle", content: "Welcome to Forge", fontFamily: "$fontDisplay", fontWeight: "700", fontSize: 40, fill: "$textPrimary" })
+Insert(welcome, { type: "text", name: "WelcomeSubtitle", content: "Three quick steps to set up your workspace.", fill: "$textSecondary" })
+Insert(welcome, { type: "ref", ref: "ButtonPrimary", name: "GetStarted", descendants: { label: { content: "Get started" } } })
+Insert(welcome, { type: "ref", ref: "LinkText", name: "DoThisLater", descendants: { label: { content: "I'll do this later" } } })
+Update(welcome, { placeholder: false })
+TakeScreenshot([welcome])
 ```
 
 ## Step 11: States to design
@@ -216,9 +185,10 @@ Per `references/states.md` § Onboarding states:
 ## Step 12: Verify with screenshots
 
 ```js
-get_screenshot({ documentId, nodeId: "<step-1-frame-id>" });
-get_screenshot({ documentId, nodeId: "<step-2-frame-id>" });
-get_screenshot({ documentId, nodeId: "<step-3-frame-id>" });
+step1Frame="ID_OF_STEP1_FRAME"
+step2Frame="ID_OF_STEP2_FRAME"
+step3Frame="ID_OF_STEP3_FRAME"
+TakeScreenshot([step1Frame, step2Frame, step3Frame])
 ```
 
 Confirm:
@@ -238,5 +208,5 @@ Walk through the flow as a new user. Note any friction (per `assets/design-syste
 - `references/microcopy.md` § Empty state copy (also applies to onboarding prompts).
 - `assets/design-system/onboarding.md`: project's onboarding commitments.
 - `assets/design-system/forms.md`: validation timing, error display.
-- `assets/design-system/voice.md`: tone for welcome, encouragement, skip copy.
+- `design-system/voice.md`: tone for welcome, encouragement, skip copy.
 - `assets/examples/example-form-flow.md`: multi-step signup with email verification (overlaps onboarding pattern).

@@ -4,7 +4,7 @@ A worked walkthrough of the seven-step workflow for the prompt:
 
 > *"Design the home screen and a 'Compose' flow for a mobile app. iOS first."*
 
-Assume: Pencil desktop running, no `.pen` open, repo has a `design-system/` folder with `tokens.md`, `mobile.md`, `navigation.md`, `voice.md`, `empty-states.md`, and a `design/system.lib.pen` library that includes `IconButton`, `ButtonPrimary`, `Input`, `TabBarItem`, and `Toast`.
+Assume: Pen desktop running, no `.pen` open, repo has a `design-system/` folder with `tokens.md`, `mobile.md`, `navigation.md`, `voice.md`, `empty-states.md`, and a `design/system.lib.pen` library that includes `IconButton`, `ButtonPrimary`, `Input`, `TabBarItem`, and `Toast`.
 
 This example exercises:
 
@@ -16,30 +16,31 @@ This example exercises:
 
 ---
 
-## Step 1. Detect host
+> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
 
-```
-get_editor_state({ include_schema: false })
-```
+## Step 1. Discover the runtime
 
-Result: succeeds. No active document.
+List the server's tools, call `get_app_state()`, then `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`. Code blocks below are `execute` snippets, and each call also carries the document's `filePath`. Library component ids and descendant keys are placeholders for what the inventory returns.
+
+Result: succeeds. The active document is empty; say which file you are editing.
 
 ## Step 2. Locate context
 
-- No `.pen` open.
+- An empty `.pen` is open and active.
 - No selection.
 - `design-system/` exists with the relevant files.
 
-## Step 3. Load guidelines + inventory components
+## Step 3. Load guides + inventory components
 
 Read `design-system/README.md`, then `design-system/mobile.md` (the project's mobile commitments: iOS first, Dynamic Type respected, native gestures preserved), `design-system/navigation.md` (commits a 4-tab bottom bar with Home, Search, Notifications, Profile), `design-system/visual-style.md`, and `design-system/tokens.md`. The skill's [`references/mobile-patterns.md`](../../references/mobile-patterns.md) is the playbook for safe areas, sheet detents, keyboard handling, and haptic conventions.
 
-Call `get_guidelines()` to confirm the live category list, then load `Mobile App` for native iOS conventions.
+Read `read_skill({ path: "guide/mobile-app.md" })` for native iOS conventions.
 
-Inventory the library:
+Inventory components and tokens:
 
-```
-batch_get({ filePath: "./design/system.lib.pen", patterns: [{ reusable: true }], readDepth: 2 })
+```js
+Get(n => n.reusable && Print(n.id, n.name))
+Print(GetVariables())
 ```
 
 Library has `IconButton`, `ButtonPrimary`, `Input`, `TabBarItem`, `Toast`. No `Sheet` reusable yet, so I'll build the Compose sheet inline and flag it as a library candidate.
@@ -48,91 +49,87 @@ Library has `IconButton`, `ButtonPrimary`, `Input`, `TabBarItem`, `Toast`. No `S
 
 > *"I'll create three top-level frames at iPhone 15 dimensions (390×844): `Mobile / Home / Default / iPhone15` shows the feed with a 4-tab bottom bar; `Mobile / Compose / 01 / Sheet / Default / iPhone15` shows the Compose full-sheet at the half detent with the keyboard up; `Mobile / Compose / 02 / Confirm / Default / iPhone15` shows the post-submit toast over the home feed. Safe areas respected on every frame: `env(safe-area-inset-top)` for the status bar, `env(safe-area-inset-bottom)` for the home indicator under the tab bar. Haptics annotated in each component's `context` (selection on tab switch, success on submit, error on failure). The Compose sheet uses a `half` detent by default with `full` available via drag, per your `mobile.md`."*
 
-## Step 4.5. Open the document
+## Step 4.5. Confirm the document and library
 
-Since no `.pen` is open:
-
-```
-(no open_document tool — user opens/creates the file in Pencil Desktop so it is the active document)
-```
-
-Note the document root id, which we'll call `doc`. Add the library import:
-
-```
-Update("doc", { imports: { "ds": "./design/system.lib.pen" } })
-```
+The user opens or creates the file in the app, and has attached `design/system.lib.pen` in the Libraries tab. Neither is possible through `execute`, and there is no import step to run.
 
 ## Step 4.7. Place the three frames
 
 Three iPhone-sized frames need ~3 × 390 + gutters of horizontal canvas. Pick anchors:
 
-```
-find_empty_space_on_canvas({ width: 390, height: 844, padding: 60, direction: "right" })
+```js
+pos=FindEmptySpace({ width: 390, height: 844, padding: 60, direction: "right" })
+Print(pos)
 ```
 
-Returns `(x1, y1)`. The other frames will sit at `(x1 + 450, y1)` and `(x1 + 900, y1)`. That's 390 wide each plus 60px gutters between, since they represent sequential states an engineer can scrub.
+Returns `{ x, y }`. Note the numbers; later calls rebind them (`pos={ x: ..., y: ... }`). The other frames will sit at `(pos.x + 450, pos.y)` and `(pos.x + 900, pos.y)`. That's 390 wide each plus 60px gutters between, since they represent sequential states an engineer can scrub.
 
-## Step 5a. First batch_design (Home screen)
+## Step 5a. First `execute` call (Home screen)
 
-```
-home=Insert("doc", { type: "frame", name: "Mobile / Home / Default / iPhone15", layout: "vertical", x: <x1>, y: <y1>, width: 390, height: 844, fill: [{ type: "solid_color", color: "$surface" }], context: "iPhone 15 viewport. Safe areas: top inset 47px (status bar + Dynamic Island), bottom inset 34px (home indicator). Status bar is system-rendered; we leave space for it." })
+```js
+pos={ x: 0, y: 0 }
+home=Insert(document, { type: "frame", name: "Mobile / Home / Default / iPhone15", layout: "vertical", x: pos.x, y: pos.y, width: 390, height: 844, fill: "$surface", context: "iPhone 15 viewport. Safe areas: top inset 47px (status bar + Dynamic Island), bottom inset 34px (home indicator). Status bar is system-rendered; we leave space for it." })
 statusSpacer=Insert(home, { type: "frame", name: "StatusSpacer", height: 47, width: "fill_container" })
 header=Insert(home, { type: "frame", name: "Header", layout: "horizontal", justifyContent: "space-between", alignItems: "center", padding: "$space-4", width: "fill_container" })
-hTitle=Insert(header, { type: "text", text: "Home", fontSize: "$textXl", fontWeight: 700 })
-hSearch=Insert(header, { type: "ref", ref: "IconButton", descendants: { icon: { iconName: "search" } }, context: "Selection haptic on tap. Pushes Search tab." })
+hTitle=Insert(header, { type: "text", content: "Home", fontSize: "$textXl", fontWeight: "700", fill: "$textPrimary" })
+hSearch=Insert(header, { type: "ref", ref: "IconButton", descendants: { icon: { icon: "search" } }, context: "Selection haptic on tap. Pushes Search tab." })
 feed=Insert(home, { type: "frame", name: "Feed", layout: "vertical", gap: "$space-3", padding: "$space-4", width: "fill_container", height: "fill_container" })
-post1=Insert(feed, { type: "frame", name: "Post1", layout: "vertical", gap: "$space-2", padding: "$space-4", cornerRadius: "$radiusLg", fill: [{ type: "solid_color", color: "$surfaceMuted" }], width: "fill_container" })
-p1Title=Insert(post1, { type: "text", text: "Mira shipped a new field guide", fontSize: "$textBase", fontWeight: 600 })
-p1Body=Insert(post1, { type: "text", text: "Three weeks of edits, finally out the door.", fontSize: "$textSm", fill: [{ type: "solid_color", color: "$textMuted" }] })
-post2=Insert(feed, { type: "frame", name: "Post2", layout: "vertical", gap: "$space-2", padding: "$space-4", cornerRadius: "$radiusLg", fill: [{ type: "solid_color", color: "$surfaceMuted" }], width: "fill_container" })
-p2Title=Insert(post2, { type: "text", text: "Reminder: standup at 10", fontSize: "$textBase", fontWeight: 600 })
-p2Body=Insert(post2, { type: "text", text: "Bring the prototype on your phone, not your laptop.", fontSize: "$textSm", fill: [{ type: "solid_color", color: "$textMuted" }] })
-tabBar=Insert(home, { type: "frame", name: "TabBar", layout: "horizontal", justifyContent: "space-around", alignItems: "center", padding: "$space-3", paddingBottom: 34, width: "fill_container", fill: [{ type: "solid_color", color: "$surface" }], stroke: { thickness: 1, fill: "$border", side: "top" }, context: "Bottom inset 34px for home indicator. Selection haptic on tab change." })
-tabHome=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { iconName: "home" }, label: { text: "Home" } }, theme: { state: "active" } })
-tabSearch=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { iconName: "search" }, label: { text: "Search" } } })
-tabNotif=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { iconName: "bell" }, label: { text: "Notifications" } } })
-tabProfile=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { iconName: "user" }, label: { text: "Profile" } } })
+post1=Insert(feed, { type: "frame", name: "Post1", layout: "vertical", gap: "$space-2", padding: "$space-4", cornerRadius: "$radiusLg", fill: "$surfaceMuted", width: "fill_container" })
+p1Title=Insert(post1, { type: "text", content: "Mira shipped a new field guide", fontSize: "$textBase", fontWeight: "600", fill: "$textPrimary" })
+p1Body=Insert(post1, { type: "text", content: "Three weeks of edits, finally out the door.", fontSize: "$textSm", fill: "$textMuted" })
+post2=Insert(feed, { type: "frame", name: "Post2", layout: "vertical", gap: "$space-2", padding: "$space-4", cornerRadius: "$radiusLg", fill: "$surfaceMuted", width: "fill_container" })
+p2Title=Insert(post2, { type: "text", content: "Reminder: standup at 10", fontSize: "$textBase", fontWeight: "600", fill: "$textPrimary" })
+p2Body=Insert(post2, { type: "text", content: "Bring the prototype on your phone, not your laptop.", fontSize: "$textSm", fill: "$textMuted" })
+tabBar=Insert(home, { type: "frame", name: "TabBar", layout: "horizontal", justifyContent: "space-around", alignItems: "center", padding: ["$space-3", "$space-3", 34, "$space-3"], width: "fill_container", fill: "$surface", stroke: "$border", strokeWidth: { top: 1 }, context: "Bottom inset 34px for home indicator. Selection haptic on tab change." })
+tabHome=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { icon: "house" }, label: { content: "Home" } }, theme: { state: "active" } })
+tabSearch=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { icon: "search" }, label: { content: "Search" } } })
+tabNotif=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { icon: "bell" }, label: { content: "Notifications" } } })
+tabProfile=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { icon: "user" }, label: { content: "Profile" } } })
 ```
 
-17 ops. Note:
+17 nodes. Note:
 
 - `statusSpacer` reserves the 47px iOS top inset. The status bar itself is system-rendered.
-- `tabBar`'s `paddingBottom: 34` clears the home indicator. Labels stay visible at default text size; icon-only mode would fail Dynamic Type.
+- `tabBar`'s bottom padding of 34 (`padding: [12, 12, 34, 12]` through tokens) clears the home indicator. Labels stay visible at default text size; icon-only mode would fail Dynamic Type.
 - Active tab uses the `active` theme state on `TabBarItem` (filled icon + `$accent` label). Inactive tabs render the default outlined-icon styling.
 - Selection haptic documented in the tab bar's `context`.
 
 ## Step 6a. Verify structure (Home)
 
-```
-snapshot_layout({ parentId: "home", maxDepth: 3 })
+```js
+home="ID_OF_HOME"
+Get(home, (n, c) => Print(c.depth, n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 3 })
+Update(home, { placeholder: false })
+TakeScreenshot([home])
 ```
 
 Check: status spacer at top (47px), header centered with title left and search right, feed fills the middle, tab bar pinned to the bottom with 34px clearance below the icons. No content rendering under the home indicator. Tab labels visible. Per `references/mobile-patterns.md` § Tab bars, that's the contract.
 
-## Step 5b. Second batch_design (Compose sheet at half detent, keyboard up)
+## Step 5b. Second `execute` call (Compose sheet at half detent, keyboard up)
 
 The Compose flow uses a full sheet rather than a peek sheet, since the user is writing content and submitting. That fits the modal-shape decision in `references/mobile-patterns.md` § Bottom sheets vs modals. Default detent is `half`; the user can drag to `full` for long-form. Edge-swipe dismisses.
 
-```
-compose=Insert("doc", { type: "frame", name: "Mobile / Compose / 01 / Sheet / Default / iPhone15", layout: "vertical", x: <x1 + 450>, y: <y1>, width: 390, height: 844, fill: [{ type: "solid_color", color: "$scrim" }], context: "Compose full-sheet at half detent (~50% viewport height). Keyboard is up (336px). Edge-swipe down dismisses with autosaved draft." })
-backdrop=Insert(compose, { type: "frame", name: "BackdropTap", width: "fill_container", height: 422, context: "Tap to dismiss. Edge-swipe also dismisses." })
-sheet=Insert(compose, { type: "frame", name: "Sheet", layout: "vertical", width: "fill_container", height: 422, cornerRadiusTopLeft: "$radiusXl", cornerRadiusTopRight: "$radiusXl", fill: [{ type: "solid_color", color: "$surface" }], context: "Half detent. Drag handle indicates draggability to full detent." })
-grabber=Insert(sheet, { type: "frame", name: "Grabber", width: 36, height: 5, cornerRadius: 2.5, fill: [{ type: "solid_color", color: "$border" }], context: "Centered drag handle." })
+```js
+pos={ x: 0, y: 0 }
+compose=Insert(document, { type: "frame", name: "Mobile / Compose / 01 / Sheet / Default / iPhone15", layout: "vertical", x: pos.x + 450, y: pos.y, width: 390, height: 844, fill: "$scrim", context: "Compose full-sheet at half detent (~50% viewport height). Keyboard is up (336px). Edge-swipe down dismisses with autosaved draft." })
+backdrop=Insert(compose, { type: "frame", name: "BackdropTap", width: "fill_container", height: 86, context: "Tap to dismiss. Edge-swipe also dismisses." })
+sheet=Insert(compose, { type: "frame", name: "Sheet", layout: "vertical", width: "fill_container", height: 422, cornerRadius: ["$radiusXl", "$radiusXl", 0, 0], fill: "$surface", context: "Half detent. Drag handle indicates draggability to full detent." })
+grabber=Insert(sheet, { type: "frame", name: "Grabber", width: 36, height: 5, cornerRadius: 2.5, fill: "$border", context: "Centered drag handle." })
 sheetHeader=Insert(sheet, { type: "frame", name: "SheetHeader", layout: "horizontal", justifyContent: "space-between", alignItems: "center", padding: "$space-4", width: "fill_container" })
-cancel=Insert(sheetHeader, { type: "ref", ref: "LinkText", descendants: { label: { text: "Cancel" } }, context: "Dismisses sheet. Confirms discard if draft is non-empty." })
-sheetTitle=Insert(sheetHeader, { type: "text", text: "New post", fontSize: "$textBase", fontWeight: 600 })
-submit=Insert(sheetHeader, { type: "ref", ref: "ButtonPrimary", descendants: { label: { text: "Post" } }, context: "Disabled until content is non-empty. Success haptic on submit. Error haptic on failure. Stays accessible above the keyboard." })
+cancel=Insert(sheetHeader, { type: "ref", ref: "LinkText", descendants: { label: { content: "Cancel" } }, context: "Dismisses sheet. Confirms discard if draft is non-empty." })
+sheetTitle=Insert(sheetHeader, { type: "text", content: "New post", fontSize: "$textBase", fontWeight: "600", fill: "$textPrimary" })
+submit=Insert(sheetHeader, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Post" } }, context: "Disabled until content is non-empty. Success haptic on submit. Error haptic on failure. Stays accessible above the keyboard." })
 body=Insert(sheet, { type: "frame", name: "Body", layout: "vertical", gap: "$space-3", padding: "$space-4", width: "fill_container", height: "fill_container" })
-textArea=Insert(body, { type: "ref", ref: "Input", descendants: { input: { placeholder: "What's on your mind?", multiline: true, value: "Just got back from the river ride. The new bridge path is" } }, theme: { state: "focus" }, context: "Autosaves draft locally on every keystroke. Restored on next sheet open." })
+textArea=Insert(body, { type: "ref", ref: "Input", descendants: { input: { content: "Just got back from the river ride. The new bridge path is" } }, theme: { state: "focus" }, context: "Autosaves draft locally on every keystroke. Restored on next sheet open." })
 tagRow=Insert(body, { type: "frame", name: "TagRow", layout: "horizontal", gap: "$space-2", width: "fill_container" })
-tagBtn=Insert(tagRow, { type: "ref", ref: "IconButton", descendants: { icon: { iconName: "tag" } }, context: "Opens tag picker." })
-attachBtn=Insert(tagRow, { type: "ref", ref: "IconButton", descendants: { icon: { iconName: "image" } }, context: "Opens iOS image picker. Triggers permission prompt on first use." })
-keyboard=Insert(compose, { type: "frame", name: "Keyboard", width: "fill_container", height: 336, fill: [{ type: "solid_color", color: "$surfaceMuted" }], context: "iOS system keyboard placeholder. Accessory bar with 'Done' to dismiss sits at its top edge." })
-accessory=Insert(keyboard, { type: "frame", name: "AccessoryBar", layout: "horizontal", justifyContent: "flex-end", padding: "$space-3", width: "fill_container" })
-done=Insert(accessory, { type: "ref", ref: "LinkText", descendants: { label: { text: "Done" } }, context: "Dismisses keyboard, sheet stays at half detent." })
+tagBtn=Insert(tagRow, { type: "ref", ref: "IconButton", descendants: { icon: { icon: "tag" } }, context: "Opens tag picker." })
+attachBtn=Insert(tagRow, { type: "ref", ref: "IconButton", descendants: { icon: { icon: "image" } }, context: "Opens iOS image picker. Triggers permission prompt on first use." })
+keyboard=Insert(compose, { type: "frame", name: "Keyboard", width: "fill_container", height: 336, fill: "$surfaceMuted", context: "iOS system keyboard placeholder. Accessory bar with 'Done' to dismiss sits at its top edge." })
+accessory=Insert(keyboard, { type: "frame", name: "AccessoryBar", layout: "horizontal", justifyContent: "end", padding: "$space-3", width: "fill_container" })
+done=Insert(accessory, { type: "ref", ref: "LinkText", descendants: { label: { content: "Done" } }, context: "Dismisses keyboard, sheet stays at half detent." })
 ```
 
-16 ops. Note:
+16 nodes. Note:
 
 - The focused text area is shown with content already typed, per the SKILL.md aesthetic-defaults discipline. A blank focused input doesn't pressure-test anything.
 - Submit button stays in the header row, accessible above the keyboard. Per `references/mobile-patterns.md` § Input keyboard avoidance.
@@ -141,53 +138,57 @@ done=Insert(accessory, { type: "ref", ref: "LinkText", descendants: { label: { t
 
 ## Step 6b. Verify structure (Compose)
 
-```
-snapshot_layout({ parentId: "compose", maxDepth: 3 })
+```js
+compose="ID_OF_COMPOSE"
+Get(compose, (n, c) => Print(c.depth, n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 3 })
+Update(compose, { placeholder: false })
+TakeScreenshot([compose])
 ```
 
 Check: sheet height 422 (half of 844), keyboard height 336, backdrop fills the gap (844 - 422 - 336 = 86 ≈ status area). The text area sits above the keyboard with no overlap. Submit button is reachable in the header row. Grabber centered horizontally.
 
 If the sheet's text area extends under the keyboard (a common bug), it's structural:
 
-```
-Update("body", { height: "fill_container" })
+```js
+body="ID_OF_BODY"
+Update(body, { height: "fill_container" })
 ```
 
 The flex layout now distributes the remaining sheet height to the body, keeping the input visible.
 
-## Step 5c. Third batch_design (post-submit confirm)
+## Step 5c. Third `execute` call (post-submit confirm)
 
 The success state per `references/states.md` is: sheet dismisses, toast appears over the home feed, success haptic fires. Frame 03 captures that moment.
 
-```
-confirm=Insert("doc", { type: "frame", name: "Mobile / Compose / 02 / Confirm / Default / iPhone15", layout: "vertical", x: <x1 + 900>, y: <y1>, width: 390, height: 844, fill: [{ type: "solid_color", color: "$surface" }], context: "Post-submit. Sheet has dismissed. Toast confirms. Success haptic fires on appearance." })
-```
-
-Then copy the home frame's content and overlay a toast near the top of the safe area:
-
-```
-homeCopy=Copy("home", confirm)
-toast=Insert(confirm, { type: "ref", ref: "Toast", descendants: { icon: { iconName: "check-circle" }, label: { text: "Posted." } }, x: 16, y: 60, width: 358, theme: { state: "success" }, context: "Success haptic on appearance. Auto-dismiss after 2s. Tappable to dismiss early." })
+```js
+pos={ x: 0, y: 0 }
+home="ID_OF_HOME"
+confirm=Copy(home, document, { name: "Mobile / Compose / 02 / Confirm / Default / iPhone15", x: pos.x + 900, y: pos.y, placeholder: true, context: "Post-submit. Sheet has dismissed. Toast confirms. Success haptic fires on appearance." })
+toast=Insert(confirm, { type: "ref", ref: "Toast", name: "PostedToast", layoutPosition: "absolute", x: 16, y: 60, width: 358, theme: { state: "success" }, descendants: { icon: { icon: "circle-check" }, label: { content: "Posted." } }, context: "Success haptic on appearance. Auto-dismiss after 2s. Tappable to dismiss early." })
+Update(confirm, { placeholder: false })
 ```
 
-3 ops. The toast lands just below the status bar, full-bleed minus 16px gutters. Copy is one word: *"Posted."* Specific past-tense confirmation, no exclamation, no clichés.
+A copy plus one insert. The toast lands just below the status bar, full-bleed minus 16px gutters. Copy is one word: *"Posted."* Specific past-tense confirmation, no exclamation, no clichés.
 
 ## Step 6c. Verify structure (Confirm)
 
-```
-snapshot_layout({ parentId: "confirm", maxDepth: 2 })
+```js
+confirm="ID_OF_CONFIRM"
+Get(confirm, (n, c) => Print(c.depth, n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 2 })
+TakeScreenshot([confirm])
 ```
 
 Check: home content underneath, toast at `y: 60` (clears the 47px status spacer with 13px breathing room). Toast width 358 (390 - 32 gutters).
 
 ## Step 7. Final visual sign-off
 
-Three pages, three screenshots. Each scoped to its own page node so the doc root stays out of the capture:
+Three pages, three screenshots in one call. Each is scoped to its own page node so the document root stays out of the capture:
 
-```
-get_screenshot({ nodeId: "home" })
-get_screenshot({ nodeId: "compose" })
-get_screenshot({ nodeId: "confirm" })
+```js
+home="ID_OF_HOME"
+compose="ID_OF_COMPOSE"
+confirm="ID_OF_CONFIRM"
+TakeScreenshot([home, compose, confirm])
 ```
 
 Verify per page:
@@ -208,7 +209,7 @@ Three notes for the user:
 
 ## Final report to user
 
-> *"Done. Three sibling frames at iPhone 15 dimensions, placed in empty canvas. `Mobile / Home / Default / iPhone15` shows the feed with a 4-tab bottom bar respecting the home indicator. `Mobile / Compose / 01 / Sheet / Default / iPhone15` shows the Compose full-sheet at the half detent with the keyboard up, submit reachable in the header, and a focused text area carrying sample content. `Mobile / Compose / 02 / Confirm / Default / iPhone15` shows the success toast over the home feed. Safe areas respected throughout (47px top, 34px bottom). Haptics documented in `context`. Verified structurally with `snapshot_layout` per page, then one screenshot per page for sign-off. See the notes below for follow-ups on the `Sheet` library candidate and the unfinished submit states."*
+> *"Done. Three sibling frames at iPhone 15 dimensions, placed in empty canvas. `Mobile / Home / Default / iPhone15` shows the feed with a 4-tab bottom bar respecting the home indicator. `Mobile / Compose / 01 / Sheet / Default / iPhone15` shows the Compose full-sheet at the half detent with the keyboard up, submit reachable in the header, and a focused text area carrying sample content. `Mobile / Compose / 02 / Confirm / Default / iPhone15` shows the success toast over the home feed. Safe areas respected throughout (47px top, 34px bottom). Haptics documented in `context`. Verified structurally with a `Get` bounds read per page, then one screenshot per page as it was built. See the notes below for follow-ups on the `Sheet` library candidate and the unfinished submit states."*
 
 ## What this example demonstrates
 
@@ -223,4 +224,4 @@ Three notes for the user:
 - [`references/states.md`](../../references/states.md) for the loading, success, failure, and empty-state matrix.
 - [`references/industry-patterns.md`](../../references/industry-patterns.md) § Mobile pressure test for splash, permissions, offline, and push notifications.
 - [`references/file-architecture.md`](../../references/file-architecture.md) § Hierarchical naming for the `Mobile / Compose / 01 / Sheet / Default / iPhone15` shape.
-- [`assets/design-system/mobile.md`](../design-system/mobile.md) and [`assets/design-system/navigation.md`](../design-system/navigation.md) for the project's mobile and tab-bar commitments.
+- `design-system/mobile.md` (in your project) and [`assets/design-system/navigation.md`](../design-system/navigation.md) for the project's mobile and tab-bar commitments.

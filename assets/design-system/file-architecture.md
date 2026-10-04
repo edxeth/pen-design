@@ -54,7 +54,7 @@ Each `.pen` organises its top-level frames into sections, positioned in named ca
 | Exploration | Far-right region | Drafts and rejected directions |
 | Archive | Bottom region | Superseded designs |
 
-Use `find_empty_space_on_canvas` between sections to honour the regions. Never place an exploration frame in the Source of Truth region; if an exploration gets promoted, move it.
+Use `FindEmptySpace` between sections to honour the regions. Never place an exploration frame in the Source of Truth region; if an exploration gets promoted, move it.
 
 ## Cover frame template
 
@@ -103,7 +103,7 @@ Per `references/composition-patterns.md` § Component status workflow.
 
 ## Library imports
 
-`design-system.lib.pen` is imported by every other `.pen` in the project via the document's `imports` field. Agents check the `imports` list before designing; if the library isn't imported, add it via a `U` op on the document root before instantiating any components.
+`design-system.lib.pen` is imported by every other `.pen` in the project via the document's `imports` field. Agents check that the library's components are available before designing; if the library isn't attached, they ask you to import it in the app (Libraries tab) before instantiating any components. Agents cannot edit `imports` themselves.
 
 For multi-library projects, the `imports` list shows the load order. Foundations first (`foundations.lib.pen`), then `components.lib.pen`, then patterns.
 
@@ -163,8 +163,8 @@ Before approving a new `.pen` for the project:
 
 ## See also
 
-- `references/file-architecture.md` (in the pencil-design skill): the canonical file-architecture reference covering Cover frames, sections, naming, multi-`.pen` decisions.
-- `references/composition-patterns.md` (in the pencil-design skill): § Component status workflow.
-- `references/industry-patterns.md` (in the pencil-design skill): completeness pressure tests per project type.
+- `references/file-architecture.md` (in the pen-design skill): the canonical file-architecture reference covering Cover frames, sections, naming, multi-`.pen` decisions.
+- `references/composition-patterns.md` (in the pen-design skill): § Component status workflow.
+- `references/industry-patterns.md` (in the pen-design skill): completeness pressure tests per project type.
 - `design-system.md`: the project's design system overview.
 - `components.md`: the per-component status table.

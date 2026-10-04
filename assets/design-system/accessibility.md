@@ -101,7 +101,7 @@ Before declaring a design done:
 
 ## See also
 
-- `references/accessibility.md` (in the pencil-design skill): the full accessibility reference covering ARIA, focus, screen readers, APCA, and WCAG 2.2.
+- `references/accessibility.md` (in the pen-design skill): the full accessibility reference covering ARIA, focus, screen readers, APCA, and WCAG 2.2.
 - `tokens.md`: the focus ring token and the colour contrast tokens.
 - `motion.md`: the project's motion timing tokens and the reduced-motion path.
 - WCAG 2.2 standard: https://www.w3.org/TR/WCAG22/

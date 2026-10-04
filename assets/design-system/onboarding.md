@@ -133,9 +133,9 @@ Before declaring onboarding done:
 
 ## See also
 
-- `references/flows.md` (in the pencil-design skill): § Onboarding flows (sign-up patterns, sample data vs blank).
-- `references/states.md` (in the pencil-design skill): § Onboarding states (welcome, sample data, coach marks, loaded-with-suggestions).
-- `references/microcopy.md` (in the pencil-design skill): empty state copy patterns also apply to first-action prompts.
+- `references/flows.md` (in the pen-design skill): § Onboarding flows (sign-up patterns, sample data vs blank).
+- `references/states.md` (in the pen-design skill): § Onboarding states (welcome, sample data, coach marks, loaded-with-suggestions).
+- `references/microcopy.md` (in the pen-design skill): empty state copy patterns also apply to first-action prompts.
 - `empty-states.md`: per-surface empty states the user lands on after skipping or finishing onboarding.
 - `voice.md`: tone for welcome, encouragement, skip copy.
 - `patterns.md`: the page layouts onboarding screens use.

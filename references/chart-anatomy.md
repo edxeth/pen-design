@@ -1,12 +1,12 @@
 # Chart anatomy
 
-Concrete Pencil build instructions for every chart type agents build in product dashboards. Each section has three parts:
+Concrete Pen build instructions for every chart type agents build in product dashboards. Each section has three parts:
 
 1. **Anatomy**: the exact node tree, pixel values, and property rules.
-2. **Worked ops**: a `batch_design` excerpt you can copy and adapt.
+2. **Worked ops**: an `execute` excerpt you can copy and adapt. Each excerpt is plain `execute` code: keep ids in variables, never set `id`, and end a finished chunk with `TakeScreenshot`.
 3. **What generic looks like**: the exact ops that produce slop output, and why they fail.
 
-Read this alongside `data-viz.md` (which tells you *which* chart to pick) and `batch-design-grammar.md` (which covers the op grammar). When `data-viz.md` says "use a line chart", come here to know what a polished line chart looks like in Pencil coordinates.
+Read this alongside `data-viz.md` (which tells you *which* chart to pick) and [`execute-cheatsheet.md`](execute-cheatsheet.md) (which covers the property vocabulary and layout traps). When `data-viz.md` says "use a line chart", come here to know what a polished line chart looks like in Pen coordinates.
 
 ---
 
@@ -20,17 +20,17 @@ The frame everything lives inside. Get this wrong and every chart inside it look
 DashboardPage (frame, 1440 x 900, layout: none)
 ├── Sidebar (frame, 220 x fill_container, layout: vertical)
 │   ├── SidebarHeader (frame, fill_container x 56, layout: horizontal)
-│   │   ├── Logo (frame or icon_font, 24 x 24)
-│   │   └── ProductName (text, $textSm, $textPrimary, fontWeight: 600)
+│   │   ├── Logo (frame or icon, 24 x 24)
+│   │   └── ProductName (text, $textSm, $textPrimary, fontWeight: "600")
 │   ├── SidebarNav (frame, fill_container x fit_content, layout: vertical, gap: 2, padding: [4, 8])
 │   │   └── NavItem × N (frame, fill_container x 32, layout: horizontal, gap: 8, padding: [0, 8], cornerRadius: 6)
-│   │       ├── NavIcon (icon_font, 16 x 16, $iconMd)
+│   │       ├── NavIcon (icon, 16 x 16, $iconMd)
 │   │       └── NavLabel (text, $textSm, $textSecondary)
 │   └── SidebarFooter (frame, fill_container x 56, layout: horizontal, padding: [0, 12])
 │       └── UserRow (avatar + name)
 └── MainContent (frame, fill_container x fill_container, layout: vertical)
     ├── Topbar (frame, fill_container x 56, layout: horizontal, alignItems: center, padding: [0, 24], justifyContent: space_between)
-    │   ├── PageTitle (text, $textBase, $textPrimary, fontWeight: 600)
+    │   ├── PageTitle (text, $textBase, $textPrimary, fontWeight: "600")
     │   └── TopbarActions (layout: horizontal, gap: 8)
     ├── ContentArea (frame, fill_container x fill_container, layout: vertical, gap: 24, padding: [24, 24])
     │   ├── KPIRow (frame, fill_container x fit_content, layout: horizontal, gap: 16)
@@ -64,7 +64,7 @@ sidebar=Insert(page, {
   context: "Primary navigation. Persistent on desktop.",
   layout: "vertical", width: 220, height: "fill_container",
   fill: "$surfaceSidebar",
-  stroke: { color: "$border", thickness: 1 }
+  stroke: "$border", strokeWidth: 1
 })
 main=Insert(page, {
   type: "frame", name: "MainContent",
@@ -79,7 +79,7 @@ topbar=Insert(main, {
   width: "fill_container", height: 56,
   padding: [0, 24],
   fill: "$surface",
-  stroke: { color: "$border", thickness: 1 }
+  stroke: "$border", strokeWidth: 1
 })
 content=Insert(main, {
   type: "frame", name: "ContentArea",
@@ -113,20 +113,20 @@ The dark-sidebar-on-white-content combination is the single strongest AI-assembl
 
 ```
 BarChartCard (frame, fill_container x 280, layout: vertical, gap: 0,
-              fill: "$surface", stroke: { color: "$border", thickness: 1 }, cornerRadius: 8)
+              fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8)
 ├── ChartHeader (frame, fill_container x fit_content, layout: horizontal,
 │               justifyContent: space_between, alignItems: center, padding: [16, 16, 12, 16])
-│   ├── ChartTitle (text, $textBase, $textPrimary, fontWeight: 600)
+│   ├── ChartTitle (text, $textBase, $textPrimary, fontWeight: "600")
 │   └── ChartPeriod (text, $textSm, $textMuted)
 ├── ChartBody (frame, fill_container x fill_container, layout: none, padding: [0, 16, 16, 16])
 │   ├── YAxisLabels (frame, 32 x fill_container, layout: vertical, justifyContent: space_between,
-│   │               alignItems: flex_end)
+│   │               alignItems: end)
 │   │   └── YLabel × 5 (text, $textXs, $textMuted, content: "30M", "20M", "10M", "0")
 │   ├── GridLines (frame, fill_container x fill_container, layout: none)
 │   │   └── GridLine × 4 (frame, fill_container x 1, fill: "$borderMuted")
 │   │       // positioned at 25%, 50%, 75%, 100% of chart height via y values
 │   └── BarsArea (frame, fill_container x fill_container, layout: horizontal,
-│                 alignItems: flex_end, justifyContent: space_between, gap: 8)
+│                 alignItems: end, justifyContent: space_between, gap: 8)
 │       └── BarGroup × N (frame, fill_container x fill_container, layout: vertical,
 │                          alignItems: center, gap: 4)
 │           ├── Bar (frame, fill_container x <explicit px>, fill: "$chart-1", cornerRadius: [2,2,0,0])
@@ -152,7 +152,7 @@ chartCard=Insert(content, {
   context: "API call volume per day. Bars are discrete daily buckets.",
   layout: "vertical", gap: 0,
   width: "fill_container", height: 280,
-  fill: "$surface", stroke: { color: "$border", thickness: 1 }, cornerRadius: 8
+  fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8
 })
 chartHeader=Insert(chartCard, {
   type: "frame", name: "ChartHeader",
@@ -161,7 +161,7 @@ chartHeader=Insert(chartCard, {
 })
 chartTitle=Insert(chartHeader, {
   type: "text", name: "ChartTitle", content: "API Call Volume",
-  fontSize: "$textBase", fontWeight: 600, fill: "$textPrimary"
+  fontSize: "$textBase", fontWeight: "600", fill: "$textPrimary"
 })
 chartPeriod=Insert(chartHeader, {
   type: "text", name: "ChartPeriod", content: "Last 7 days",
@@ -175,7 +175,7 @@ chartBody=Insert(chartCard, {
 })
 barsArea=Insert(chartBody, {
   type: "frame", name: "BarsArea",
-  layout: "horizontal", alignItems: "flex_end", justifyContent: "space_between",
+  layout: "horizontal", alignItems: "end", justifyContent: "space_between",
   gap: 8,
   width: "fill_container", height: "fill_container"
 })
@@ -262,11 +262,11 @@ BarsArea (layout: vertical, justifyContent: space_between, gap: 6)
 
 ### Anatomy
 
-Line charts in Pencil are built as SVG `path` nodes or approximated with connected frame segments. The approximation approach (small rectangles at each data point, connected by rotated thin lines) works for static mockups. The path approach is cleaner.
+Layout cannot position individual data points, so line charts are the hardest chart to build in Pen. Prefer a bar chart when the data allows it. When a line is required, draw it as a `path` node with an explicit `geometry` and `viewBox` (the viewBox region stretches to fill the node box, so you keep raw data coordinates and control placement with `x`/`y`/`width`/`height`), or approximate it with small frames joined by thin rotated frames for a static mockup. Do not float absolutely positioned labels over the chart: they will not align. Put axis labels in layout rows.
 
 ```
 LineChartCard (frame, fill_container x 280, layout: vertical,
-               fill: "$surface", stroke: { color: "$border", thickness: 1 }, cornerRadius: 8)
+               fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8)
 ├── ChartHeader (same as bar chart)
 ├── ChartCanvas (frame, fill_container x fill_container, layout: none, padding: [16, 16, 32, 48])
 │   ├── GridLines (frame, fill_container x fill_container, layout: none)
@@ -274,7 +274,7 @@ LineChartCard (frame, fill_container x 280, layout: vertical,
 │   ├── LinePath (path or line node representing the data line)
 │   │   // Stroke: 2px, color: "$chart-1", no fill
 │   ├── (Optional) AreaFill (frame below the line — see Area chart section)
-│   ├── DataPoints (icon_font circles or small frames at each data point)
+│   ├── DataPoints (icon circles or small frames at each data point)
 │   │   // Only when highlighting specific events, not on every point
 │   ├── XAxis (frame, fill_container x 1, y: bottom, fill: "$border")
 │   └── XLabels (frame, fill_container x fit_content, layout: horizontal,
@@ -356,7 +356,7 @@ AreaFill (frame, fill_container x <height from line to x-axis>, layout: none)
 
 - Zero baseline is mandatory. An area chart where the bottom of the fill doesn't reach zero misrepresents the data.
 - When two series overlap, the front series must be semi-transparent so the one behind shows through. Use opacity on the frame, not on the fill colour.
-- Stacked area (where series stack on top of each other) requires all series except the bottom one to use a chart library. In Pencil mockups, approximate with two frame fills.
+- Stacked area (where series stack on top of each other) requires all series except the bottom one to use a chart library. In Pen mockups, approximate with two frame fills.
 - Do not use an area chart when the trend is the message and the area adds no information. A plain line is cleaner.
 
 ### What generic looks like
@@ -380,21 +380,19 @@ AreaFill=Insert(canvas, { fill: [{ type: "gradient", ... }] })
 
 ### Anatomy
 
-Donut charts in Pencil are built with ellipse nodes (full circle) and overlapping frame masks. The simplest approach for a mockup: a full-circle ellipse with a stroke, overlaid with a smaller white (surface) ellipse to create the donut hole.
+Donut charts are built from `ellipse` nodes. Use `fill` with `innerRadius` (0 is solid, up to 1 is hollow) to create the ring, and `startAngle` / `sweepAngle` (degrees, counter-clockwise from the right) to draw each segment. Do not fake the hole with an overlapping surface-colored ellipse and do not build the ring from a stroke.
 
 ```
 DonutCard (frame, fill_container x 200, layout: vertical, gap: 8,
-           fill: "$surface", stroke: { color: "$border", thickness: 1 }, cornerRadius: 8,
+           fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8,
            padding: [16, 16])
-├── ChartTitle (text, $textBase, $textPrimary, fontWeight: 600)
-├── DonutWrapper (frame, 120 x 120, layout: none, alignSelf: center)
-│   ├── DonutRing (ellipse, 120 x 120, fill: none,
-│   │             stroke: { color: "$chart-1", thickness: 16 })
-│   │   // For multi-segment: use multiple ellipses with stroke-dasharray offsets
-│   │   // For a single proportion: one filled arc ellipse + one "$surfaceMuted" arc
-│   ├── DonutHole (ellipse, 80 x 80, fill: "$surface", centered)
-│   │   // Creates the donut hole by covering the centre
-│   └── CentreValue (text, $text2xl, $textPrimary, fontWeight: 700, centered)
+├── ChartTitle (text, $textBase, $textPrimary, fontWeight: "600")
+├── DonutWrapper (frame, 120 x 120, layout: none)
+│   ├── DonutTrack (ellipse, 120 x 120, fill: "$surfaceMuted", innerRadius: 0.73)
+│   ├── DonutSegment × N (ellipse, 120 x 120, fill: "$chart-N", innerRadius: 0.73,
+│   │                     startAngle: <running total>, sweepAngle: <share of 360>)
+│   │   // Segments stack on the same box; each starts where the previous one ended
+│   └── CentreValue (text, $text2xl, $textPrimary, fontWeight: "700", centered)
 │       // The single most important number. Only one number in the centre.
 └── Legend (frame, fill_container x fit_content, layout: vertical, gap: 6)
     └── LegendItem × N (layout: horizontal, gap: 8, alignItems: center)
@@ -407,8 +405,8 @@ DonutCard (frame, fill_container x 200, layout: vertical, gap: 8,
 | Element | Value | Notes |
 |---------|-------|-------|
 | Outer ring diameter | 120 px (card), 80 px (small tile) | Scale proportionally. |
-| Stroke thickness | 16 px | ~13% of outer diameter. Thinner = harder to read. Thicker = looks like a pie. |
-| Donut hole diameter | outer - (2 × stroke) = 88 px | Centre value needs space; don't make the hole too small. |
+| Ring thickness | 16 px | ~13% of outer diameter, so `innerRadius` is about 0.73 at 120 px. Thinner = harder to read. Thicker = looks like a pie. |
+| Donut hole diameter | outer × `innerRadius` = about 88 px | Centre value needs space; don't make the hole too small. |
 | Centre value size | `$text2xl` (24 px) | One number only. No unit abbreviation that changes the meaning. |
 | Maximum segments | 4 | More than 4: use a horizontal bar chart instead. |
 
@@ -440,7 +438,7 @@ The bullet graph replaces gauge/speedometer dials. It shows actual vs target vs 
 
 ```
 BulletCard (frame, fill_container x fit_content, layout: vertical, gap: 8,
-            fill: "$surface", stroke: { color: "$border", thickness: 1 }, cornerRadius: 8,
+            fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8,
             padding: [12, 16])
 ├── BulletLabel (text, $textSm, $textMuted, content: "P95 Latency")
 ├── BulletChart (frame, fill_container x 20, layout: none)
@@ -458,7 +456,7 @@ BulletCard (frame, fill_container x fit_content, layout: vertical, gap: 8,
 │       // Width: 2px. Height: full track height (20px).
 └── BulletValues (frame, fill_container x fit_content, layout: horizontal,
                  justifyContent: space_between)
-    ├── ActualValue (text, $textSm, $textPrimary, fontWeight: 600, content: "142ms")
+    ├── ActualValue (text, $textSm, $textPrimary, fontWeight: "600", content: "142ms")
     └── TargetValue (text, $textXs, $textMuted, content: "Target: 120ms")
 ```
 
@@ -474,7 +472,7 @@ BulletCard (frame, fill_container x fit_content, layout: vertical, gap: 8,
 
 ### Why agents get this wrong
 
-Most agents have never seen a bullet graph described in Pencil coordinates. Without this anatomy they default to:
+Most agents have never seen a bullet graph described in Pen coordinates. Without this anatomy they default to:
 
 ```
 // WHAT AGENTS PRODUCE BY DEFAULT:
@@ -495,7 +493,7 @@ ProgressBar=Insert(card, { type: "frame", width: "fill_container", height: 8,
 
 ```
 HeatmapCard (frame, fill_container x fit_content, layout: vertical, gap: 8,
-             fill: "$surface", stroke: { color: "$border", thickness: 1 }, cornerRadius: 8,
+             fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8,
              padding: [16, 16])
 ├── ChartTitle (text)
 ├── HeatmapGrid (frame, fill_container x fit_content, layout: vertical, gap: 2)
@@ -522,7 +520,7 @@ HeatmapCard (frame, fill_container x fit_content, layout: vertical, gap: 8,
 
 ```
 CalendarGrid (frame, fill_container x fit_content, layout: horizontal, gap: 2,
-              alignItems: flex_start)
+              alignItems: start)
 └── WeekColumn × 52 (frame, fit_content x fit_content, layout: vertical, gap: 2)
     └── DayCell × 7 (frame, 12 x 12, cornerRadius: 2, fill: "$chartSeq-<N>")
     // Cells with no activity: fill "$surfaceMuted"
@@ -553,10 +551,10 @@ Tables are charts too. They need the same care.
 
 ```
 TableCard (frame, fill_container x fit_content, layout: vertical, gap: 0,
-           fill: "$surface", stroke: { color: "$border", thickness: 1 }, cornerRadius: 8)
+           fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8)
 ├── TableHeader (frame, fill_container x 36, layout: horizontal, alignItems: center,
 │               fill: "$surfaceMuted", padding: [0, 16])
-│   └── ColumnHeader × N (text, $textXs, $textMuted, fontWeight: 600, fill: "$textSecondary",
+│   └── ColumnHeader × N (text, $textXs, $textMuted, fontWeight: "600", fill: "$textSecondary",
 │                          textTransform: uppercase, letterSpacing: 0.5)
 │       // Column widths: declare explicitly (not fill_container on all)
 │       // Text columns: fill_container. Number columns: fixed (64–80 px). Status: 80–100 px.
@@ -571,7 +569,7 @@ TableCard (frame, fill_container x fit_content, layout: vertical, gap: 0,
         │   // Numbers: monospaced font, right-aligned, never left-aligned
         └── Cell_Badge (frame, fit_content x 20, layout: horizontal, padding: [0, 6],
                         cornerRadius: 10, fill: "$success-100")
-            └── BadgeText (text, $textXs, fontWeight: 500, fill: "$success-700")
+            └── BadgeText (text, $textXs, fontWeight: "500", fill: "$success-700")
 ```
 
 ### Critical rules
@@ -598,9 +596,9 @@ TableCard (frame, fill_container x fit_content, layout: vertical, gap: 0,
 
 ## Sparkline (recap)
 
-Full anatomy is in `batch-design-grammar.md`. Summary:
+Full anatomy is in [`execute-cheatsheet.md`](execute-cheatsheet.md). Summary:
 
-- Parent: `layout: "horizontal"`, `alignItems: "flex_end"`, `gap: 2`, explicit `width` and `height` in px.
+- Parent: `layout: "horizontal"`, `alignItems: "end"`, `gap: 2`, explicit `width` and `height` in px.
 - Each bar: `width: 3` (never `fill_container`), explicit height in px, `fill: "$accent"`, `cornerRadius: 1`.
 - Vary heights across bars. Do not use equal heights.
 - No axes, no labels, no tooltip on the sparkline itself.
@@ -622,9 +620,9 @@ These are the differences between "technically correct" and "looks finished".
 
 | Detail | Wrong | Right |
 |--------|-------|-------|
-| Card edge | No border, floating | `stroke: { color: "$border", thickness: 1 }` |
+| Card edge | No border, floating | `stroke: "$border", strokeWidth: 1` |
 | Card corner | `cornerRadius: 0` or `cornerRadius: 16` | `cornerRadius: 8` (default for data cards) |
-| Chart title weight | `fontWeight: 400` (same as body) | `fontWeight: 600` |
+| Chart title weight | `fontWeight: "400"` (same as body) | `fontWeight: "600"` |
 | Y-axis labels | Missing entirely | Present, right-aligned, `$textXs`, `$textMuted` |
 | X-axis labels | Rotated 45° | Horizontal; reduce count if they overlap |
 | Grid lines | Both horizontal and vertical | Horizontal only |

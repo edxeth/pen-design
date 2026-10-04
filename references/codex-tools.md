@@ -12,4 +12,4 @@ When following this skill on **OpenAI Codex**, replace Claude Code tool names as
 | `Bash` | Native shell tools |
 | `WebSearch` | Native search tools |
 
-All Pencil MCP tool names (`get_editor_state`, `batch_design`, etc.) are the same across platforms — only the Claude Code wrapper tool names differ.
+Pen MCP tool names come from the connected server and are the same across platforms (see [`runtime-tools.md`](runtime-tools.md)); only the Claude Code wrapper tool names above differ.

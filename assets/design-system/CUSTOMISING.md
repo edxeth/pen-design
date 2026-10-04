@@ -4,6 +4,8 @@ This folder holds the files that tell your AI assistant how your product looks, 
 
 You don't need to be a developer or a designer to edit these files. If you can type into a document, you can do this.
 
+**What ships here.** Only the optional templates in this folder (`visual-style.md`, `micro-interactions.md`, `empty-states.md`, `onboarding.md`, `navigation.md`, `search.md`, `forms.md`, `accessibility.md`, `file-architecture.md`) are included. The core files named below (`design-system.md`, `tokens.md`, `voice.md`, and so on) do not ship as templates: you create them, or ask your AI assistant to draft them from your design file and edit the result.
+
 ---
 
 ## Before you start
@@ -189,4 +191,4 @@ Add one clear rule and try again on the next task. You'll see the difference.
 
 ## Questions?
 
-This folder was created by the [pencil-design skill](https://github.com/Nisus74/pencil-skill). If something isn't working as expected, check the issues page on that repository.
+This folder holds templates from the [pen-design skill](https://github.com/edxeth/pen-design). If something isn't working as expected, check the issues page on that repository.

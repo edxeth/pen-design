@@ -2,7 +2,7 @@
 
 Performance is a design property. It's decided in the layout, the asset choices, the loading choreography, and the sequencing of bytes; not in a final round of optimisation. Designs that ignore performance ship as designs that punish slower devices and weaker networks, which is most of the user base.
 
-**What this file owns:** network budgets for common request types, Core Web Vitals targets and what they measure, virtualisation rules for long lists, image and font loading discipline, theme-color metadata, the skeleton-versus-spinner decision, perceived-performance patterns, and how to surface all of it in Pencil `context`.
+**What this file owns:** network budgets for common request types, Core Web Vitals targets and what they measure, virtualisation rules for long lists, image and font loading discipline, theme-color metadata, the skeleton-versus-spinner decision, perceived-performance patterns, and how to surface all of it in Pen `context`.
 
 **What this file does NOT own:** the visual design of skeleton, spinner, and loading states (that's [`states.md`](states.md)). The timing rules for when to show or hide a loading indicator (that's [`interactions.md`](interactions.md) § Loading state timing). The streaming-response patterns for AI-generated content (that's [`modern-patterns.md`](modern-patterns.md) § Streaming). Reduced-motion preferences and assistive-tech performance (that's [`accessibility.md`](accessibility.md)).
 
@@ -55,7 +55,7 @@ Images are usually the LCP candidate and the most common source of CLS. Treat th
 - **Responsive images.** `srcset` and `sizes` let the browser pick the right resolution for the device. A 4K hero shouldn't ship to a 360px phone.
 - **LQIP or blur-up for hero media.** A tiny base64-encoded blurred preview (Low-Quality Image Placeholder) renders instantly while the full image loads. Linear, Vercel, and most modern image CDNs do this by default.
 
-In Pencil, `image` nodes always carry width and height. Reserve space deterministically.
+In Pen, `image` nodes always carry width and height. Reserve space deterministically.
 
 ## Font loading
 
@@ -94,7 +94,7 @@ The fastest-feeling apps aren't always the fastest in a benchmark. They've optim
 - **Streaming responses.** For AI-generated content, stream tokens as they arrive instead of waiting for the full response. The user reads while the model writes; the experience feels real-time even when total latency is several seconds. See [`modern-patterns.md`](modern-patterns.md) § Streaming responses.
 - **Stable scroll position.** When new content loads above the user's scroll position (a feed prepending older items), don't shift the viewport. Anchor to a stable element. Linear and Discord handle this carefully. Many social feeds still get it wrong.
 
-## Pencil expression
+## Pen expression
 
 Performance hints belong in the component `context` so the engineer ships the right loading discipline:
 

@@ -4,7 +4,7 @@ Forms are where the most discipline pays off. The user is *interacting* with wha
 
 **What this file owns:** submit behaviour, label patterns, validation timing, error display, input attributes, submit-state choreography, mobile input quirks, hit-zone discipline, multi-step-form mechanics, unsaved-changes warnings, placeholder conventions.
 
-**What this file does NOT own:** the screen-level orchestration of a multi-step flow (page vs modal, back-stack model). That's [`flows.md`](flows.md). The visual design of inputs (border treatment, focus ring) lives in [`assets/design-system/components.md`](../assets/design-system/components.md). State transitions (loading, error, success at the field level) are in [`states.md`](states.md). Microcopy for errors / empty / success is in `microcopy.md` (when present in your project).
+**What this file does NOT own:** the screen-level orchestration of a multi-step flow (page vs modal, back-stack model). That's [`flows.md`](flows.md). The visual design of inputs (border treatment, focus ring) lives in `design-system/components.md` (in your project). State transitions (loading, error, success at the field level) are in [`states.md`](states.md). Microcopy for errors / empty / success is in `microcopy.md` (when present in your project).
 
 ## When to load this file
 
@@ -25,7 +25,7 @@ Rules:
 - **Multi-button forms:** the default submit button is the *first* `type="submit"` in source order. Place the primary action first in the DOM (DOM-first, regardless of visual position). If your design positions Cancel left and Submit right, the DOM order should still be Submit first, Cancel second; visual order is set by flex / grid.
 - **No-submit-button forms:** even forms designed without a visible submit button (a search bar, a single-toggle setting) need an Enter handler. Don't ship a form that swallows Enter silently.
 
-In Pencil, name the submit-on-Enter expectation in the form's `context`: *"Single-field form. Enter on the input submits and triggers the search."* The engineer reads it and knows not to intercept.
+In Pen, name the submit-on-Enter expectation in the form's `context`: *"Single-field form. Enter on the input submits and triggers the search."* The engineer reads it and knows not to intercept.
 
 ## Labels
 
@@ -41,7 +41,7 @@ Rules:
 - **Required indicator next to the label,** not the input. A `*` after the label, or *"(required)"* in muted type. When most fields are required, mark the *optional* fields instead. This flips the cognitive load to the rarer case.
 - **Click-target the label.** Native `<label>` does this for free. When using `aria-labelledby` or a custom layout, manually wire the label's click handler to focus the input.
 
-In Pencil:
+In Pen:
 
 ```
 {
@@ -98,7 +98,7 @@ The browser knows what an email looks like, what a phone number is, what a credi
 - **`autocapitalize`** for control over the iOS autocapitalize behaviour: `none` for emails, `none` for usernames, `words` for names, `sentences` for free-text inputs.
 - **`spellcheck="false"`** for inputs where spellcheck is hostile: emails, usernames, codes, passwords. Spellcheck on an OTP code shows red squiggles under every code that isn't a dictionary word. Useless.
 
-In Pencil, document the attributes as a flat list in the input's `context`:
+In Pen, document the attributes as a flat list in the input's `context`:
 
 ```
 "context": "Type: email. Inputmode: email. Autocomplete: email. Name: email. Autocapitalize: none. Spellcheck: false."
@@ -139,7 +139,7 @@ Checkboxes and radio buttons have small visual targets. The label and the contro
 - **Spacing between adjacent options ≥ 8px.** Two checkboxes vertically stacked with no gap creates a target ambiguity; the user may toggle the wrong one.
 - **For radio groups, the entire group has one tab-stop.** Tab focuses the first (or selected) radio; arrow keys move between options. Don't tab between every radio in a 5-option group; that's hostile.
 
-In Pencil, name the wrapping frame `Field_<label>` and document the hit-zone expectation: *"Label and control share a single click target. Padding extends hit area 12px beyond visible text."*
+In Pen, name the wrapping frame `Field_<label>` and document the hit-zone expectation: *"Label and control share a single click target. Padding extends hit area 12px beyond visible text."*
 
 ## Multi-step forms
 
@@ -162,7 +162,7 @@ When the user has typed into a form and tries to leave the page (close the tab, 
 - **Don't fire on submit.** When the user clicks Submit, they're intentionally leaving the form. Don't ask them to confirm. Suppress the warning during the submit handler.
 - **Surface the dirty state in the UI.** A subtle indicator near the submit button (*"Unsaved changes"*, or a small dot) tells the user there's work-in-progress without nagging them.
 
-In Pencil, document the dirty-state expectation on the form's outer frame: *"Tracks dirty state. Fires beforeunload warning when leaving with unsaved changes. Suppresses warning during submit."*
+In Pen, document the dirty-state expectation on the form's outer frame: *"Tracks dirty state. Fires beforeunload warning when leaving with unsaved changes. Suppresses warning during submit."*
 
 ## Placeholders
 
@@ -175,9 +175,9 @@ Placeholders are the most-misused convention in form design.
 
 A placeholder is a tiny, optional layer of help. If you find yourself relying on it, the field needs more help (a label, a helper text, or a tooltip), not a fancier placeholder.
 
-## Pencil expression
+## Pen expression
 
-Pencil's component system carries forms naturally; the discipline above maps to slots, descendants, and `context`:
+Pen's component system carries forms naturally; the discipline above maps to slots, descendants, and `context`:
 
 - **`Form` component.** Top-level frame with `name: "Form_<purpose>"` (e.g. `Form_Signup`). Holds field children, submit action, and form-level error region. `context` documents submit behaviour (Enter handling, idempotency, success path).
 - **`Field` component.** Reusable, with slots for label, input, helper text, and error message. The `Field` component knows its own focus/error/disabled states (see [`states.md`](states.md)).
@@ -214,5 +214,5 @@ Fix what fails. Don't note any of these as TODOs; broken form mechanics ship as 
 - [`states.md`](states.md): field-level states (default/hover/focus/error/disabled/loading/success).
 - [`accessibility.md`](accessibility.md): ARIA labels, focus order, screen-reader content, RTL form layout.
 - [`composition-patterns.md`](composition-patterns.md): slot design for `Field` and `Input` components.
-- [`assets/design-system/components.md`](../assets/design-system/components.md): visual treatment of inputs (border, focus ring, error colour).
-- [`assets/design-system/voice.md`](../assets/design-system/voice.md): error message tone, microcopy patterns.
+- `design-system/components.md` (in your project): visual treatment of inputs (border, focus ring, error colour).
+- `design-system/voice.md` (in your project): error message tone, microcopy patterns.

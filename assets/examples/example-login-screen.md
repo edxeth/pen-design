@@ -2,19 +2,26 @@
 
 A worked walkthrough for the prompt:
 
-> *"Design a login screen in pencil"*
+> *"Design a login screen in pen"*
 
-Assume: Pencil desktop app is running, no `.pen` open, the project has a `design/system.lib.pen` library with `Input`, `ButtonPrimary`, and `LinkText` components.
+Assume: the pen.dev desktop app is running with an empty, active `.pen` document, and the user has already attached a `design/system.lib.pen` library (Libraries tab) with `Input`, `ButtonPrimary`, and `LinkText` components. Every code block is an `execute` snippet; each call also carries the document's `filePath`. Component ids below (`"Input"`, `"ButtonPrimary"`, `"LinkText"`) stand for the real ids you read from the inventory.
 
 ---
 
-## Step 1: Detect host
+> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+
+## Step 1: Discover the runtime
+
+List the server's tools, then:
 
 ```
-get_editor_state({ include_schema: false })
+get_app_state()
+read_skill()
+read_skill({ path: "pen-schema.md" })
+read_skill({ path: "execute.md" })
 ```
 
-Succeeds. No active document.
+`get_app_state` succeeds and reports the active, empty document. Say which file you are editing: *"Editing /work/app/login.pen (the active document)."*
 
 ## Step 2: Understand aesthetic direction
 
@@ -24,12 +31,13 @@ Announced direction: *"utility login for a data product: compact title scale, ce
 
 ## Step 3: Load guidelines and inventory
 
-Call `get_guidelines()`. Load `Web App`.
+Read `read_skill({ path: "guide/web-app.md" })`.
 
-Inventory components from the library:
+Inventory components and tokens:
 
-```
-batch_get({ filePath: "./design/system.lib.pen", patterns: [{ reusable: true }], readDepth: 2 })
+```js
+Get(n => n.reusable && Print(n.id, n.name))
+Print(GetVariables())
 ```
 
 Components: `Input`, `ButtonPrimary`, `LinkText`. Token list includes: `$surface`, `$surfaceMuted`, `$text`, `$textMuted`, `$border`, `$primary`, `$space-2` through `$space-8`, `$radiusLg`, `$text2xl`, `$textBase`.
@@ -38,86 +46,86 @@ Components: `Input`, `ButtonPrimary`, `LinkText`. Token list includes: `$surface
 
 > *"I'll build `LoginPage` at 1440×900: a 360px form card centred on the page with a title, subtitle, email and password `Input` instances, `ButtonPrimary` for submit, `LinkText` for 'Forgot password?'. Direction: utility scale — hairline border on the card, no shadow, `$text2xl` title, not a hero heading."*
 
-## Step 4.5: Open document, declare mode axis and imports
+## Step 4.5: Confirm the document, tokens, and library
 
-```
-(no open_document tool — user opens/creates the file in Pencil Desktop so it is the active document)
-```
+The user opens or creates the file in the app; the server has no tool for that. The library is already attached, so there is no import step. The tokens in the inventory already declare light and dark values, so the `mode` axis exists. If it did not, the first themed `SetVariables` call would register it; nothing is written to the document root.
 
-The server returns the document root id; call it `doc`. Declare the mode axis and library import before any frames land:
-
-```
-Update(doc, { themes: { mode: ["light", "dark"] } })
-Update(doc, { imports: { "ds": "./design/system.lib.pen" } })
-```
-
-2 ops. No rendered change; no screenshot needed.
+No rendered change; no screenshot needed.
 
 ## Step 5a: Place the page and the form card
 
-```
-page=Insert(doc, { type: "frame", name: "LoginPage", layout: "vertical", justifyContent: "center", alignItems: "center", padding: "$space-8", width: 1440, height: 900, fill: "$surface" })
-form=Insert(page, { type: "frame", name: "Form", layout: "vertical", gap: "$space-4", padding: "$space-6", width: 360, cornerRadius: 12, fill: "$surfaceMuted", stroke: { thickness: 1, fill: "$border" } })
+```js
+pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })
+page=Insert(document, { type: "frame", name: "LoginPage", x: pos.x, y: pos.y, layout: "vertical", justifyContent: "center", alignItems: "center", padding: "$space-8", width: 1440, height: 900, fill: "$surface", clip: true, placeholder: true })
+form=Insert(page, { type: "frame", name: "Form", layout: "vertical", gap: "$space-4", padding: "$space-6", width: 360, cornerRadius: 12, fill: "$surfaceMuted", stroke: "$border", strokeWidth: 1 })
 ```
 
-2 ops. Screenshot:
+The snippet ends with a screenshot of the page:
 
-```
-get_screenshot({ nodeId: page })
+```js
+page="ID_OF_PAGE"
+TakeScreenshot([page])
 ```
 
 Narrate:
 
-> *"The 1440×900 page is on canvas with the 360px form card centred. Direction match: hairline border visible, no shadow — the card separates from the background without claiming elevation. No AI-default drift to fix: the generic trap here is adding `effect: [{ type: 'drop_shadow', blur: 8, opacity: 0.1 }]` to the card, which I have not done."*
+> *"The 1440×900 page is on canvas with the 360px form card centred. Direction match: hairline border visible, no shadow — the card separates from the background without claiming elevation. No AI-default drift to fix: the generic trap here is adding `effect: { type: 'shadow', blur: 8, ... }` to the card, which I have not done."*
 
-If the card sits off-centre, the page height constraint is the culprit:
+If the card sits off-centre, the page frame is not the size you think. Read the numbers instead of guessing:
 
-```
-Update(page, { height: "fill_container(900)" })
+```js
+page="ID_OF_PAGE"
+Get(page, (n, c) => Print(n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height))
 ```
 
 ## Step 5c: Add the title block
 
-```
-title=Insert(form, { type: "text", content: "Sign in", fontSize: "$text2xl", fontWeight: 700, fill: "$text" })
-sub=Insert(form, { type: "text", content: "Welcome back. Enter your details below.", fontSize: "$textBase", fill: "$textMuted" })
+```js
+form="ID_OF_FORM"
+title=Insert(form, { type: "text", name: "Title", content: "Sign in", fontSize: "$text2xl", fontWeight: "700", fill: "$text" })
+sub=Insert(form, { type: "text", name: "Subtitle", content: "Welcome back. Enter your details below.", fontSize: "$textBase", fill: "$textMuted" })
 ```
 
-2 ops. Screenshot the form. Narrate:
+Screenshot the form with `TakeScreenshot([form])`. Narrate:
 
 > *"Title and subtitle landed. Non-obvious decision: `$text2xl` / 700, not a display or hero scale. At `$text3xl`, the heading would outweigh the form fields and make the page read as a marketing surface. `$text2xl` is compact enough to feel functional. `$space-4` gap reads right at 16px."*
 
 ## Step 5d: Add the inputs
 
-```
-email=Insert(form, { type: "ref", ref: "Input", descendants: { label: { content: "Email" }, input: { placeholder: "you@example.com" } } })
-pwd=Insert(form, { type: "ref", ref: "Input", descendants: { label: { content: "Password" }, input: { type: "password", placeholder: "••••••••" } } })
+```js
+form="ID_OF_FORM"
+email=Insert(form, { type: "ref", ref: "Input", name: "EmailField", descendants: { label: { content: "Email" }, input: { content: "you@example.com" } } })
+pwd=Insert(form, { type: "ref", ref: "Input", name: "PasswordField", descendants: { label: { content: "Password" }, input: { content: "••••••••" } } })
 ```
 
-2 ops. Screenshot the form. Narrate:
+The descendant keys (`label`, `input`) and the property that holds a placeholder depend on the real component: read it with `Print(Get("Input", { depth: 4 }))` first. Screenshot the form. Narrate:
 
 > *"Both inputs are library `Input` instances. Non-obvious decision: component refs, not raw frames. The generic default is a frame + text label pair, which bypasses your component's error variant. When the engineer adds email-taken validation, the raw primitive requires a rebuild; the `Input` ref just needs a descendants override on its error child."*
 
 ## Step 5e: Add the submit and forgot-password link
 
-```
-submit=Insert(form, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Sign in" } } })
-forgot=Insert(form, { type: "ref", ref: "LinkText", descendants: { label: { content: "Forgot password?" } } })
+```js
+form="ID_OF_FORM"
+submit=Insert(form, { type: "ref", ref: "ButtonPrimary", name: "SubmitButton", descendants: { label: { content: "Sign in" } } })
+forgot=Insert(form, { type: "ref", ref: "LinkText", name: "ForgotPasswordLink", descendants: { label: { content: "Forgot password?" } } })
 ```
 
-2 ops. Screenshot the form. Narrate:
+Screenshot the form. Narrate:
 
 > *"Submit and link are placed. The link is left-aligned by default, creating a left-pull against the centred card. Fixing before moving on."*
 
 ## Step 5f: Adjust the link alignment
 
-```
-Update(forgot, { textAlign: "center" })
+```js
+form="ID_OF_FORM"
+forgot="ID_OF_FORGOT"
+Update(forgot, { width: "fill_container", justifyContent: "center" })
+TakeScreenshot([form])
 ```
 
-1 op. Screenshot. Narrate:
+Narrate:
 
-> *"Link centred. Non-obvious decision: `textAlign: 'center'` on the text node rather than a wrapper frame. The link lives in a vertical-layout form; centring the text property aligns it within its available width without introducing a new layout element."*
+> *"Link centred. Non-obvious decision: stretch the link instance across the form with `fill_container` and centre its content with `justifyContent`, rather than adding a wrapper frame. The form is a vertical layout, so no new layout element is needed."*
 
 ## Step 6: Final pass
 
@@ -125,12 +133,12 @@ Five accessibility checks:
 
 - **Contrast.** `$text` on `$surfaceMuted` passes 4.5:1 in light mode. Switch to dark mode and screenshot:
 
-  ```
+  ```js
   Update(page, { theme: { mode: "dark" } })
-  get_screenshot({ nodeId: page })
+  TakeScreenshot([page])
   ```
 
-  Narrate: *"Dark mode: title and subtitle legible, card surface picks up `$surfaceMuted` dark value, button keeps its hue, focus styles from the library hold. The mode axis declared in step 4.5 means no raw-hex values need updating."*
+  Narrate: *"Dark mode: title and subtitle legible, card surface picks up `$surfaceMuted` dark value, button keeps its hue, focus styles from the library hold. Every colour is a `$variable` with both values, so no raw-hex values need updating."*
 
 - **Hit targets.** `ButtonPrimary` declares 44×44 minimum in the library.
 - **Colour-not-only signal.** No error or success states present yet.
@@ -141,7 +149,7 @@ Pass. Switch back to light mode: `Update(page, { theme: { mode: "light" } })`.
 
 ## Final report to user
 
-> *"Done. `LoginPage` at 1440×900, 360px form card centred with `Input` instances for email and password, `ButtonPrimary` for submit, `LinkText` for the forgot-password link. Hairline border, no shadow, `$text2xl` title scale. Six build chunks with a screenshot after each, plus a dark-mode screenshot at the final pass. Mode axis and library import declared up-front; every colour resolves through your tokens."*
+> *"Done. `LoginPage` at 1440×900, 360px form card centred with `Input` instances for email and password, `ButtonPrimary` for submit, `LinkText` for the forgot-password link. Hairline border, no shadow, `$text2xl` title scale. Six build chunks with a screenshot after each, plus a dark-mode screenshot at the final pass. Existing tokens and the attached library reused; every colour resolves through your tokens."*
 
 ---
 
@@ -155,4 +163,4 @@ Pass. Switch back to light mode: `Update(page, { theme: { mode: "light" } })`.
 
 - **Component refs preserve future states.** Using `Input` and `ButtonPrimary` library refs means error states, loading states, and focus rings are already specified at the component level. Raw primitives require rebuilding for every state variant.
 
-- **Mode axis declared first.** Before any frame placement, `themes: { mode: ["light", "dark"] }` and the library import go on the doc root. No raw hex in the design; every colour resolves through a variable.
+- **Tokens first.** Before any frame placement, the themed variables exist (declared once with `SetVariables`, which registers the `mode` axis automatically). No raw hex in the design; every colour resolves through a variable.

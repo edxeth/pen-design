@@ -35,7 +35,7 @@ Every reusable component must declare these states before it's library-ready. Th
 
 For inputs specifically, also draw the **filled** state (with placeholder content replaced by user input) and the **focused-with-error** edge case (focus ring + error border simultaneously — the focus ring wins; error border thickens to 2px).
 
-### State authoring in Pencil
+### State authoring in Pen
 
 Two conventions, pick one per project and stay consistent:
 
@@ -54,15 +54,18 @@ ButtonPrimary (reusable: true)
 
 The instance picks a sibling by `descendants` override or by `theme: { state: "hover" }` if you've added a `state` axis.
 
-**`state` theme axis.** The `state` axis registers automatically once you declare state-conditional variable values via `set_variables`. No explicit axis-declaration step is needed. Bind state-conditional values on the component:
+**`state` theme axis.** The `state` axis registers automatically once you declare state-conditional variable values via `SetVariables`. No explicit axis-declaration step is needed. Bind state-conditional values on the component:
 
+```js
+SetVariables({ "button-fill": { type: "color", value: [
+  { value: "#2563EB", theme: { state: "default" } },
+  { value: "#3B82F6", theme: { state: "hover"   } },
+  { value: "#1D4ED8", theme: { state: "pressed" } }
+] } })
+Update(buttonId, { fill: "$button-fill" })
 ```
-fill: [
-  { value: "$primary",      theme: { state: "default" } },
-  { value: "$primaryMuted", theme: { state: "hover"   } },
-  { value: "$primaryDark",  theme: { state: "pressed" } }
-]
-```
+
+The component's own `theme: { state: ... }` selects the value. Themed values belong to variables; a node's `fill` array means layered fills, not per-state values. Pick real values from the project's tokens rather than the placeholder hex above.
 
 Cleaner for products with a small, consistent state set. Heavier for components with many state-specific shapes (where variant siblings stay clearer).
 
@@ -140,7 +143,7 @@ Settings have their own state vocabulary distinct from generic forms. The domina
 
 The conflict state is rare but critical for collaborative or multi-device products. Without it, the last save wins silently and the user's history quietly disappears. The conflict banner forces a conscious choice.
 
-Per `assets/design-system/patterns.md` § Settings page (when populated), each settings section in the project commits to one save pattern (autosave or explicit). The states above apply to whichever pattern was chosen.
+Per `design-system/patterns.md` § Settings page (when populated), each settings section in the project commits to one save pattern (autosave or explicit). The states above apply to whichever pattern was chosen.
 
 ## Screen-level fault states
 
@@ -173,7 +176,7 @@ ErrorPage (centered, full viewport)
 
 Build it from the same primitives as the empty-state lockup. Most products do not need a custom illustration per error code — a single muted glyph with code-specific copy reads coherent and ages well.
 
-### Authoring screen errors in Pencil
+### Authoring screen errors in Pen
 
 Sibling top-level frames, one per error kind, sharing one `ErrorBlock` component:
 

@@ -106,13 +106,13 @@ Brand delight is choreographed and integrated with the brand voice. A landing pa
 ### Product
 Product delight is restrained and pointed. One moment per surface, integrated into a functional flow. The empty state, the first-use welcome, the recovery message, the success confirmation; these are the legitimate delight surfaces.
 
-## Pencil-specific
+## Pen-specific
 
 ### Build the signature moment first
 When a design has an identified signature moment (a custom hero, a custom data viz, a specific motion sequence), build it first or early. It's the hardest part of the design; getting it right early lets the rest of the surface compose around it. Saving it for the polish pass usually means it gets rushed.
 
 ### Document the delight intent in `context`
-A signature moment in Pencil needs the engineer to implement it as designed. Write the intent into the component's `context` string: *"Hero KPI: custom radial visualisation, segments animate in over 800ms with 100ms stagger. Implement as SVG with GreenSock TweenLite."* Without this, the engineer reverts to a stock chart.
+A signature moment in Pen needs the engineer to implement it as designed. Write the intent into the component's `context` string: *"Hero KPI: custom radial visualisation, segments animate in over 800ms with 100ms stagger. Implement as SVG with GreenSock TweenLite."* Without this, the engineer reverts to a stock chart.
 
 ### Empty-state delight as `EmptyState` variants
 The reusable `EmptyState` component (recommended in [product.md](product.md)) can carry register-specific copy variants: a *"warm"* variant for first-use, a *"neutral"* variant for no-results, a *"quiet"* variant for no-permission. Build the variants in the `.lib.pen` so consumers pick the right tone per surface.

@@ -14,7 +14,7 @@ The patterns that make a design *feel* like a real app rather than a screenshot.
 
 ## Keyboard everywhere
 
-Every interactive element in your design must be reachable, operable, and dismissable from the keyboard alone. Pencil designs are visual; the keyboard contract is documented in `name` and `context`, then shipped by the engineer.
+Every interactive element in your design must be reachable, operable, and dismissable from the keyboard alone. Pen designs are visual; the keyboard contract is documented in `name` and `context`, then shipped by the engineer.
 
 The WAI-ARIA Authoring Practices Guide (APG) describes keyboard patterns per component type. Defaults you'll use most often:
 
@@ -37,7 +37,7 @@ Don't invent your own keyboard semantics. Users know these defaults; deviating b
 
 **Don't intercept native shortcuts.** `⌘+Tab`, `⌘+W`, `⌘+T`, `⌘+L`, `⌘+R`, `⌘+P` belong to the OS or browser. A custom `⌘+S` handler that disables the browser's "Save Page As" without saving anything in your app is hostile.
 
-In Pencil, document keyboard expectations on interactive components:
+In Pen, document keyboard expectations on interactive components:
 
 ```
 {
@@ -59,7 +59,7 @@ Focus is the cursor of the keyboard world. When something interactive is focused
 - **Focus traps for modals.** When a modal opens, focus moves into it (typically to the first interactive element, or to a "Cancel" button for destructive modals). Tabbing past the last element wraps back to the first. Esc closes and restores focus.
 - **First-focus matters.** A modal that confirms a destructive action should land focus on the *Cancel* button to reduce accidental confirmation. A modal that requires user input lands focus on the input. A modal that just shows information lands focus on the close button.
 
-In Pencil, name modal first-focus children explicitly: `Modal_FirstFocus` (a frame attribute, surfaced in the modal's `context`).
+In Pen, name modal first-focus children explicitly: `Modal_FirstFocus` (a frame attribute, surfaced in the modal's `context`).
 
 ## Hit targets
 
@@ -87,11 +87,11 @@ The split-second between "user pressed something" and "user sees the result" is 
 - **Keep the original label visible.** A button that goes from `Save` to `Saving…` (with a spinner) tells the user what's happening. A button that goes from `Save` to a spinner *only* leaves them wondering.
 - **Min show-delay 150–300ms.** Don't show the loading state for requests that complete in 50ms; the flicker is jarring. Wait 150–300ms before rendering the spinner; if the response arrives before then, skip the spinner entirely.
 - **Min visible time 300–500ms.** Once the spinner appears, keep it visible for a minimum duration even if the response arrives quickly. A spinner that flashes for 80ms is more confusing than no spinner at all.
-- **Skeleton screens for layout-known loads** (cards, lists, tables loading their data). They reserve the space and signal "content arriving here." Pair with a 1.4s shimmer animation per [`assets/design-system/motion.md`](../assets/design-system/motion.md).
+- **Skeleton screens for layout-known loads** (cards, lists, tables loading their data). They reserve the space and signal "content arriving here." Pair with a 1.4s shimmer animation per `design-system/motion.md` (in your project).
 - **Spinners only for unknown-duration loads** (a long-running export) or for actions where layout doesn't change (a button submit).
 - **Progress indicators when duration is known.** A determinate progress bar (showing `47%`) is more reassuring than a perpetual spinner for any operation taking > 2 seconds.
 
-In Pencil, document loading timing in the loading state's `context`: *"Show after 200ms; minimum visible 400ms. Replaces label with spinner + 'Saving…'."*
+In Pen, document loading timing in the loading state's `context`: *"Show after 200ms; minimum visible 400ms. Replaces label with spinner + 'Saving…'."*
 
 ## Ellipsis conventions
 
@@ -159,7 +159,7 @@ Why it matters:
 - **Back-button-able.** The browser's back button does something useful at every step.
 - **Deep-linkable.** Notifications, emails, and external links can point at specific app state.
 
-In Pencil, document URL-state expectations in the page's `context`: *"Filters and search persist in URL query params. Selected item appears in path. Modal state in URL hash."* The engineer ships the routing.
+In Pen, document URL-state expectations in the page's `context`: *"Filters and search persist in URL query params. Selected item appears in path. Modal state in URL hash."* The engineer ships the routing.
 
 ## Optimistic UI
 
@@ -222,7 +222,7 @@ Patterns for selecting items in a list, grid, or canvas.
 - **Clear selection**: an explicit affordance when 1+ items are selected, like *"3 selected · Clear"*. Don't make the user click a blank area to deselect.
 - **Bulk actions toolbar**: when 1+ items are selected, an action bar appears (sticky to top or bottom) showing what they can do with the selection: Delete, Move to, Tag, Export.
 
-In Pencil, name the selection states explicitly:
+In Pen, name the selection states explicitly:
 
 ```
 List_Customers / SelectionState_None
@@ -235,11 +235,11 @@ List_Customers / SelectionState_All
 Native context menus belong to the browser. Most apps should leave them alone.
 
 - **Default: don't override.** The user expects to right-click and see Cut/Copy/Paste, Inspect Element, View Source. Overriding without strong reason is hostile.
-- **When to override:** in a canvas-driven app (Figma, Pencil itself), in a file browser, in a heavily list/grid app where right-click delivers significant value (rename / duplicate / move to). Even then, fall through to the native menu when the user right-clicks on text or whitespace.
+- **When to override:** in a canvas-driven app (Figma, Pen itself), in a file browser, in a heavily list/grid app where right-click delivers significant value (rename / duplicate / move to). Even then, fall through to the native menu when the user right-clicks on text or whitespace.
 - **Always provide a non-right-click path.** Every action in your custom right-click menu must also be reachable via a visible affordance (a `⋯` icon, a toolbar button). Right-click is not the only way in.
 - **Touch users get no right-click.** Long-press is the touch equivalent on iOS / Android. Document the expectation; ship the behaviour on touch surfaces too.
 
-## Pencil expression
+## Pen expression
 
 The interaction patterns above mostly live in `context` strings. The design's visual surface doesn't show them, but the code generator and the engineer need to know the intent.
 
@@ -281,5 +281,5 @@ Fix what fails. Don't note any of these as TODOs; broken interactions ship as us
 - [`flows.md`](flows.md): multi-step flow orchestration, modal-vs-page, optimistic UI patterns.
 - [`accessibility.md`](accessibility.md): ARIA roles, focus order, screen-reader content, keyboard discoverability.
 - [`modern-patterns.md`](modern-patterns.md): animation timing, command palette, AI-UI affordances.
-- [`assets/design-system/motion.md`](../assets/design-system/motion.md): durations, easings, skeleton shimmer.
-- [`assets/design-system/components.md`](../assets/design-system/components.md): visual treatment of interactive components.
+- `design-system/motion.md` (in your project): durations, easings, skeleton shimmer.
+- `design-system/components.md` (in your project): visual treatment of interactive components.

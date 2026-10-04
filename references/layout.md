@@ -26,7 +26,7 @@ The discipline is in *picking* a base and *staying* in it. Mixing 4pt and 8pt ac
 ### Semantic spacing tokens
 Name spacing tokens by their relationship, not their literal value. `$spaceSm`, `$spaceMd`, `$spaceLg` survive a scale change; `$spacing8`, `$spacing16`, `$spacing24` lock the values in and require renames when the system shifts. The same logic applies to font sizes (`$textSm` over `$text14`), radii (`$radiusMd` over `$radius8`), and elevation (`$shadowLg` over `$shadow24`).
 
-For sibling spacing, prefer `gap` on the parent's auto-layout over per-child `margin`. Pencil's `gap` eliminates the margin-collapse and double-spacing failures that surface when adjacent elements both claim their own margins.
+For sibling spacing, prefer `gap` on the parent's auto-layout over per-child `margin`. Pen's `gap` eliminates the margin-collapse and double-spacing failures that surface when adjacent elements both claim their own margins.
 
 ## Spatial rhythm
 
@@ -165,11 +165,11 @@ For very wide viewports (1920+), the design should NOT keep stretching. Either:
 
 Mouse pointers have pixel precision; fingers don't. A 24px button works on desktop and reads as broken on mobile. The 44x44px floor from [accessibility.md](accessibility.md) applies wherever touch is plausible.
 
-The Pencil pattern: keep the visual icon at its natural size and expand the tap target via a sibling frame with `fill: "transparent"`:
+The Pen pattern: keep the visual icon at its natural size and expand the tap target via a sibling frame with `fill: "transparent"`:
 
 ```
 Update("<iconButton>", { width: 24, height: 24 })
-T1=Insert("iconButton", { type: "frame", x: -10, y: -10, width: 44, height: 44, fill: "transparent", role: "button" })
+T1=Insert("iconButton", { type: "frame", x: -10, y: -10, width: 44, height: 44, fill: "transparent", metadata: { type: "interactive", aria: { role: "button" } } })
 ```
 
 Apply at minimum to:
@@ -209,17 +209,17 @@ In addition to the bans in SKILL.md, layout has its own:
 - **Aspect-ratio mismatches in image grids.** Images cropped to fit a uniform grid without thought to subject placement. The grid wins; the images suffer.
 - **Hidden side-effects of CSS grid.** A 12-column grid auto-fitting elements that end up with awkward 5-of-12 widths because no one decided. Pick spans deliberately.
 
-## Pencil-specific
+## Pen-specific
 
 ### Auto-layout vs absolute positioning
-Pencil auto-layout (flex direction `row`/`column` on frames) is the right default for most layouts. Use absolute positioning only when content genuinely floats (popovers, overlays, decorative elements).
+Pen auto-layout (`layout: "horizontal"` or `"vertical"` on frames) is the right default for most layouts. Use absolute positioning only when content genuinely floats (popovers, overlays, decorative elements).
 
-The discipline: every frame has a deliberate `layoutMode`. *"Auto-layout because the children stack"* is a non-decision; *"horizontal auto-layout with 24px gap because columns"* is a decision.
+The discipline: every frame has a deliberate `layout` value. *"Auto-layout because the children stack"* is a non-decision; *"horizontal auto-layout with 24px gap because columns"* is a decision.
 
 ### Padding and gap discipline
 Use the canonical 4/8 multiples (4, 8, 12, 16, 24, 32, 48, 64, 96). When a value doesn't fit (a 7px or 22px gap to make something align), the alignment is fighting the system; usually the fix is upstream.
 
-Padding takes a number, `[h, v]`, or `[t, r, b, l]`. The object form `{ top: N }` is rejected (see [batch-design-grammar.md](batch-design-grammar.md)). Stay consistent with the project's chosen form across the file.
+Padding takes a number, `[vertical, horizontal]`, or `[top, right, bottom, left]`. The object form `{ top: N }` and single-side properties such as `paddingTop` are rejected (see [execute-cheatsheet.md](execute-cheatsheet.md)). Stay consistent with the project's chosen form across the file.
 
 ### Constraints and resizing
 For per-breakpoint frames, each frame has its own layout; constraints are mostly irrelevant. For single fluid frames, set children to `width: "fill_container"` or `width: "fit_content"` thoughtfully. *"Don't bind both width and height to `fill_container` on a child unless the parent's auto-layout direction supports it."*
@@ -227,8 +227,8 @@ For per-breakpoint frames, each frame has its own layout; constraints are mostly
 ### Test under realistic content volume
 A grid that looks rhythmic with three cards in design will look different with thirty. A table that looks airy with five rows will look different with five hundred. Build at least one frame with realistic content volume before declaring the layout done. See [cognitive-load.md](cognitive-load.md) on the populated-state verification rule.
 
-### Use `find_empty_space_on_canvas` for crowded boards
-When the canvas already has multiple top-level frames, call `find_empty_space_on_canvas` before placing a new one. Skipping this on a crowded canvas produces invisible overlaps that look like rendering failures.
+### Use `FindEmptySpace` for crowded boards
+When the canvas already has multiple top-level frames, call `FindEmptySpace` before placing a new one. Skipping this on a crowded canvas produces invisible overlaps that look like rendering failures.
 
-### Snapshot the layout for debugging
-When a screenshot reveals that *"something looks off"* but the issue isn't obvious, call `snapshot_layout({ parentId, maxDepth: 2 })` to read positions, sizes, and gaps as numbers. Often the issue is one rogue padding value that fights the rhythm.
+### Read the layout as numbers for debugging
+When a screenshot reveals that *"something looks off"* but the issue isn't obvious, print positions and sizes with `Get(parentId, (n, c) => Print(n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height, c.problems || ""))` to read gaps and sizes as numbers. Often the issue is one rogue padding value that fights the rhythm.

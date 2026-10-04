@@ -68,7 +68,7 @@ When designing a new screen, the agent:
 
 1. Reads this file first to recall the chosen style + palette + fonts.
 2. Constrains every design choice to those commitments. A Brutalist project doesn't get glassmorphic modals; a Swiss project doesn't get Memphis-style dividers.
-3. References the tokens (`$accent`, `$fontBody`, etc.) via `batch_design`. Never types literal hex or font names directly.
+3. References the tokens (`$accent`, `$fontBody`, etc.) via `execute`. Never types literal hex or font names directly.
 4. Cross-references `references/iteration-patterns.md` § Failure mode: too generic if a design feels off; the rescue may be to commit harder to the chosen style rather than swap it.
 
 If the user asks for a screen that's stylistically incompatible (e.g. a brutalist hero on a Swiss / International project), the agent surfaces the conflict: *'This screen leans brutalist, but the project's chosen style is Swiss / International. Should we (a) keep this screen consistent with the project, (b) make a one-off exception and document it as a deviation, or (c) change the project-wide style?'*

@@ -17,7 +17,7 @@ SKILL.md § Accessibility names five non-negotiable checks (contrast, hit target
 
 ## ARIA roles, names, descriptions
 
-Pencil's `name` and `context` map directly to downstream a11y semantics. The code generator (or the engineer reading the design) uses these to choose ARIA roles and accessible labels.
+Pen's `name` and `context` map directly to downstream a11y semantics. The code generator (or the engineer reading the design) uses these to choose ARIA roles and accessible labels.
 
 **Naming for roles.** Use the component's role, not its appearance:
 
@@ -39,19 +39,19 @@ These names propagate. If you call a component `IconButton`, the code generator 
 
 The downstream engineer reads this and knows to ship a `<button role="link">` or an `<a>` with appropriate keyboard handling — not a `<div>` with an onClick.
 
-**Decorative elements.** Anything purely visual (a divider rectangle, a corner accent) doesn't need a `context`, and downstream should mark it `aria-hidden`. Pencil's `name` defaulting to `Frame` or `Group` is the signal — fix the name *or* leave it bland and the code generator will skip it.
+**Decorative elements.** Anything purely visual (a divider rectangle, a corner accent) doesn't need a `context`, and downstream should mark it `aria-hidden`. Pen's `name` defaulting to `Frame` or `Group` is the signal — fix the name *or* leave it bland and the code generator will skip it.
 
 ## Focus order
 
 Focus order is the order keyboard users tab through interactive elements. Default behavior in code: visual order matches the DOM order. **Your job in design: make sure the visual order someone would expect is the same as the order children are nested in the layer tree.**
 
-Practically, in Pencil:
+Practically, in Pen:
 
 - **Top-to-bottom, left-to-right.** A vertical-layout `frame` produces this naturally. A horizontal-layout `frame` produces left-to-right tab order, which usually matches user expectation.
 - **`layout: "none"` is a focus-order trap.** When children are absolutely positioned, the visual order can diverge from the children-array order. The code generator follows the array, not the eyeballs. Either: lay out with auto-layout, or explicitly state focus order in `context` for downstream to honor.
-- **Skip links.** For pages with substantial chrome (top nav, side nav), include a `SkipToContent` link as the first focusable element, hidden visually until focused, that jumps to `<main>`. Express it in Pencil as a small frame at the top of the page tree with `name: "SkipToContent"` and a `context` saying *"Visually hidden until keyboard-focused; jumps to main content area."*
+- **Skip links.** For pages with substantial chrome (top nav, side nav), include a `SkipToContent` link as the first focusable element, hidden visually until focused, that jumps to `<main>`. Express it in Pen as a small frame at the top of the page tree with `name: "SkipToContent"` and a `context` saying *"Visually hidden until keyboard-focused; jumps to main content area."*
 
-**Modal focus traps.** When a modal opens, focus moves into it and stays trapped until the modal closes. In Pencil, name your modal's first focusable child clearly (`Modal_FirstFocus`) and document the trap in the modal's `context`. The engineer ships the trap; you make sure the design tells them where focus should land first.
+**Modal focus traps.** When a modal opens, focus moves into it and stays trapped until the modal closes. In Pen, name your modal's first focusable child clearly (`Modal_FirstFocus`) and document the trap in the modal's `context`. The engineer ships the trap; you make sure the design tells them where focus should land first.
 
 ## Keyboard navigation
 
@@ -100,20 +100,20 @@ Beyond per-component keyboard semantics, modern apps ship app-wide shortcuts. Th
 | `Esc` | Close current overlay / dismiss / cancel |
 | `g` then `letter` | Navigate (`g h` for home, `g s` for settings; see GitHub, Linear) |
 
-In Pencil, design the keyboard-shortcuts overlay as a component (likely a modal-style panel) with grouped sections, and document each shortcut in the relevant component's `context`: *"Keyboard shortcut: ⌘+K (Mac), Ctrl+K (Windows/Linux). Opens command palette."*
+In Pen, design the keyboard-shortcuts overlay as a component (likely a modal-style panel) with grouped sections, and document each shortcut in the relevant component's `context`: *"Keyboard shortcut: ⌘+K (Mac), Ctrl+K (Windows/Linux). Opens command palette."*
 
 ## Screen reader content
 
-Pencil designs are visual; screen readers consume code. The bridge is what the engineer ships, but design choices push them toward good or bad output.
+Pen designs are visual; screen readers consume code. The bridge is what the engineer ships, but design choices push them toward good or bad output.
 
-**Alt text on `image` fills.** Every image needs an alt text *or* a clear "this is decorative" signal. In Pencil, set `context` on image nodes:
+**Alt text on `image` fills.** Every image needs an alt text *or* a clear "this is decorative" signal. In Pen, set `context` on image nodes:
 
 - For meaningful images: `context: "Photo of the team at the 2026 offsite. Used as a hero on the careers page."`
 - For decorative images: `context: "Decorative — no alt text needed."`
 
 The code generator picks up the latter and emits `alt=""` on the `<img>`.
 
-**Icon buttons.** A button that's only an icon (search, close, menu) needs an accessible name. In Pencil, the icon button's `name` *is* that name: `IconButton_Search`, `IconButton_Close`. The code generator emits `aria-label="Search"` on the button.
+**Icon buttons.** A button that's only an icon (search, close, menu) needs an accessible name. In Pen, the icon button's `name` *is* that name: `IconButton_Search`, `IconButton_Close`. The code generator emits `aria-label="Search"` on the button.
 
 **Live regions for toasts and async announcements.** A toast that appears asynchronously (form saved, error returned) needs to be announced to screen readers. Mark the toast component's `context`: *"Live region. Announces its content when it appears. Polite (not interrupting)."* The engineer ships `aria-live="polite"` on the toast container.
 
@@ -132,13 +132,13 @@ ARIA live regions come in two main flavours. Pick the right one per use case:
 - **Search results updated.** A search input that filters a list as the user types announces the new result count: *"Showing 12 of 89 results"*. Polite, debounced (announce after typing stops, not on every keystroke).
 - **Real-time presence updates.** When a teammate joins or leaves a collaborative surface, announce: *"Sarah joined the document"*. Polite. Critical for screen-reader users in collaborative tools who otherwise have no way to know.
 
-In Pencil, document the live-region pattern in the component's `context`:
+In Pen, document the live-region pattern in the component's `context`:
 
 ```
 "context": "Live region. Announces error count on submit (e.g. '3 fields need attention'). aria-live='polite'. Announce only on submit, not on field-level validation."
 ```
 
-**Headings.** Heading hierarchy matters for screen-reader navigation. In Pencil, you don't author HTML heading levels directly — you author text styles (`$text2xl`, `$text3xl`, etc.). The relationship between visual size and heading level should be consistent and obvious to the engineer:
+**Headings.** Heading hierarchy matters for screen-reader navigation. In Pen, you don't author HTML heading levels directly — you author text styles (`$text2xl`, `$text3xl`, etc.). The relationship between visual size and heading level should be consistent and obvious to the engineer:
 
 - Page title → `<h1>` (typically `$text3xl` or `$text4xl`)
 - Section title → `<h2>` (typically `$text2xl`)
@@ -176,15 +176,15 @@ Modern operating systems expose user preferences to the browser. Designs that re
 - Increase focus-ring weight from 2px to 3px.
 - Surfaces gain a 1px border even when they didn't have one before, so adjacent regions are distinguishable.
 
-In Pencil, the `contrast` theme axis registers automatically once you declare contrast-conditional variable values. You don't declare the axis explicitly — `set_variables` reads the `theme: {...}` entries in your values and creates the axis. Variables carry contrast-conditional values:
+In Pen, the `contrast` theme axis registers automatically once you declare contrast-conditional variable values. You don't declare the axis explicitly — `SetVariables` reads the `theme: {...}` entries in your values and creates the axis. Variables carry contrast-conditional values:
 
-```
-border: { type: "color", value: [
+```js
+SetVariables({ border: { type: "color", value: [
   { value: "#E4E4E7", theme: { mode: "light", contrast: "normal" } },
   { value: "#A1A1AA", theme: { mode: "light", contrast: "more"   } },
   { value: "#27272A", theme: { mode: "dark",  contrast: "normal" } },
   { value: "#71717A", theme: { mode: "dark",  contrast: "more"   } }
-] }
+] } })
 ```
 
 **`prefers-reduced-transparency`.** When set, the user wants opaque surfaces. Designs that lean on translucency (frosted-glass modal backdrops, blurred sticky headers, sheets with semi-transparent fills) need an opaque fallback:
@@ -193,7 +193,7 @@ border: { type: "color", value: [
 - 80% opacity sheets → 100% opacity with a stroke instead.
 - Ghost buttons that rely on translucent fill on hover → solid `$primaryMuted` fill.
 
-Express in Pencil as conditional fills (or as a separate `*_Opaque` variant of components that lean on translucency).
+Express in Pen with fill variables that carry an opaque value for a `transparency` axis (themed values on a variable, selected by `theme` on the frame), or as a separate `*_Opaque` variant of components that lean on translucency.
 
 **`forced-colors` (Windows High Contrast Mode).** A separate accessibility mode where the OS overrides colors entirely — backgrounds, text, links, buttons all become system-defined high-contrast colors. Custom focus rings disappear. Custom button styling collapses. Designs that rely on filled rectangles for borders rather than `border` properties become invisible.
 
@@ -216,7 +216,7 @@ Rules:
 - **Test at 200% zoom.** A web design that holds together at 200% zoom is robust. One that breaks needs more flexible layout.
 - **Mobile dynamic type.** iOS users with the largest Dynamic Type setting see text 200% larger than default. Designs should accommodate this — bottom-anchored CTAs that disappear behind the keyboard at 200% Dynamic Type are a real bug.
 
-In Pencil:
+In Pen:
 
 - Default to `"fit_content"` for text containers' constrained dimension. Pin only when the design genuinely requires a fixed dimension (e.g. a sticky header bar — even then, the text inside should overflow gracefully).
 - For mobile components, sketch a "200% type" variant (literally 200% of the base font sizes) and verify the layout holds.
