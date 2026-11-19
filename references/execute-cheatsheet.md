@@ -40,7 +40,7 @@ Older Pen documentation, older versions of this skill, and many pasted snippets 
 | Effects | `effect`: `{ type: "shadow", shadowType: "inner"/"outer", offset: { x, y }, blur, color }`, `{ type: "blur", radius }`, `{ type: "background_blur", radius }`; single or array. `effect: []` removes effects | `drop_shadow`, `spread` |
 | Icons | `type: "icon"` with `library` (`lucide`, `feather`, `Material Symbols Outlined`/`Rounded`/`Sharp`, `phosphor`), `icon` (name), optional `weight` (100 to 700, libraries that support it), `width`, `height`, `fill` | `icon_font`, `iconFontName`, `iconFontFamily`, `iconName`, `fontSize` on icons |
 | Images | A fill of `type: "image"` on a frame or rectangle. There is no image node type. Create the frame, then call `Generate` | an `image` node |
-| `Generate` | Type first: `Generate("ai", nodeId, prompt)`, `Generate("stock", nodeId, query)`, `Generate("svg", nodeId, prompt)`. Results arrive after the call returns; read `generate.md` first | the older target-first argument order, and the older stock-photo mode name |
+| `Generate` | Type first: `Generate("ai", nodeId, prompt)`, `Generate("stock", nodeId, query)`, `Generate("svg", nodeId, prompt)`; transforms of an existing image: `Generate("vectorize-image", nodeId, imageUrl)`, and `remove-background`/`replace-background`, which return an asset url and write no node. Results arrive after the call returns; read `generate.md` first. Fails when signed out (`get_app_state` → `Account`); a `pencil://deferred-generation/...` url means the image limit was hit, so do not retry | the older target-first argument order, and the older stock-photo mode name |
 | Padding | one number, `[vertical, horizontal]`, or `[top, right, bottom, left]` (numbers or variables). `padding` exists only on frames | `paddingTop` and other single sides, `{ top, left }` objects, padding on text |
 | Layout | `layout`: `none`, `vertical`, `horizontal`. `justifyContent`: `start`, `center`, `end`, `space_between`, `space_around`. `alignItems`: `start`, `center`, `end`. Frames default to `horizontal` and `fit_content`. `gap` is the main-axis gap | `flex`, `row`, `column`, `grid`, `flex_end`, `stretch`, `wrap` |
 | Sizing | number, `"$variable"`, `"fit_content"`, `"fill_container"`, with fallback `"fill_container(320)"` | `"100%"`, `{ sizing: ... }`, `calc(...)`, `vh` |
@@ -50,7 +50,7 @@ Older Pen documentation, older versions of this skill, and many pasted snippets 
 | Component instances | `type: "ref"`, `ref: <id>`, `descendants: { "<childId or unique name>": { ...overrides } }`. An entry with `type` replaces that subtree. Prefer the id returned by `Insert` | setting `id` yourself |
 | Copying with edits | Override nested nodes through `descendants` in the same `Copy` call. Copied nodes get new ids, so later `Update` calls with old ids fail | `Update` on descendants of a fresh copy |
 | Deleting inside an instance | Not possible. Set `enabled: false` on the descendant | `Delete` on instance children |
-| Metadata and notes | `context` (free text for the next reader), `metadata: { type: string, ... }`; `note`, `prompt`, `context` node types for annotations | |
+| Metadata and notes | `context` (free text for the next reader), `metadata: { type: string, ... }`; `note` nodes for annotations, with `content` and `color` only (schema 2.22) | `prompt` and `context` node types, text styling on `note` |
 | Variables | Names without `$`; references with `$`. Define with `SetVariables`; types `color`, `number`, `string`, `boolean`; themed values are `[{ value, theme: { axis: "value" } }]` | bare values without `{ type, value }` |
 | Imports | `imports` exists in the document schema, but `execute` documents no function for it. Attach libraries in the app (Libraries tab) | writing document JSON by hand |
 
@@ -69,7 +69,7 @@ Older Pen documentation, older versions of this skill, and many pasted snippets 
 
 ## Document root hygiene
 
-- Only screens, reusable components, and major containers belong directly under `document`. Never put text, icons, buttons, or decorative shapes there.
+- Only screens, reusable components, major containers, and `browser` nodes belong directly under `document`. A `browser` node may also sit in a top-level frame, never in a nested one. Never put text, icons, buttons, or decorative shapes there.
 - Components go at the top. Screens go below and to the right.
 - Create each screen as a top-level frame with `clip: true` and `placeholder: true` while you work. Clear `placeholder` as soon as that frame is done.
 - To fix a design, update the existing nodes. Do not delete the design and rebuild it.

@@ -1,6 +1,6 @@
 # `@pen.dev/cli` reference (headless use)
 
-The CLI runs the Pen editor engine without a GUI. Use it only when the user asks for headless work or the context is unambiguously headless (CI, scripted batch, bulk export). The installed `pen --help` and `pen interactive --help` are authoritative; this file is a map of the surface as of CLI 0.3.10 (the version this skill release was tested against; see [tested versions](../README.md#tested-versions)). Online docs: <https://docs.pen.dev/for-developers/pen-cli>.
+The CLI runs the Pen editor engine without a GUI. Use it only when the user asks for headless work or the context is unambiguously headless (CI, scripted batch, bulk export). The installed `pen --help` and `pen interactive --help` are authoritative; this file is a map of the surface as of CLI 0.3.16 (the version this skill release was checked against; see [tested versions](../README.md#tested-versions)). Online docs: <https://docs.pen.dev/for-developers/pen-cli>.
 
 Canonical names are the package `@pen.dev/cli` and the command `pen`. The older `@pencil.dev/cli` package and `pencil` command are legacy aliases.
 
@@ -22,7 +22,7 @@ If the user explicitly directs you to the CLI ("run pen with --in and --out"), f
 | Interactive design session | Desktop server | The CLI is invisible and one-shot |
 | CI job, no desktop app | CLI | No GUI available |
 | Batch of files | CLI, one `pen` command per file | `--tasks` currently stops after the first successful task |
-| Bulk export to PNG, JPEG, WEBP, PDF | CLI `--export` | Writes files directly |
+| Bulk export to PNG, JPEG, WEBP, PDF, SVG | CLI `--export` | Writes files directly |
 | "Design this without opening the editor" | CLI | Explicit headless intent |
 | Human in the loop but wants headless | Ask first | The CLI needs credentials and writes elsewhere |
 
@@ -43,7 +43,7 @@ If the user explicitly directs you to the CLI ("run pen with --in and --out"), f
 | `pen codex-login` / `pen codex-logout` | ChatGPT sign-in for `--agent codex` or `gpt-*` models |
 | `pen status` | Show the auth method and account |
 
-Other environment variables from `pen --help`: `PEN_API_BASE`, `PEN_WEB_BASE`, `DEBUG`. Keys belong in the environment or CI secrets, never in files in the repo.
+Other environment variables from `pen --help`: `PEN_API_BASE`, `PEN_WEB_BASE`, `PEN_CURSOR_HTTP1`, `DEBUG`; the README adds provider keys such as `GEMINI_API_KEY` and `XAI_API_KEY` for Pi providers. Keys belong in the environment or CI secrets, never in files in the repo.
 
 ## Agent mode
 
@@ -60,8 +60,9 @@ pen --in input.pen --out output.pen --prompt "Add a pricing section below the he
 | `--prompt`, `-p <text>` | Instruction for the agent |
 | `--prompt-file`, `-f <path>` | Attach an image (png, jpeg, gif, webp) or text file to the prompt. Repeatable. It is not the prompt text |
 | `--library`, `-l <path>` | Import a `.lib.pen` library before the run: a path, a `file://` URI, or a built-in library such as `pencil:shadcn.lib.pen`. Repeatable |
-| `--agent <type>` | `claude` (default), `codex`, or `gemini`, used when `--model` is omitted |
-| `--model`, `-m <id>` | Model id; the agent is inferred. `pen --list-models --agent claude` lists models |
+| `--agent <type>` | `claude` (default), `codex`, or a Pi provider such as `google`, `xai`, `openrouter`, used when `--model` is omitted (`gemini` is no longer listed) |
+| `--model`, `-m <id>` | Model id; the agent is inferred. `--list-models` (for example `pen --list-models --agent claude`) lists models and exits |
+| `--custom`, `-c` | Use a custom Claude model config |
 | `--effort <level>` | Reasoning effort |
 | `--usage <path>` | Write token usage and cost to JSON |
 | `--repo`, `-C <path>` | Local folder used as the agent's working directory |
@@ -69,7 +70,7 @@ pen --in input.pen --out output.pen --prompt "Add a pricing section below the he
 | `--tasks`, `-t <path>` | JSON tasks file `{ "tasks": [ { "in", "out", "prompt" } ] }`. Currently exits after the first successful task, so use one command per task |
 | `--export`, `-e <path>` | Export an image of the result to this file path (not a format name) |
 | `--export-scale <n>` | Scale factor, default 1 |
-| `--export-type <type>` | `png` (default), `jpeg`, `webp`, `pdf` |
+| `--export-type <type>` | `png` (default), `jpeg`, `webp`, `pdf`, `svg` |
 | `--preview-output <path>`, `--enable-preview` | Save a preview PNG after each design change |
 | `--verbose`, `-v`, `--verbose-mcp`, `--max-failed-calls <n>` | Diagnostics and a failure cap |
 

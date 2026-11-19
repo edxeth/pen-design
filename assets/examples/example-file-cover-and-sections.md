@@ -12,7 +12,7 @@ This example shows the agent setting up a fresh `.pen` per the file-architecture
 
 ## Step 1: Read context
 
-Run the runtime entry protocol: list the tools, call `get_app_state()`, then `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`. Say which file you are editing. Code blocks in this walkthrough are `execute` snippets; each call also carries the document's `filePath`.
+Run the runtime entry protocol: list the tools, call `get_app_state()`, then `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`. Say which file you are editing. Code blocks in this walkthrough are `execute` snippets; each call also carries the document's `uri`.
 
 The agent reads `assets/design-system/file-architecture.md` (project's file-architecture commitments), `visual-style.md`, and `tokens.md`. Loads `references/file-architecture.md` (the canonical Cover frame, section regions, hierarchical naming reference).
 

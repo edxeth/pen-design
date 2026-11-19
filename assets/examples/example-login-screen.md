@@ -4,7 +4,7 @@ A worked walkthrough for the prompt:
 
 > *"Design a login screen in pen"*
 
-Assume: the pen.dev desktop app is running with an empty, active `.pen` document, and the user has already attached a `design/system.lib.pen` library (Libraries tab) with `Input`, `ButtonPrimary`, and `LinkText` components. Every code block is an `execute` snippet; each call also carries the document's `filePath`. Component ids below (`"Input"`, `"ButtonPrimary"`, `"LinkText"`) stand for the real ids you read from the inventory.
+Assume: the pen.dev desktop app is running with an empty, active `.pen` document, and the user has already attached a `design/system.lib.pen` library (Libraries tab) with `Input`, `ButtonPrimary`, and `LinkText` components. Every code block is an `execute` snippet; each call also carries the document's `uri`. Component ids below (`"Input"`, `"ButtonPrimary"`, `"LinkText"`) stand for the real ids you read from the inventory.
 
 ---
 

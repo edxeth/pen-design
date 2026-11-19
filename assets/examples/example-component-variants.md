@@ -1,6 +1,6 @@
 # Example: build a complete Button component family with all variants and states
 
-A worked walkthrough of authoring a reusable component family in `.lib.pen`. The user has opened (or created) the library file in the pen.dev desktop app so it is the active document, and the runtime entry protocol has run (tool list, `get_app_state`, `read_skill` for the schema and `execute`). Code blocks are `execute` snippets, and each call also carries the library's `filePath`. The user says:
+A worked walkthrough of authoring a reusable component family in `.lib.pen`. The user has opened (or created) the library file in the pen.dev desktop app so it is the active document, and the runtime entry protocol has run (tool list, `get_app_state`, `read_skill` for the schema and `execute`). Code blocks are `execute` snippets, and each call also carries the library's `uri`. The user says:
 
 > *"Build the Button component for our design system. Cover the variants we need (primary, secondary, destructive, ghost, icon-only) and all the states."*
 

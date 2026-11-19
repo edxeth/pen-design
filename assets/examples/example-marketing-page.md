@@ -16,7 +16,7 @@ The agent loads `assets/design-system/visual-style.md`, `design-system/tokens.md
 
 It also opens four headings inside `layout-patterns.md`: Hero variations for the top of the page, Pricing tables for the middle, plus Testimonial layouts and Footer architectures lower down. Each section of the page will pick deliberately from those menus.
 
-**In Pen:** the runtime entry protocol (tool list, `get_app_state`, `read_skill`) has run; the rest of this step is reading project markdown and the layout reference. Every code block below is an `execute` snippet, and each call also carries the document's `filePath`.
+**In Pen:** the runtime entry protocol (tool list, `get_app_state`, `read_skill`) has run; the rest of this step is reading project markdown and the layout reference. Every code block below is an `execute` snippet, and each call also carries the document's `uri`.
 
 ## Step 2: pick the hero variant
 

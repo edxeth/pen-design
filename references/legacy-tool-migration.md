@@ -11,7 +11,7 @@ Older Pen releases exposed a set of separate tools. The 1.2.x desktop build expo
 | `get_editor_state` | `get_app_state()` for the document, selection, and essentials. `read_skill()` replaces the old "load the schema once" step |
 | `get_guidelines` (guides) | `read_skill({ path: "guide/<name>.md" })`, for example `guide/web-app.md`, `guide/design-system.md` |
 | `get_guidelines` (styles) | `get_style()`, `get_style({ name })`, `get_style({ name, params })` |
-| `batch_design` | `execute({ filePath, input })`. Same function names (`Insert`, `Copy`, `Update`, `Replace`, `Move`, `Delete`), plus plain JavaScript. Single-letter aliases never existed |
+| `batch_design` | `execute({ uri, input })` (`filePath` before 1.2.22). Same function names (`Insert`, `Copy`, `Update`, `Replace`, `Move`, `Delete`), plus plain JavaScript. Single-letter aliases never existed |
 | `batch_get` | `Get(path, options)` or `Get(visitor)` inside `execute`, printed with `Print` |
 | `get_variables` | `Print(GetVariables())` |
 | `set_variables` | `SetVariables({ name: { type, value } })`, merge by default |
@@ -20,12 +20,12 @@ Older Pen releases exposed a set of separate tools. The 1.2.x desktop build expo
 | `find_empty_space_on_canvas` | `FindEmptySpace({ width, height, direction, padding, nodeId })` |
 | `search_all_unique_properties` | A `Get` visitor that collects values, for example every raw hex fill |
 | `replace_all_matching_properties` | A `Get` visitor that calls `Update` on matches |
-| `export_nodes`, `export_html` | `Export(nodeIds, format, outputPath)`; formats include `png`, `jpeg`, `webp`, `pdf`, `html-tailwind`, `html-css` |
+| `export_nodes`, `export_html` | `Export(nodeIds, format, outputPath)`; formats include `png`, `jpeg`, `webp`, `pdf`, `svg`, `html-tailwind`, `html-css` |
 | `open_document` | Never existed on the desktop server. The user opens or creates the file in the app |
 
 ## Behavior differences worth knowing
 
-- **`filePath` is required** on `execute` and `browser`. Older notes said it was ignored and that only one document could be active. Do not rely on either claim. See "Targeting a file" in [`runtime-tools.md`](runtime-tools.md).
+- **The document parameter is required** on `execute` and `browser`: `uri` (a `file://` URI) from 1.2.22, `filePath` before. Older notes said it was ignored and that only one document could be active. Do not rely on either claim. See "Targeting a file" in [`runtime-tools.md`](runtime-tools.md).
 - **Ids are app-generated.** Never set `id` on new nodes.
 - **Each `execute` call has its own scope.** Older notes said unkeyworded assignment keeps values between calls. That did not hold on desktop 1.2.15 through a normal client, so rebind ids from the previous response in every call.
 - **Failed snippets are patched, not resent.** Use `editId` + `edits`.

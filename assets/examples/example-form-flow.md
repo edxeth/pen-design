@@ -4,7 +4,7 @@ A worked walkthrough of the seven-step workflow for the prompt:
 
 > *"Design a signup flow with email + password, then email verification, then a welcome confirmation page."*
 
-Assume: the pen.dev desktop app is running with an empty active `.pen`, and the user has attached the project's `design/system.lib.pen` library (Libraries tab), which includes `Input`, `ButtonPrimary`, `LinkText`, `Checkbox`. Code blocks are `execute` snippets; each call also carries the document's `filePath`. Library component ids and descendant keys are placeholders for what you read from the inventory.
+Assume: the pen.dev desktop app is running with an empty active `.pen`, and the user has attached the project's `design/system.lib.pen` library (Libraries tab), which includes `Input`, `ButtonPrimary`, `LinkText`, `Checkbox`. Code blocks are `execute` snippets; each call also carries the document's `uri`. Library component ids and descendant keys are placeholders for what you read from the inventory.
 
 ---
 

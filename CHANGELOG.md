@@ -4,6 +4,19 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-11-19
+
+### Changed
+
+- Baseline moved to pen.dev desktop 1.2.23 and `@pen.dev/cli` 0.3.16, checked by static inspection of the installed app and the CLI tarball plus a live `get_app_state`, `save`, and `execute` schema check; see `README.md` for what was not verified.
+- The document parameter is `uri` (a `file://` URI) on `execute`, `browser`, `spawn_agents`, and `save` from desktop 1.2.22 (was `filePath`). `SKILL.md`, the references, every worked example, and the evals now say `uri`.
+- Entry protocol: call `start_task` first when the live tool list shows it (present in 1.2.23 according to the bundled tool schema, not confirmed live). The tool table adds `start_task`, `save` (hidden with `-disable_save_tool`), the `execute` `description` label, and `import_website` as host-dependent.
+- No document open: asking the user stays the default; an agent with desktop-control tools and the user's permission may create a document itself with New > New File. Records the 1.2.23 error text.
+- Schema 2.22: `prompt` and `context` node types are gone and `note` has only `content` and `color`; `browser` nodes may sit under `document` or a top-level frame. The snippet checker's `note` property list follows the schema.
+- `execute` API: `Export` adds `svg` and `ExportOptions`; `Generate` adds the `vectorize-image`, `remove-background`, and `replace-background` transforms, fails when signed out, and returns `pencil://deferred-generation/...` urls at the image limit.
+- Runtime guide list matches the 1.2.23 bundle (`code-website.md`, `competitive-research.md`, `recruiting-profiles.md`, `sitemap.md`, `travel-plan.md`, `guide/make-website-responsive.md`, `guide/add-stacked-animations.md`, `guide/whiteboard-example.md`).
+- `references/pen-cli.md`: `--agent` takes `claude`, `codex`, or a Pi provider (`google`, `xai`, `openrouter`) instead of `gemini`; `--export-type` adds `svg`; adds `--custom`, `PEN_CURSOR_HTTP1`, and provider API keys. `references/clients.md` lists `-disable_save_tool` and notes that the app can register a `pencil` server entry itself.
+
 ## [2.0.0] - 2026-10-04
 
 ### Renamed

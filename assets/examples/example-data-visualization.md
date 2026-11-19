@@ -12,7 +12,7 @@ This example shows the agent picking the right chart per data shape, applying a 
 
 ## Step 1: Read context
 
-Run the runtime entry protocol (tool list, `get_app_state`, `read_skill` for the schema and `execute`). Code blocks are `execute` snippets; each call also carries the document's `filePath`; library ids and descendant keys are placeholders for what the inventory returns. Then inventory components and tokens:
+Run the runtime entry protocol (tool list, `get_app_state`, `read_skill` for the schema and `execute`). Code blocks are `execute` snippets; each call also carries the document's `uri`; library ids and descendant keys are placeholders for what the inventory returns. Then inventory components and tokens:
 
 ```js
 Get(n => n.reusable && Print(n.id, n.name))

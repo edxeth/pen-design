@@ -6,7 +6,7 @@ User says:
 
 A `.pen` file is already open in the pen.dev desktop app. It is not yet known whether the library is attached to it.
 
-The code blocks are `execute` snippets; every call also carries the document's `filePath`. Libraries are attached in the app, not through `execute`: there is no documented function for editing a document's `imports`, and `.pen` files are encrypted, so they must never be edited by hand. This example shows the workflow that follows from that.
+The code blocks are `execute` snippets; every call also carries the document's `uri`. Libraries are attached in the app, not through `execute`: there is no documented function for editing a document's `imports`, and `.pen` files are encrypted, so they must never be edited by hand. This example shows the workflow that follows from that.
 
 ---
 

@@ -20,18 +20,20 @@ The agent needs the pen.dev desktop app running and its MCP server registered as
 
 This is the one place that records which software versions this skill release was tested against. Other documents link here instead of repeating it.
 
-**Skill v2.0.0 baseline**
+**Skill v2.1.0 baseline**
 
-| Component | Tested version | What was verified |
+| Component | Baseline version | What was verified |
 |-----------|----------------|-------------------|
-| pen.dev desktop app | [1.2.15](https://github.com/highagency/pen-desktop-releases/releases/tag/v1.2.15) | Live MCP use of the real Linux x86_64 build: tool list, `get_app_state`, `read_skill`, and `execute`. |
-| `@pen.dev/cli` (optional) | [0.3.10](https://www.npmjs.com/package/@pen.dev/cli/v/0.3.10) | `pen version`, `--help`, and the online docs were checked against `references/pen-cli.md`. Headless generation was **not** run. |
+| pen.dev desktop app | [1.2.23](https://github.com/highagency/pen-desktop-releases/releases/tag/v1.2.23) | Static inspection of the installed Linux x86_64 build: the bundled runtime docs (`out/skills/pen-dev`), the tool schemas in `app.asar`, the server binary's strings and `-help`. Live, with the running app: `get_app_state`, and the schemas of `save` and `execute`. `start_task` was **not** called live, no design run was made, and the `execute` behavior notes in `references/runtime-tools.md` that cite 1.2.15 were not re-tested. |
+| `@pen.dev/cli` (optional) | [0.3.16](https://www.npmjs.com/package/@pen.dev/cli/v/0.3.16) | Static inspection of the npm tarball: README, the built-in `--help` and `pen interactive --help` text, and the bundled runtime docs (identical to the desktop app's). The CLI was not run; headless generation was **not** run. |
+
+The v2.0.0 baseline was a live MCP run on desktop 1.2.15 (tool list, `get_app_state`, `read_skill`, `execute`) and CLI 0.3.10.
 The CLI requires Node.js 22.19 or newer; the local checks used Node.js 26.0.0. This is a runtime requirement, not a claim that every supported Node version was tested. The default desktop MCP workflow needs neither Node.js nor the CLI package.
 
 Platform coverage:
 
 - The MCP server resolver supports Linux and macOS. Linux x86_64 was run against a real install. Linux aarch64 and macOS (arm64, x86_64) are covered by filesystem fixtures only. No real macOS machine was used.
-- The visual agent evals in `evals/` were not run in full for this release.
+- The visual agent evals in `evals/` were not run for this release.
 
 This table is a tested baseline, not a promise about other versions. Other versions may work. The skill reads the live tool list and runtime docs on every task, so small differences should show up as discovery results rather than silent failures. The skill never installs, upgrades, or downgrades Pen or the CLI by itself.
 
@@ -41,7 +43,7 @@ This table is a tested baseline, not a promise about other versions. Other versi
 - CLI: `pen version`.
 - Runtime contract: `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })` return the documentation of the version you are connected to. Use those docs to inspect the installed API, and reconcile them with the observed-behavior notes in `references/runtime-tools.md`.
 
-**Known older-version mismatch:** Desktop 1.2.1 exposed the legacy nine-tool API, not the API used by this release. Use the tested desktop baseline for a reproducible v2.0.0 setup. A different 1.2.x version is not automatically compatible. The old `@pencil.dev/cli` package is deprecated; the optional CLI baseline uses `@pen.dev/cli`.
+**Known older-version mismatch:** Desktop 1.2.1 exposed the legacy nine-tool API, not the API used by this release. Use the desktop baseline above for a reproducible v2.1.0 setup. A different 1.2.x version is not automatically compatible. The old `@pencil.dev/cli` package is deprecated; the optional CLI baseline uses `@pen.dev/cli`.
 
 **If your versions differ from the baseline**
 

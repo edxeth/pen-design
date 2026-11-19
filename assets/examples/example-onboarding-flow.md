@@ -12,7 +12,7 @@ This example shows the agent designing a multi-step onboarding flow with progres
 
 ## Step 1: Read context
 
-Run the runtime entry protocol (tool list, `get_app_state`, `read_skill` for the schema and `execute`), and inventory the library. Code blocks are `execute` snippets; each call also carries the document's `filePath`; library ids and descendant keys are placeholders for what the inventory returns.
+Run the runtime entry protocol (tool list, `get_app_state`, `read_skill` for the schema and `execute`), and inventory the library. Code blocks are `execute` snippets; each call also carries the document's `uri`; library ids and descendant keys are placeholders for what the inventory returns.
 
 ```text
 get_app_state()

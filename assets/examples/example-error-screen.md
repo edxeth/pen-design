@@ -4,7 +4,7 @@ A worked walkthrough of the seven-step workflow for the prompt:
 
 > *"Design a 404 page and an offline screen for our web app."*
 
-Assume: the pen.dev desktop app is running, a `.pen` is already open with a populated canvas, and a `design/system.lib.pen` library is attached with `ButtonPrimary` and `LinkText` but no dedicated `ErrorBlock` component yet. Code blocks are `execute` snippets; each call also carries the document's `filePath`.
+Assume: the pen.dev desktop app is running, a `.pen` is already open with a populated canvas, and a `design/system.lib.pen` library is attached with `ButtonPrimary` and `LinkText` but no dedicated `ErrorBlock` component yet. Code blocks are `execute` snippets; each call also carries the document's `uri`.
 
 ---
 

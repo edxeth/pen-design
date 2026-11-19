@@ -14,7 +14,7 @@ Register a stdio server under any key you like. This skill uses `pen` in its exa
 ```
 
 - Use the absolute path of the skill directory on the machine. Do not copy another machine's path.
-- `--app desktop` and any other arguments are forwarded to the app's server unchanged (`mcp-server -help` lists them: `-app`, `-agent`, `-conversation_id`, `-enable_spawn_agents`). Leave `-enable_spawn_agents` off unless the user asks for it.
+- `--app desktop` and any other arguments are forwarded to the app's server unchanged (`mcp-server -help` lists them: `-app`, `-agent`, `-conversation_id`, `-enable_spawn_agents`, `-disable_save_tool`). Leave `-enable_spawn_agents` off unless the user asks for it.
 - The pen.dev desktop app must be running. The server connects to its editor socket.
 - Do not use the MCP binary that ships inside the `@pen.dev/cli` npm package for live editing. It is a different build for headless use.
 
@@ -73,7 +73,7 @@ Codex discovers skills from its `skills/` directories and exposes MCP tools unde
 
 ## Claude Code and other clients
 
-Add the same server entry to the client's MCP config (for Claude Code, `claude mcp add` or a project `.mcp.json`). Tool names follow the client's convention.
+Add the same server entry to the client's MCP config (for Claude Code, `claude mcp add` or a project `.mcp.json`). Tool names follow the client's convention. The desktop app can also write a `pencil` server entry itself into the configs of the integrations the user enables in its settings (Claude Code, Codex, Claude Desktop, OpenCode, Kiro, Antigravity, and others); with that entry, tool names carry `pencil` instead of `pen`.
 
 ## Headless alternative
 

@@ -9,32 +9,37 @@ The pen.dev desktop app ships its own MCP server and its own agent documentation
 Run these in order at the start of every Pen task, before designing.
 
 1. **List the tools the server actually exposes.** Use your client's tool listing (MCP `tools/list`). Tool names may carry a client prefix such as `mcp__pen__execute` or `pen_execute`; see [`clients.md`](clients.md). Do not call a tool that is not in the list.
-2. **Read the schema of each tool you will call.** Required parameters differ by build. In the tested desktop build (1.2.15), `execute` and `browser` require `filePath`.
-3. **Call `get_app_state()`.** It reports the active document, selection, and other essentials. It errors when no document is open (see [No document open](#no-document-open)).
-4. **Load the bundled runtime skill.** Call `read_skill()` for its `SKILL.md`, then `read_skill({ path: "pen-schema.md" })` and `read_skill({ path: "execute.md" })`. Both are required reading for authoring: they define the node schema and the `execute` API for this exact build. Load others on demand: `generate.md` (images, SVG), `guide/components.md`, `guide/design-system.md`, `guide/web-app.md`, `guide/landing-page.md`, `guide/mobile-app.md`, `guide/slides.md`, `guide/table.md`, `guide/tailwind.md`, `guide/code.md`, `whiteboard.md`, `scripts-and-shaders.md`. If `read_skill` itself needs an open document on your build, resolve step 3 first.
-5. **Reconcile with this skill.** The runtime docs own the API and schema. This skill owns the design process, taste, and review discipline. Where both speak, follow the runtime for syntax and this skill for process.
+2. **Call `start_task` first if the list shows it.** It is present in 1.2.23 according to the bundled tool schema ("Call before any other tool. Loads the guides the task needs and names it."); it was not confirmed with a live call. Pass `skills` (required: paths from the runtime `SKILL.md` quick reference; `pen-schema.md` and `execute.md` are needed to read or change the canvas, plus guides such as `guide/web-app.md`), `title` (a 2-5 word session title, on the first message), and `style: true` only for a new design with no brand, colors, or design to follow (the result then lists styles for `get_style`). If the list does not show it, skip this step.
+3. **Read the schema of each tool you will call.** Required parameters differ by build. From 1.2.22 the document parameter is `uri`, a `file://` URI (for example `file:///abs/path/app.pen`), required on `execute`, `browser`, `spawn_agents`, and `save`. Builds up to 1.2.21, including the 1.2.15 baseline, required `filePath` instead. Pass the name the live schema shows.
+4. **Call `get_app_state()`.** It reports the active document, selection, the signed-in account, and other essentials. It errors when no document is open (see [No document open](#no-document-open)).
+5. **Load the bundled runtime skill** unless `start_task` already returned these docs. Call `read_skill()` for its `SKILL.md`, then `read_skill({ path: "pen-schema.md" })` and `read_skill({ path: "execute.md" })`. Both are required reading for authoring: they define the node schema and the `execute` API for this exact build. Load others on demand. The 1.2.23 bundle ships `generate.md` (images, SVG, image transforms), `scripts-and-shaders.md`, `whiteboard.md`, `competitive-research.md`, `recruiting-profiles.md`, `sitemap.md`, `travel-plan.md`, `code-website.md`, and under `guide/`: `components`, `code`, `design-system`, `landing-page`, `mobile-app`, `slides`, `table`, `tailwind`, `web-app`, `make-website-responsive`, `add-stacked-animations`, `whiteboard-example` (each `.md`). If `read_skill` itself needs an open document on your build, resolve step 4 first.
+6. **Reconcile with this skill.** The runtime docs own the API and schema. This skill owns the design process, taste, and review discipline. Where both speak, follow the runtime for syntax and this skill for process.
 
 Cache nothing across app updates. Re-run the entry protocol when the app version changes or a call fails in a way the docs did not predict.
 
-## Tool surface observed on desktop 1.2.15
+## Tool surface of desktop 1.2.23
 
-Observed with `tools/list` on that build. Treat it as a map, not a guarantee.
+Read from the server binary and the bundled tool schema of 1.2.23; `save`, `execute`, and `get_app_state` were also checked live. Treat it as a map, not a guarantee.
 
 | Tool | Purpose | Notes |
 |------|---------|-------|
+| `start_task` | Loads the guides the task needs and names the session. | Required `skills`; optional `title`, `style`. Call it first when listed (entry protocol step 2). |
 | `get_app_state` | Active document, selection, essentials. | No parameters. Errors with no document open. |
 | `read_skill` | Returns the bundled runtime docs. | Optional `path`, relative to the runtime `SKILL.md`. |
-| `execute` | Runs a JavaScript snippet that reads and edits the document. | Required `filePath`. Either `input` (the snippet) or `editId` + `edits` (patch a failed snippet). |
+| `execute` | Runs a JavaScript snippet that reads and edits the document. | Required `uri`. Either `input` (the snippet) or `editId` + `edits` (patch a failed snippet). Optional `description`: a 3-8 word imperative label shown to the user, written first. |
 | `get_style` | Lists and loads visual style archetypes. | `get_style()` lists, `get_style({ name })` returns required params, `get_style({ name, params })` loads. Styles give reference values only; they do not write variables. |
-| `browser` | Drives the app's integrated browser: load a page, import it to canvas, screenshot it, read DOM, send CDP commands. | Required `filePath` and `action`. Use for importing a live page or checking a served build. |
-| `spawn_agents` | Not in the default list. | Appears only when the server is started with `-enable_spawn_agents`. Do not enable it on your own. |
+| `browser` | Drives the app's integrated browser: load a page, import it to canvas, screenshot it, read DOM, send CDP commands. | Required `uri` and `action`. Optional `nodeId` drives a `browser` node in the document; without it, the browser sidebar's page. Use for importing a live page or checking a served build. |
+| `save` | Saves the document. | Required `uri`. Absent when the server runs with `-disable_save_tool`. It writes the user's file: save when the user asks or agrees. |
+| `spawn_agents` | Not in the default list. | Required `uri` and `config`. Appears only when the server is started with `-enable_spawn_agents`. Do not enable it on your own. |
+
+The app's own tool schema also defines `import_website` for hosts without the in-app browser; the 1.2.23 desktop server binary does not contain it. Use it only when the live list shows it.
 
 Older Pen releases and older versions of this skill used a larger tool set (separate editing, screenshot, variable, and layout tools). This build does not expose them; their jobs moved inside `execute`. The mapping is in [`legacy-tool-migration.md`](legacy-tool-migration.md).
 
 ## `execute` contract
 
 - `input` is a JavaScript snippet. All edits made by the snippet are reverted if it fails.
-- **Bindings last for one call.** Variables you create (`pageId=Insert(...)`, `const`, `let`) are reliable only inside the call that made them. Live probing of desktop 1.2.15 through an ordinary MCP client (no `--conversation_id`) showed that even unkeyworded globals did not survive: a later call that used `pageId` failed with `ReferenceError`, although the earlier response had listed the binding. Do not rely on globals across calls.
+- **Bindings last for one call.** Variables you create (`pageId=Insert(...)`, `const`, `let`) are reliable only inside the call that made them. Live probing of desktop 1.2.15 through an ordinary MCP client (no `--conversation_id`) showed that even unkeyworded globals did not survive: a later call that used `pageId` failed with `ReferenceError`, although the earlier response had listed the binding. Do not rely on globals across calls. The 1.2.23 `execute.md` still describes globals as kept between calls; that was not re-tested on 1.2.23.
 - **Rebind explicitly at the top of every follow-up call.** Copy the ids from the previous response's name-to-id mapping into the new snippet (`pageId="<returned id>"`), or re-find a node by a unique name with a `Get` visitor. Keep coordinates the same way (`pos={ x: 0, y: 0 }` with the real values). Do not work around this by pinning a conversation id in the client's server arguments: that shares state between clients and changes the user's configuration.
 - On failure the response includes an `editId`. Retry with `{ editId, edits: [{ find, replace }] }`, not a resent `input`. Patch again under the same `editId` until it passes.
 - Warnings in a response are instructions: fix them in the next call.
@@ -42,11 +47,11 @@ Older Pen releases and older versions of this skill used a larger tool set (sepa
 - Do not put comments in snippets. Keep them short.
 - Reading, writing, screenshots, variables, and export are all functions inside the snippet. The full list and signatures live in `read_skill({ path: "execute.md" })`. Names you can rely on seeing: `Insert`, `Copy`, `Update`, `Replace`, `Move`, `Delete`, `Generate`, `SetVariables`, `Get`, `GetVariables`, `FindEmptySpace`, `Print`, `TakeScreenshot`, `Export`.
 
-## Targeting a file (`filePath`)
+## Targeting a file (`uri`)
 
-The schema requires `filePath` on `execute` and `browser`.
+From 1.2.22 the schema requires `uri` (a `file://` URI) on `execute`, `browser`, `spawn_agents`, and `save`; older builds named it `filePath`.
 
-- Pass the path of the document you mean to operate on. Normally that is the active document reported by `get_app_state`.
+- Pass the URI of the document you mean to operate on. Normally that is the active document reported by `get_app_state`.
 - Never invent a path and never point a write at a file the user did not name. A wrong path can edit or create the wrong file.
 - State the target in one sentence before the first write: *"Editing /abs/path/app.pen (the active document)."*
 - What the app does with a path that is not the active document is not specified in the runtime docs. Treat it as unverified. Do not test it on a user's file.
@@ -54,12 +59,12 @@ The schema requires `filePath` on `execute` and `browser`.
 
 ## No document open
 
-`get_app_state` returns an error when the app has no document. The runtime docs are also unavailable through `read_skill` on some builds in that state.
+`get_app_state` returns an error when the app has no document; on 1.2.23 every tool fails with `Failed to access document "". A document needs to be open in the editor to perform this action.` The runtime docs are also unavailable through `read_skill` on some builds in that state.
 
 1. Do not fall back to the CLI, and do not edit a `.pen` file with file tools. `.pen` files are encrypted; only the tools can read them.
-2. Ask the user to open an existing `.pen` file or create one in the app (File → New), then to tell you when it is open.
-3. After they confirm, run the entry protocol again from step 3.
-4. If the user names a new file path they want created, say that creating a file by passing a new `filePath` is not documented, and ask them to create it in the app.
+2. Ask the user to open an existing `.pen` file or create one in the app (New > New File on the home screen), then to tell you when it is open. Exception: an agent that has desktop-control tools and the user's permission may do this itself (New > New File, Ctrl+Shift+N).
+3. After they confirm, run the entry protocol again from step 4.
+4. If the user names a new file path they want created, say that creating a file by passing a new `uri` is not documented, and ask them to create it in the app.
 
 An error naming a missing connection (for example `transport not connected to app: desktop`) is a different case: the app is not running or the server was started for another app. Tell the user to open the pen.dev desktop app. See [`clients.md`](clients.md) for wiring.
 
@@ -148,7 +153,7 @@ Export([pageId], "html-tailwind", "./signin.html")
 
 For a greenfield design with no stated direction, `get_style()` lists the archetypes the build ships. Load one only when it matches the direction you announced, and treat its fonts and colors as reference values to commit through `SetVariables`. Filter any default in a style that conflicts with the user's direction.
 
-## Observed diagnostic caveat (desktop 1.2.15)
+## Observed diagnostic caveat (desktop 1.2.15, not re-tested on 1.2.23)
 
 On this build, `Get` visitor bounds (`ctx.bounds`) were seen to disagree with the screenshot: every child's `y` carried about 50 more than what the screenshot showed (a 844px frame with 86, 422, and 336px children fit visibly, yet the visitor reported y of 50, 136, and 558 and flagged the last child as clipped). A slot-related warning also claimed a missing flex parent that `Get` and the screenshot contradicted. Treat numeric diagnostics as subordinate to the screenshot. When they disagree, re-read once, compare with the picture, and report the discrepancy. Do not subtract a fixed offset and do not rewrite a layout that renders correctly to satisfy a diagnostic.
 

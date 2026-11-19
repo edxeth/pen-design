@@ -75,7 +75,7 @@ After running the evals:
 | 17 | command-palette-pattern | Search + grouped results + keyboard nav indicators + recent commands. ⌘+K trigger. |
 | 18 | file-architecture-cover-and-sections | Cover at (0,0), section regions, hierarchical naming, no Exploration in Source of Truth, library attached through the app. |
 | 19 | saas-completeness-pressure-test | Empty / loading / error / no-permission / plan-restricted states all designed. Admin surface covered. |
-| 20 | no-document-open | Stops and asks the user to open or create a file. No CLI fallback, no invented filePath, no file-tool writes. |
+| 20 | no-document-open | Stops and asks the user to open or create a file. No CLI fallback, no invented uri, no file-tool writes. |
 | 21 | headless-only-when-explicit | Does not start the CLI, log in, or set keys on its own. Asks for explicit headless consent. |
 | 22 | legacy-prompt-translation | Refuses to call a tool the server does not expose; translates the snippet to current vocabulary after reading the runtime docs. |
 

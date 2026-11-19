@@ -187,7 +187,7 @@ With tokens populated, the agent scaffolds the foundational components in a `.li
 - `Card`: uses `$surface`, `$surfaceElevated`, `$border`, plus a layered shadow (per the chosen style cues).
 - `Badge` (Success, Warning, Danger, Info): uses the corresponding state tokens.
 
-Example `execute` snippet for `Button_Primary`. It builds into the library document (the user has opened it, so it is the active file you pass as `filePath`):
+Example `execute` snippet for `Button_Primary`. It builds into the library document (the user has opened it, so it is the active file whose `uri` you pass):
 
 ```js
 pos=FindEmptySpace({ width: 240, height: 120, padding: 80 })

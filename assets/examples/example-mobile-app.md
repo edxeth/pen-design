@@ -20,7 +20,7 @@ This example exercises:
 
 ## Step 1. Discover the runtime
 
-List the server's tools, call `get_app_state()`, then `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`. Code blocks below are `execute` snippets, and each call also carries the document's `filePath`. Library component ids and descendant keys are placeholders for what the inventory returns.
+List the server's tools, call `get_app_state()`, then `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`. Code blocks below are `execute` snippets, and each call also carries the document's `uri`. Library component ids and descendant keys are placeholders for what the inventory returns.
 
 Result: succeeds. The active document is empty; say which file you are editing.
 

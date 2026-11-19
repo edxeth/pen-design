@@ -159,7 +159,7 @@ To audit what tokens exist in the current document or an imported library:
 Print(GetVariables())
 ```
 
-The returned set is what consumers can reference via `$variableName`. To read a library file's own variables, target that library with `filePath` only if the user has opened it and `get_app_state` reports it as the active document. If the library is missing a semantic role you need, ask the user before adding it with `SetVariables` against the library, because every consumer inherits the change.
+The returned set is what consumers can reference via `$variableName`. To read a library file's own variables, target that library with its `uri` only if the user has opened it and `get_app_state` reports it as the active document. If the library is missing a semantic role you need, ask the user before adding it with `SetVariables` against the library, because every consumer inherits the change.
 
 ### Verify after extraction with the screenshot loop
 The screenshot loop catches whether the extracted component matches the visual of the originals. Replace instances in small batches (3–5 at a time), screenshot the affected region, confirm the visual is unchanged. Bulk-replacing all instances at once and screenshotting only the final result hides the case where one instance was subtly different and the extraction lost it.

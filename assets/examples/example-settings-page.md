@@ -12,7 +12,7 @@ Four sections sit on the boundary between tabs and a sidebar. The project's main
 
 ## Step 1. Read context
 
-Discover the runtime (list the tools, `get_app_state()`, then `read_skill()`, `read_skill({ path: "pen-schema.md" })`, `read_skill({ path: "execute.md" })`) and read the design-system commitments that affect this surface. Code blocks below are `execute` snippets, and each call also carries the document's `filePath`. Library component ids, descendant keys, and theme axes are placeholders: read each real component with `Print(Get(id, { depth: 4 }))` and use its actual keys.
+Discover the runtime (list the tools, `get_app_state()`, then `read_skill()`, `read_skill({ path: "pen-schema.md" })`, `read_skill({ path: "execute.md" })`) and read the design-system commitments that affect this surface. Code blocks below are `execute` snippets, and each call also carries the document's `uri`. Library component ids, descendant keys, and theme axes are placeholders: read each real component with `Print(Get(id, { depth: 4 }))` and use its actual keys.
 
 Then read the project files. They tell the agent what's already been decided so it doesn't redecide:
 

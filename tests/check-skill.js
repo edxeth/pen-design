@@ -41,7 +41,7 @@ const ALLOWED = {
   text: [...COMMON, ...GRAPHICS, ...TEXTSTYLE, 'content', 'textGrowth'],
   icon: [...COMMON, 'effect', 'fill', 'library', 'icon', 'weight'],
   group: [...COMMON, 'effect'],
-  note: [...COMMON, ...TEXTSTYLE, 'content'],
+  note: [...COMMON, 'content', 'color'],
 };
 const UNION = new Set(Object.values(ALLOWED).flat().concat(['placeholder', 'model', 'url', 'deviceId', 'zoom', 'scriptUri', 'inputs', 'ref', 'descendants']));
 

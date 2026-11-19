@@ -4,7 +4,7 @@
 
 This example walks through the full cycle: discover → inspect → understand → instantiate in three ways → set a state. Reference `references/component-anatomy.md` for the rules behind each step.
 
-Code blocks are `execute` snippets (each call also carries the document's `filePath`). Component ids such as `CardPrimary` are readable placeholders: real ids are random strings that the app generates, so copy them from the inventory output and keep them in variables.
+Code blocks are `execute` snippets (each call also carries the document's `uri`). Component ids such as `CardPrimary` are readable placeholders: real ids are random strings that the app generates, so copy them from the inventory output and keep them in variables.
 
 ---
 
