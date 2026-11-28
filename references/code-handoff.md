@@ -17,7 +17,7 @@ For a website or web app, `read_skill({ path: "code-website.md" })`. For anythin
   - its copy, its icons (`library` and name), and its image fills;
   - the tokens with `GetVariables()`, with their theme axes;
   - the reusable components it uses and every instance (`ref` with its `descendants` overrides), counted per component;
-  - the states the file draws: `variants` nodes and the `variant` each `ref` selects, sibling state frames (`Button_Hover`), values of a `state` theme axis, and per-breakpoint frames;
+  - the states the file draws: `variants` nodes (their axes in `reusable`, each variant's axis values) and the `variant` each `ref` selects, sibling state frames (`Button_Hover`), values of a `state` theme axis, and per-breakpoint frames. `Get` on an instance returns the `ref` and its `variant`; pass `resolveInstances: true` to read the variant it resolves to;
   - `context`, `metadata`, and `note` nodes.
 - `Export` each frame as a PNG for the comparison, at scale 1 so one image pixel is one design pixel: `Export([frameId], "png", "<directory>", { scale: 1 })`. It writes `<nodeId>.png` into that directory: a scratch folder outside the project, unless the user names one. Export the image assets the frames use at the scale the project needs (Pen's default is 2), and copy the ones the build uses into the project's asset folder.
 - An `html-tailwind` or `html-css` export may be read as a reference for exact values. Never ship it, and never paste it into the project.
@@ -48,7 +48,7 @@ For a website or web app, `read_skill({ path: "code-website.md" })`. For anythin
 ## 4. Compare the render with the export
 
 - Render the page at each frame's width, take a screenshot, and compare it with that frame's exported PNG element by element: position, size, spacing, type, colour, radius, icons, and copy.
-- In the desktop app, the `browser` preview nodes from `code-website.md` can do this; elsewhere, use the project's browser tooling.
+- In the desktop app, the `browser` preview nodes from `code-website.md` can do this; elsewhere, use the project's browser tooling. A preview's `url` may be relative to the `.pen` document (`./dist/index.html` for a static build next to it): the app resolves it against the document's folder (desktop 1.2.24 and later).
 - With no browser available, say that the comparison is unverified.
 
 ## 5. Report

@@ -1,6 +1,6 @@
 # `@pen.dev/cli` reference (headless use)
 
-The CLI runs the Pen editor engine without a GUI. Use it only when the user asks for headless work or the context is unambiguously headless (CI, scripted batch, bulk export). The installed `pen --help` and `pen interactive --help` are authoritative; this file is a map of the surface as of CLI 0.3.16 (the version this skill release was checked against; see [tested versions](../README.md#tested-versions)). Online docs: <https://docs.pen.dev/for-developers/pen-cli>.
+The CLI runs the Pen editor engine without a GUI. Use it only when the user asks for headless work or the context is unambiguously headless (CI, scripted batch, bulk export). The installed `pen --help` and `pen interactive --help` are authoritative; this file is a map of the surface as of CLI 0.3.19 (the version this skill release was checked against; see [tested versions](../README.md#tested-versions)). Online docs: <https://docs.pen.dev/for-developers/pen-cli>.
 
 Canonical names are the package `@pen.dev/cli` and the command `pen`. The older `@pencil.dev/cli` package and `pencil` command are legacy aliases.
 

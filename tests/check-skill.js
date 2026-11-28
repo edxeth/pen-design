@@ -28,22 +28,26 @@ function walk(dir, out) {
 }
 
 // Tool-call lines and placeholder snippets are not execute code.
-const COMMON = ['type', 'name', 'x', 'y', 'width', 'height', 'context', 'reusable', 'theme', 'enabled', 'opacity', 'flipX', 'flipY', 'layoutPosition', 'metadata', 'rotation', 'children'];
-const GRAPHICS = ['fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin', 'strokeAlignment', 'effect'];
+const COMMON = ['type', 'name', 'x', 'y', 'width', 'height', 'context', 'theme', 'enabled', 'opacity', 'flipX', 'flipY', 'layoutPosition', 'metadata', 'rotation', 'children'];
+const GRAPHICS = ['fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin', 'strokeAlignment', 'strokeDash', 'effect'];
 const TEXTSTYLE = ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'fontStyle', 'underline', 'lineHeight', 'textAlign', 'textAlignVertical', 'strikethrough', 'href'];
 const LAYOUT = ['layout', 'gap', 'layoutIncludeStroke', 'padding', 'justifyContent', 'alignItems'];
+// Schema 2.25: `reusable` comes from the Reusable interface, which every type
+// here extends except note; a variants node declares its axes in `reusable`.
+const REUSABLE = ['reusable'];
 const ALLOWED = {
-  frame: [...COMMON, ...GRAPHICS, ...LAYOUT, 'cornerRadius', 'clip', 'placeholder', 'slot'],
-  rectangle: [...COMMON, ...GRAPHICS, 'cornerRadius'],
-  ellipse: [...COMMON, ...GRAPHICS, 'innerRadius', 'startAngle', 'sweepAngle'],
-  polygon: [...COMMON, ...GRAPHICS, 'polygonCount', 'cornerRadius'],
-  path: [...COMMON, ...GRAPHICS, 'fillRule', 'geometry', 'viewBox'],
-  text: [...COMMON, ...GRAPHICS, ...TEXTSTYLE, 'content', 'textGrowth'],
-  icon: [...COMMON, 'effect', 'fill', 'library', 'icon', 'weight'],
-  group: [...COMMON, 'effect'],
+  frame: [...COMMON, ...REUSABLE, ...GRAPHICS, ...LAYOUT, 'cornerRadius', 'clip', 'placeholder', 'slot'],
+  variants: [...COMMON, ...REUSABLE, ...GRAPHICS, ...LAYOUT, 'cornerRadius', 'clip', 'placeholder'],
+  rectangle: [...COMMON, ...REUSABLE, ...GRAPHICS, 'cornerRadius'],
+  ellipse: [...COMMON, ...REUSABLE, ...GRAPHICS, 'innerRadius', 'startAngle', 'sweepAngle'],
+  polygon: [...COMMON, ...REUSABLE, ...GRAPHICS, 'polygonCount', 'cornerRadius'],
+  path: [...COMMON, ...REUSABLE, ...GRAPHICS, 'fillRule', 'geometry', 'viewBox'],
+  text: [...COMMON, ...REUSABLE, ...GRAPHICS, ...TEXTSTYLE, 'content', 'textGrowth'],
+  icon: [...COMMON, ...REUSABLE, 'effect', 'fill', 'library', 'icon', 'weight'],
+  group: [...COMMON, ...REUSABLE, 'effect'],
   note: [...COMMON, 'content', 'color'],
 };
-const UNION = new Set(Object.values(ALLOWED).flat().concat(['placeholder', 'model', 'url', 'deviceId', 'zoom', 'scriptUri', 'inputs', 'ref', 'descendants']));
+const UNION = new Set(Object.values(ALLOWED).flat().concat(['placeholder', 'model', 'url', 'deviceId', 'zoom', 'scriptUri', 'inputs', 'ref', 'descendants', 'variant']));
 
 const isNodeObject = (node) => Boolean(node) && typeof node === 'object' && !Array.isArray(node);
 

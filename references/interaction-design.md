@@ -135,11 +135,11 @@ Each compound state needs a defined visual. Most designs lazily compose by stack
 ## Pen-specific
 
 ### Building states as component variants
-Reusable components in `.lib.pen` should ship with state variants. The structure:
+Reusable components in `.lib.pen` should ship with state variants. In Pen that is one `variants` node with a `state` axis (desktop 1.2.24 and later; syntax in [`execute-cheatsheet.md`](execute-cheatsheet.md#variants)):
 
 ```
-PrimaryButton/
-  Default       (the rest state)
+PrimaryButton (variants, state axis)
+  Default       (the rest state, first value of the axis)
   Hover
   Focus
   Pressed
@@ -147,7 +147,7 @@ PrimaryButton/
   Loading
 ```
 
-Build each as a variant of the same reusable component so consumers can switch states without reauthoring. Use `descendants: { ... }` overrides on `ref` instances when a particular surface needs a state variant.
+Consumers switch states without reauthoring: a `ref` picks one with `variant: { state: "hover" }`, and `Update(id, { variant: { state: "disabled" } })` switches it. Give the same parts the same names in every state so `descendants` overrides carry over. A state that changes only token values can live on a `state` theme axis instead ([`states.md`](states.md#state-authoring-in-pen)).
 
 ### Document state transitions in `context`
 The design file doesn't author the runtime animation, but the `context` string on the component records the intended state behaviour:
@@ -170,4 +170,4 @@ Step 6 of the SKILL.md workflow gates states: each planned state is rendered, no
 If any state is missing, fix it before declaring done. *"States are a hand-off concern"* is the most common excuse and the most common production bug.
 
 ### State design within the screenshot loop
-After building the default state of a component, build at least the hover and focus variants in the same `execute` call. Screenshot the trio. The composition of default-hover-focus reveals whether the states were designed together (they read as a family) or stamped out (each one looks slightly off-key).
+After building the default state of a component, build at least the hover and focus variants in the same `execute` call (the `variants` node and its first variant must land in one call anyway). Screenshot the trio. The composition of default-hover-focus reveals whether the states were designed together (they read as a family) or stamped out (each one looks slightly off-key).

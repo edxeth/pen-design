@@ -186,7 +186,7 @@ Two notes for the user:
 
 ## Final report to user
 
-> *"Done. Three sibling pages at 1440×900 placed side by side. Step 1 is an auth card with email in error state, password, ToS checkbox, Continue CTA, and a dot stepper showing 1-of-3. Step 2 is a verification card with 6 code cells and a Resend link. Step 3 breaks the card pattern: icon, 'You're in.', subtitle, single CTA. No card wrapper on Step 3; that structural break signals completion. All bound to token variables and mode axis. `CodeInput` and validation timing are flagged for follow-up."*
+> *"Done. Three sibling pages at 1440×900 placed side by side: `Signup_Step1_Email`, `Signup_Step2_Verify`, and `Signup_Step3_Welcome`. `Signup_Step1_Email` is an auth card with email in error state, password, ToS checkbox, Continue CTA, and a dot stepper showing 1-of-3. `Signup_Step2_Verify` is a verification card with 6 code cells and a Resend link. `Signup_Step3_Welcome` breaks the card pattern: icon, 'You're in.', subtitle, single CTA. No card wrapper on `Signup_Step3_Welcome`; that structural break signals completion. All bound to token variables and mode axis. `CodeInput` and validation timing are flagged for follow-up."*
 
 ---
 

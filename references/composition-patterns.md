@@ -58,9 +58,9 @@ Each variant is a distinct component, with the props it actually supports and no
 - The component composes into larger structures (a `Composer` made of header, input, footer, submit).
 - A boolean prop is *really* a "which sub-component to render" decision.
 
-**Pen expression.** A component family in `.lib.pen` looks like a parent `Button` component (containing the shared logic and shared variables) and child `reusable: true` components per variant: `Button_Primary`, `Button_Secondary`, `Button_Ghost`, `Button_Destructive`. Each variant's `context` documents what it's for: *"Primary action button. Used at most once per view."*
+**Pen expression.** A component family in `.lib.pen` is one `variants` node, `Button`, whose `reusable` declares named axes (`tone: [primary, secondary, ghost, destructive]`, plus `size` or `state` when needed), holding one component per variant: `Button_Primary` with `reusable: { tone: "primary" }`, and so on. Axis values are the explicit names; no boolean does variant work. Each variant's `context` documents what it's for: *"Primary action button. Used at most once per view."* Syntax: [`execute-cheatsheet.md`](execute-cheatsheet.md#variants).
 
-When the user asks for a button in their design, you instantiate `Button_Primary` (or whichever variant fits) via a `ref`. The parent isn't directly instantiable; it's the conceptual root.
+When the user asks for a button in their design, you instantiate the `Button` node via a `ref` with `variant: { tone: "primary" }` (or whichever variant fits). Files from builds before 1.2.24 group the variants as sibling `reusable: true` components under a conceptual parent; there you `ref` the variant itself.
 
 ## Compound components for complex composables
 
@@ -299,21 +299,21 @@ For the `execute` snippets that do all of this, see [`assets/examples/example-im
 A well-organised component family in `.lib.pen`:
 
 ```
-Button (parent: conceptual root, not instantiated directly)
-├── Button_Primary    (reusable: true, status: stable)
+Button (variants node, reusable: { tone: [primary, secondary, ghost, destructive, icon] })
+├── Button_Primary    (reusable: { tone: primary }, status: stable)
 │   ├── Slot: Label   (text content overridable)
 │   └── Slot: Icon    (optional)
-├── Button_Secondary  (reusable: true, status: stable)
+├── Button_Secondary  (reusable: { tone: secondary }, status: stable)
 │   └── (same shape)
-├── Button_Ghost      (reusable: true, status: ready, newer)
+├── Button_Ghost      (reusable: { tone: ghost }, status: ready, newer)
 │   └── (same shape)
-├── Button_Destructive (reusable: true, status: stable)
+├── Button_Destructive (reusable: { tone: destructive }, status: stable)
 │   └── (same shape)
-└── Button_Icon       (reusable: true, status: stable, icon-only variant)
+└── Button_Icon       (reusable: { tone: icon }, status: stable, icon-only variant)
     └── Slot: Icon    (required)
 ```
 
-Each variant lives at the same hierarchy level (siblings of each other, not nested). Each carries its own `context` documenting what it's for and what state it's in. Consumers `ref` into a specific variant, not the parent.
+Each variant lives at the same hierarchy level, directly inside the `variants` node (siblings of each other, not nested). Each carries its own `context` documenting what it's for and what state it's in. Consumers `ref` the `variants` node and pick a variant with `variant`.
 
 ## Verification checklist
 

@@ -45,13 +45,13 @@ Per [`color-and-contrast.md`](color-and-contrast.md) § Defaults when no directi
 
 ## Neutral families (pick one as the base)
 
-The neutral family is the foundation. It carries the backgrounds, surfaces, borders, and text. The accent rides on top.
+The neutral family is the foundation. It carries the backgrounds, surfaces, borders, and text. The accent rides on top. A warm family (Stone, Sand, Olive) needs a reason from the user ([`color-and-contrast.md`](color-and-contrast.md) § Defaults when no direction is given). The When to use column says where a family fits once that reason exists; a category alone is not one.
 
 | Name | Hue cast | Source scale | When to use |
 |---|---|---|---|
 | **Pure Slate** | Cool blue-grey | Tailwind Slate (50 → 950) | Default for B2B SaaS, developer tools, technical products |
 | **Cool Gray** | Pure neutral | Tailwind Gray (50 → 950) | Most flexible; pairs with any accent |
-| **Zinc** | Slightly warm grey | Tailwind Zinc (50 → 950) | When pure grey reads as cold |
+| **Zinc** | Slightly cool grey | Tailwind Zinc (50 → 950) | When Slate's blue cast reads too strong |
 | **Stone** | Warm beige-grey | Tailwind Stone (50 → 950) | Editorial, lifestyle, warm consumer |
 | **Mauve** | Slight purple cast | Radix Mauve (1 → 12) | Modern, slightly elevated; pairs with purple/violet/pink accents |
 | **Sage** | Slight green cast | Radix Sage (1 → 12) | Calm, organic; pairs with green/teal accents |
@@ -186,14 +186,14 @@ When in doubt, the agent picks one of these tested pairings:
 | Developer tool | Pure Slate dark + Cursor Dark |
 | Fintech (consumer) | Pure Slate + Modern Fintech Indigo |
 | Fintech (trading) | Pure Slate dark + Trading Green-Red (with shape coding for accessibility) |
-| Healthcare (patient) | Sand + Patient Warm Teal |
+| Healthcare (patient) | Cool Gray + Patient Warm Teal; Sand only when the user or brand asks for warmth |
 | Healthcare (clinical) | Cool Gray + Clinical Blue |
-| Marketing site (any SaaS) | Stone + project's brand accent (one colour from the SaaS table) |
-| DTC fashion | Stone + DTC Editorial |
+| Marketing site (any SaaS) | Zinc + project's brand accent (one colour from the SaaS table); Stone only for a warm brand |
+| DTC fashion | Zinc + DTC Editorial; Stone only when the user or brand asks for warmth |
 | Code editor | Pure Slate dark + Code Editor Dark |
-| Long-form publishing | Stone + Editorial Mono |
-| Hospitality | Sand + Hospitality Warm |
-| Fitness | Stone + Fitness Energy |
+| Long-form publishing | Cool Gray + Editorial Mono; Stone only when the user or brand asks for warmth |
+| Hospitality | Zinc + Hospitality Warm; Sand only when the user or brand asks for warmth |
+| Fitness | Zinc + Fitness Energy; Stone only when the user or brand asks for warmth |
 
 ## Contrast and accessibility
 

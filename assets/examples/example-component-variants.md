@@ -4,7 +4,7 @@ A worked walkthrough of authoring a reusable component family in `.lib.pen`. The
 
 > *"Build the Button component for our design system. Cover the variants we need (primary, secondary, destructive, ghost, icon-only) and all the states."*
 
-This example exercises the explicit-variants pattern, the `state` theme axis, slot anatomy for label and icons, and the loading-state choreography that won't shift layout. Cross-references: [`references/composition-patterns.md`](../../references/composition-patterns.md) for the explicit-variants rule and `.lib.pen` extraction rules; [`references/states.md`](../../references/states.md) for the state matrix and the two authoring conventions; `design-system/components.md` (in your project) for the project's component conventions.
+This example exercises the explicit-variants pattern as a `variants` node, the `state` theme axis, slot anatomy for label and icons, and the loading-state choreography that won't shift layout. Cross-references: [`references/composition-patterns.md`](../../references/composition-patterns.md) for the explicit-variants rule and `.lib.pen` extraction rules; [`references/states.md`](../../references/states.md) for the state matrix and the two authoring conventions; `design-system/components.md` (in your project) for the project's component conventions.
 
 ---
 
@@ -16,7 +16,7 @@ Before touching the canvas, read the project's design system. The Button has to 
 
 - The project's `design-system/visual-style.md` for the button shape language (rounded radius, no inner shadow, etc.).
 - `design-system/tokens.md` for palette tokens (`$accent`, `$surface`, `$textPrimary`, `$danger`, `$focusRing`, `$surfaceMuted`) and type tokens (`$textBase`, `$fontMedium`).
-- `design-system/components.md` for the project's component conventions, including whether the project uses variant siblings or a `state` theme axis.
+- `design-system/components.md` for the project's component conventions, including whether the project draws states as a `state` axis on a `variants` node or as a `state` theme axis.
 - `assets/design-system/accessibility.md` for the focus ring spec (2px outline, 2px offset, `$focusRing` colour).
 
 Then load the references that govern this kind of work:
@@ -27,7 +27,7 @@ Then load the references that govern this kind of work:
 
 ## Step 2: decide the composition pattern
 
-Per `references/composition-patterns.md` § Explicit variants: shipping a single `<Button variant="primary"/>` with a switch inside leaks into a sprawling boolean prop matrix as the component grows. Build `Button_Primary`, `Button_Secondary`, `Button_Destructive`, `Button_Ghost`, and `Button_IconOnly` as five named siblings. Consumers `ref` the one they need; there's no `variant` prop to keep in sync.
+Per `references/composition-patterns.md` § Explicit variants: a single component whose boolean props toggle its look grows into a matrix nobody can combine safely. Build `Button_Primary`, `Button_Secondary`, `Button_Destructive`, `Button_Ghost`, and `Button_IconOnly` as five named variants of one `variants` node with a `tone` axis (the runtime's structure for sizes, states, and tones; `references/execute-cheatsheet.md` § Variants). Consumers `ref` the `Button` node and pick `variant: { tone: "ghost" }`, and can switch it later with `Update`. States stay on the `state` theme axis from step 5, because they change token values, not the shape; a project whose states change the shape adds a `state` axis to the `variants` node instead.
 
 ## Step 3: decide where it lives
 
@@ -64,12 +64,12 @@ SetVariables({
     { value: "#00000000",     theme: { state: "loading"  } }
   ] },
   "btn-opacity": { type: "number", value: [
-    { value: 1,   theme: { state: "default" } },
-    { value: 1,   theme: { state: "hover" } },
-    { value: 1,   theme: { state: "focus" } },
-    { value: 1,   theme: { state: "pressed" } },
-    { value: 0.5, theme: { state: "disabled" } },
-    { value: 1,   theme: { state: "loading" } }
+    { value: 100, theme: { state: "default" } },
+    { value: 100, theme: { state: "hover" } },
+    { value: 100, theme: { state: "focus" } },
+    { value: 100, theme: { state: "pressed" } },
+    { value: 50,  theme: { state: "disabled" } },
+    { value: 100, theme: { state: "loading" } }
   ] },
   "btn-ring-color": { type: "color", value: [
     { value: "#00000000",  theme: { state: "default" } },
@@ -106,25 +106,19 @@ SetVariables({
 })
 ```
 
-The first themed value registers the `state` axis automatically; nothing is written to the document root. A color token can reference another token (`"$accent"`), so the state values stay tied to the project's palette. A real project would also give each token its `mode` values; they are omitted here to keep the state logic readable. Declare the full set in one call and keep it at the front of the library.
+The first themed value registers the `state` axis automatically; nothing is written to the document root. A number variable bound to `opacity` is read as a percentage, so `btn-opacity` uses `100` and `50`: a value of `1` would render the button at 1% opacity. A literal `opacity` on a node stays a fraction (`0.5`). A color token can reference another token (`"$accent"`), so the state values stay tied to the project's palette. A real project would also give each token its `mode` values; they are omitted here to keep the state logic readable. Declare the full set in one call and keep it at the front of the library.
 
-## Step 6: build the five variants as siblings
+## Step 6: build the five variants in one `variants` node
 
-Each variant is its own reusable frame. Put them in a plain container frame so the family reads as a group on the canvas:
+The `variants` node declares the `tone` axis and lays the variants out as a group on the canvas. It must hold a variant from the start, so the call that inserts it also inserts the first variant. Two variants are shown in full (Primary and Ghost); the other three follow the same shape.
+
+**`Button_Primary`** is the workhorse variant and comes first, so it is the default. Filled with the state-aware token, label uses `$onAccent` (the token that contrasts against accent fills, defined in `tokens.md`). The ring is an outer stroke bound to the focus-ring tokens.
 
 ```js
 pos=FindEmptySpace({ width: 900, height: 400, padding: 80 })
 Print(pos)
-family=Insert(document, { type: "frame", name: "ButtonFamily", x: pos.x, y: pos.y, layout: "horizontal", gap: "$space-6", padding: "$space-6", placeholder: true, context: "Button component family. Variants: Primary, Secondary, Destructive, Ghost, IconOnly. status: ready. Each variant ships all states (default, hover, focus, pressed, disabled, loading) through the state axis. Uses $accent, $surface, $textPrimary, $danger tokens. Focus ring 2px, $focusRing colour." })
-```
-
-Two variants are shown in full (Primary and Ghost); the other three follow the same shape.
-
-**`Button_Primary`** is the workhorse variant. Filled with the state-aware token, label uses `$onAccent` (the token that contrasts against accent fills, defined in `tokens.md`). The ring is an outer stroke bound to the focus-ring tokens.
-
-```js
-family="ID_OF_FAMILY"
-btnPrimary=Insert(family, { type: "frame", name: "Button_Primary", reusable: true, layout: "horizontal", alignItems: "center", justifyContent: "center", gap: "$space-2", padding: ["$space-3", "$space-5"], cornerRadius: "$radiusMd", fill: "$btn-primary-fill", opacity: "$btn-opacity", stroke: "$btn-ring-color", strokeWidth: "$btn-ring-width", strokeAlignment: "outer", context: "Primary action button. status: ready. One per view. aria-label inherited from the label text." })
+family=Insert(document, { type: "variants", name: "Button", x: pos.x, y: pos.y, layout: "horizontal", gap: "$space-6", padding: "$space-6", placeholder: true, reusable: { tone: ["primary", "secondary", "destructive", "ghost", "icon-only"] }, context: "Button component. Tones: primary, secondary, destructive, ghost, icon-only. status: ready. Each tone ships all states (default, hover, focus, pressed, disabled, loading) through the state theme axis. Uses $accent, $surface, $textPrimary, $danger tokens. Focus ring 2px, $focusRing colour." })
+btnPrimary=Insert(family, { type: "frame", name: "Button_Primary", reusable: { tone: "primary" }, layout: "horizontal", alignItems: "center", justifyContent: "center", gap: "$space-2", padding: ["$space-3", "$space-5"], cornerRadius: "$radiusMd", fill: "$btn-primary-fill", opacity: "$btn-opacity", stroke: "$btn-ring-color", strokeWidth: "$btn-ring-width", strokeAlignment: "outer", context: "Primary action button. status: ready. One per view. aria-label inherited from the label text." })
 iconLeading=Insert(btnPrimary, { type: "frame", name: "Slot_IconLeading", slot: [], context: "Optional leading icon. Fill by passing an icon node through descendants. Leave empty when unused." })
 label=Insert(btnPrimary, { type: "text", name: "Label", content: "Button", enabled: "$btn-label-on", fontSize: "$textBase", fontWeight: "$fontMedium", fill: "$onAccent", context: "Required label. Override with descendants.Label.content." })
 iconTrailing=Insert(btnPrimary, { type: "frame", name: "Slot_IconTrailing", slot: [], context: "Optional trailing icon. Fill by passing an icon node through descendants. Leave empty when unused." })
@@ -137,12 +131,12 @@ Narrate what landed (padding, label contrast on the accent fill) before building
 
 ```js
 family="ID_OF_FAMILY"
-btnGhost=Insert(family, { type: "frame", name: "Button_Ghost", reusable: true, layout: "horizontal", alignItems: "center", justifyContent: "center", gap: "$space-2", padding: ["$space-3", "$space-5"], cornerRadius: "$radiusMd", fill: "$btn-ghost-fill", opacity: "$btn-opacity", stroke: "$btn-ring-color", strokeWidth: "$btn-ring-width", strokeAlignment: "outer", context: "Tertiary action button. status: ready. Use for low-emphasis actions inside dense UI. Same slots as Button_Primary." })
+btnGhost=Insert(family, { type: "frame", name: "Button_Ghost", reusable: { tone: "ghost" }, layout: "horizontal", alignItems: "center", justifyContent: "center", gap: "$space-2", padding: ["$space-3", "$space-5"], cornerRadius: "$radiusMd", fill: "$btn-ghost-fill", opacity: "$btn-opacity", stroke: "$btn-ring-color", strokeWidth: "$btn-ring-width", strokeAlignment: "outer", context: "Tertiary action button. status: ready. Use for low-emphasis actions inside dense UI. Same slots as Button_Primary." })
 ghostLabel=Insert(btnGhost, { type: "text", name: "Label", content: "Button", enabled: "$btn-label-on", fontSize: "$textBase", fontWeight: "$fontMedium", fill: "$textPrimary" })
 TakeScreenshot([btnGhost])
 ```
 
-`Button_Secondary` (outline `$border`, transparent fill, label `$textPrimary`), `Button_Destructive` (fill `$danger`, label `$onDanger`), and `Button_IconOnly` (square aspect, single icon slot, no label) follow the same shape. Each gets its own state-aware fill token, the same padding ramp, and a `context` string naming its role and status.
+`Button_Secondary` (outline `$border`, transparent fill, label `$textPrimary`), `Button_Destructive` (fill `$danger`, label `$onDanger`), and `Button_IconOnly` (square aspect, single icon slot, no label) follow the same shape, each with its `tone` value in `reusable`. Each gets its own state-aware fill token, the same padding ramp, and a `context` string naming its role and status.
 
 ## Step 7: focus ring across all variants
 
@@ -162,7 +156,7 @@ loadingLabel=Insert(loadingGroup, { type: "text", name: "LoadingLabel", content:
 TakeScreenshot([btnPrimary])
 ```
 
-The schema has no animation property, so the spin is a handoff note: record it in the spinner's `context` (`"Rotates continuously, 800ms linear."`). Width's preserved because the loading group's content is sized to roughly match the label.
+The schema has no animation property, so the spin is a handoff note: record it in the spinner's `context` (`"Rotates continuously, 800ms linear."`). A button that hugs its content grows when `Saving...` is longer than its label, so give the variant a fixed `width`, the default variant's width read with a `Get` visitor's `c.bounds`, before the loading group switches on.
 
 ## Step 9: icon-only button accessibility
 
@@ -170,7 +164,7 @@ Per `references/iconography.md` § Icon-only versus paired with text: an icon-on
 
 ```js
 family="ID_OF_FAMILY"
-btnIconOnly=Insert(family, { type: "frame", name: "Button_IconOnly", reusable: true, layout: "horizontal", width: 40, height: 40, cornerRadius: "$radiusMd", alignItems: "center", justifyContent: "center", fill: "$btn-ghost-fill", opacity: "$btn-opacity", stroke: "$btn-ring-color", strokeWidth: "$btn-ring-width", strokeAlignment: "outer", context: "Icon-only button. status: ready. Square 40x40. aria-label is the action verb (e.g. 'Edit', 'Delete', 'Send'). Tooltip uses the same label on hover. Never ship without both." })
+btnIconOnly=Insert(family, { type: "frame", name: "Button_IconOnly", reusable: { tone: "icon-only" }, layout: "horizontal", width: 40, height: 40, cornerRadius: "$radiusMd", alignItems: "center", justifyContent: "center", fill: "$btn-ghost-fill", opacity: "$btn-opacity", stroke: "$btn-ring-color", strokeWidth: "$btn-ring-width", strokeAlignment: "outer", context: "Icon-only button. status: ready. Square 40x40. aria-label is the action verb (e.g. 'Edit', 'Delete', 'Send'). Tooltip uses the same label on hover. Never ship without both." })
 iconSlot=Insert(btnIconOnly, { type: "frame", name: "Slot_Icon", slot: [], context: "Required icon. Pass an icon node from the project's icon library." })
 Update(family, { placeholder: false })
 TakeScreenshot([family])
@@ -194,15 +188,14 @@ Per `references/composition-patterns.md` § Slot design: each slot's purpose is 
 
 ## Step 11: verify
 
-Read the family's geometry, then screenshot it. A state is shown by setting `theme` on an instance, so build a small review row of refs, one per state, and screenshot that row in both modes:
+Read the family's geometry, then screenshot it. A tone is picked with `variant` on an instance and a state with `theme`, so build a small review row of refs, one per state, and screenshot that row in both modes:
 
 ```js
 pos={ x: 0, y: 0 }
 family="ID_OF_FAMILY"
-btnPrimary="ID_OF_BTN_PRIMARY"
 Get(family, (n, c) => Print(c.depth, n.name, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 3 })
 review=Insert(document, { type: "frame", name: "ButtonStates_Review", x: pos.x, y: pos.y + 460, layout: "horizontal", gap: "$space-4", padding: "$space-6", fill: "$surface" })
-for (const st of ["default", "hover", "focus", "pressed", "disabled", "loading"]) Insert(review, { type: "ref", ref: btnPrimary, name: "Primary_" + st, theme: { state: st } })
+for (const st of ["default", "hover", "focus", "pressed", "disabled", "loading"]) Insert(review, { type: "ref", ref: family, variant: { tone: "primary" }, name: "Primary_" + st, theme: { state: st } })
 TakeScreenshot([review])
 Update(review, { theme: { mode: "dark" } })
 TakeScreenshot([review])
@@ -213,16 +206,16 @@ Per `references/states.md` § Verification, look at the worst-state cases first 
 - Five variants render correctly in light and dark modes (once the `mode` values are declared for the state tokens; the sketch above declares only the `state` values).
 - Six states visible per variant via the theme axis.
 - Focus ring's consistent across variants (2px outer stroke, `$focusRing`).
-- Loading state preserves width; the label's still readable as `Saving...`.
+- Loading state keeps the default variant's fixed width; the label's still readable as `Saving...`.
 - IconOnly variant's `context` documents the `aria-label` shape.
 
 ## Final report to user
 
-> *"Done. Button family lives in `design-system.lib.pen` with five variants (Primary, Secondary, Destructive, Ghost, IconOnly), each marked `reusable: true` and `status: ready`. States are bound to a `state` theme axis carried by variables, so consumers activate hover/focus/pressed/disabled/loading via `theme: { state: ... }` on the ref. Focus ring's consistent across all variants (2px outer stroke, `$focusRing`). Loading state replaces the label with a spinner-plus-`Saving...` lockup at preserved width. IconOnly variant's `context` records the required `aria-label`-plus-tooltip pattern. Verified with screenshots in light and dark modes plus the focus, disabled, and loading states for Primary."*
+> *"Done. `Button` lives in `design-system.lib.pen` as a `variants` node with a `tone` axis and five variants (`Button_Primary`, `Button_Secondary`, `Button_Destructive`, `Button_Ghost`, `Button_IconOnly`), all `status: ready`; consumers pick one with `variant: { tone: ... }` on the ref. States are bound to a `state` theme axis carried by variables, so consumers activate hover/focus/pressed/disabled/loading via `theme: { state: ... }` on the ref. Focus ring's consistent across all variants (2px outer stroke, `$focusRing`). Loading state replaces the label with a spinner-plus-`Saving...` lockup at preserved width. IconOnly variant's `context` records the required `aria-label`-plus-tooltip pattern. Verified with screenshots in light and dark modes plus the focus, disabled, and loading states for Primary."*
 
 ## What this example demonstrates
 
-- **Explicit named variants** for a component family instead of a single component with a `variant` prop matrix.
+- **Explicit named variants in a `variants` node** for a component family, picked with `variant` on the ref, instead of boolean props that toggle the look.
 - **`state` theme axis carried by variables** (`fill`, `opacity`, stroke, and `enabled` tokens with state-conditional values) that the variants reference.
 - **Slot anatomy** for label and optional leading/trailing icons; required icon slot for IconOnly.
 - **Loading-state choreography** that preserves width via a sibling slot gated on `theme.state`.

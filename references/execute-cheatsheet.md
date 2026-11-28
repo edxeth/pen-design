@@ -36,23 +36,51 @@ Older Pen documentation, older versions of this skill, and many pasted snippets 
 | Text sizing | `textGrowth`: `auto` (single line, size from content), `fixed-width` (needs `width`, wraps), `fixed-width-height` (needs both). Without `textGrowth`, `width`/`height` are ignored | guessing text dimensions |
 | Fills | A color string (`"#RRGGBB"`, `"$variable"`) or a fill object (`type`: `color`, `gradient`, `image`, `shader`, `mesh_gradient`); several fills as an array | `solid_color`, `fills` (plural) |
 | Fill opacity | Hex alpha channel (`#RRGGBBAA`) | an `opacity` on a color fill |
-| Stroke | `stroke` (a fill value), `strokeWidth` (number, or `{ top, right, bottom, left }`), `strokeAlignment` (`inner`/`center`/`outer`), `strokeLinecap`, `strokeLinejoin` | `stroke: { thickness, fill }`, `side` |
+| Stroke | `stroke` (a fill value), `strokeWidth` (number, or `{ top, right, bottom, left }`), `strokeAlignment` (`inner`/`center`/`outer`), `strokeLinecap`, `strokeLinejoin`, `strokeDash` (alternating dash and gap lengths, `[6, 4]`; frames and rectangles fit them to each side) | `stroke: { thickness, fill }`, `side`, `strokeDasharray`, `dashed: true` |
 | Effects | `effect`: `{ type: "shadow", shadowType: "inner"/"outer", offset: { x, y }, blur, color }`, `{ type: "blur", radius }`, `{ type: "background_blur", radius }`; single or array. `effect: []` removes effects | `drop_shadow`, `spread` |
 | Icons | `type: "icon"` with `library` (`lucide`, `feather`, `Material Symbols Outlined`/`Rounded`/`Sharp`, `phosphor`), `icon` (name), optional `weight` (100 to 700, libraries that support it), `width`, `height`, `fill` | `icon_font`, `iconFontName`, `iconFontFamily`, `iconName`, `fontSize` on icons |
 | Images | A fill of `type: "image"` on a frame or rectangle. There is no image node type. Create the frame, then call `Generate` | an `image` node |
-| `Generate` | Type first: `Generate("ai", nodeId, prompt)`, `Generate("stock", nodeId, query)`, `Generate("svg", nodeId, prompt)`; transforms of an existing image: `Generate("vectorize-image", nodeId, imageUrl)`, and `remove-background`/`replace-background`, which return an asset url and write no node. Results arrive after the call returns; read `generate.md` first. Fails when signed out (`get_app_state` → `Account`); a `pencil://deferred-generation/...` url means the image limit was hit, so do not retry | the older target-first argument order, and the older stock-photo mode name |
+| `Generate` | Type first: `Generate("ai", nodeId, prompt)`, `Generate("stock", nodeId, query)`, `Generate("svg", nodeId, prompt)`; transforms of an existing image: `Generate("vectorize-image", nodeId, imageUrl)`, and `remove-background`/`replace-background`, which return an asset url and write no node. Every type runs in the background: the call returns at once and the result lands later, so start `ai` and `stock` as soon as the node exists and keep building. Never redraw or regenerate a result that has not landed yet; check it with a cheap read in a later call. Read `generate.md` first. Fails when signed out (`get_app_state` → `Account`); a `pencil://deferred-generation/...` url means the image limit was hit, so do not retry | the older target-first argument order, and the older stock-photo mode name |
 | Padding | one number, `[vertical, horizontal]`, or `[top, right, bottom, left]` (numbers or variables). `padding` exists only on frames | `paddingTop` and other single sides, `{ top, left }` objects, padding on text |
 | Layout | `layout`: `none`, `vertical`, `horizontal`. `justifyContent`: `start`, `center`, `end`, `space_between`, `space_around`. `alignItems`: `start`, `center`, `end`. Frames default to `horizontal` and `fit_content`. `gap` is the main-axis gap | `flex`, `row`, `column`, `grid`, `flex_end`, `stretch`, `wrap` |
 | Sizing | number, `"$variable"`, `"fit_content"`, `"fill_container"`, with fallback `"fill_container(320)"` | `"100%"`, `{ sizing: ... }`, `calc(...)`, `vh` |
 | Position | `x`/`y` relative to parent top-left; ignored inside a layout parent unless `layoutPosition: "absolute"` | |
 | Corner radius | one value or `[tl, tr, br, bl]` | per-corner `cornerRadiusTopLeft` and similar |
 | Slots | `slot: [recommendedComponentIds]` on a frame inside a reusable component | children inside the slot in the origin |
+| Components | `reusable: true` on a frame, group, shape, path, text, icon, script, or `ref` (schema 2.25; earlier schemas declared it on every node type) | |
 | Component instances | `type: "ref"`, `ref: <id>`, `descendants: { "<childId or unique name>": { ...overrides } }`. An entry with `type` replaces that subtree. Prefer the id returned by `Insert` | setting `id` yourself |
+| Variants (sizes, states, tones) | A `variants` node whose `reusable` declares the axes, holding components whose `reusable` is an axis-to-value object; instances pick one with `variant` on the `ref` and switch with `Update(id, { variant })`. See [Variants](#variants) | sibling components picked by hand, a `variant` prop faked with booleans |
 | Copying with edits | Override nested nodes through `descendants` in the same `Copy` call. Copied nodes get new ids, so later `Update` calls with old ids fail | `Update` on descendants of a fresh copy |
 | Deleting inside an instance | Not possible. Set `enabled: false` on the descendant | `Delete` on instance children |
-| Metadata and notes | `context` (free text for the next reader), `metadata: { type: string, ... }`; `note` nodes for annotations, with `content` and `color` only (schema 2.22) | `prompt` and `context` node types, text styling on `note` |
+| Metadata and notes | `context` (free text for the next reader), `metadata: { type: string, ... }`; `note` nodes for annotations, with `content` and `color` only (schema 2.22 onward) | `prompt` and `context` node types, text styling on `note` |
 | Variables | Names without `$`; references with `$`. Define with `SetVariables`; types `color`, `number`, `string`, `boolean`; themed values are `[{ value, theme: { axis: "value" } }]` | bare values without `{ type, value }` |
 | Imports | `imports` exists in the document schema, but `execute` documents no function for it. Attach libraries in the app (Libraries tab) | writing document JSON by hand |
+
+## Variants
+
+A component with sizes, states, or tones is one `variants` node (schema 2.25; desktop 1.2.24 and later, CLI 0.3.17 and later). Its `reusable` lists each axis's values, first value first as the default. Each variant inside it is a component whose `reusable` maps axes to values; an axis it leaves out matches every value. An instance resolves to the first variant in document order that matches, so put specific variants before catch-alls. Insert the `variants` node and its first variant in the same call: a `variants` node without variants fails the call.
+
+```js
+buttonId=Insert(componentsId, { type: "variants", name: "Button", context: "Primary action. Sizes md and lg; disabled keeps focus and explains why nearby.", layout: "horizontal", gap: 24, padding: 24, reusable: { size: ["md", "lg"], state: ["default", "disabled"] } })
+mdOffId=Insert(buttonId, { type: "frame", name: "Button_MdDisabled", reusable: { size: "md", state: "disabled" }, padding: [8, 16], cornerRadius: 8, fill: "$accent-disabled" })
+Insert(mdOffId, { type: "text", name: "Label", content: "Continue", fontSize: 14, fill: "$text-on-accent" })
+mdId=Insert(buttonId, { type: "frame", name: "Button_Md", reusable: { size: "md" }, padding: [8, 16], cornerRadius: 8, fill: "$accent" })
+Insert(mdId, { type: "text", name: "Label", content: "Continue", fontSize: 14, fill: "$text-on-accent" })
+lgId=Insert(buttonId, { type: "frame", name: "Button_Lg", reusable: { size: "lg" }, padding: [12, 24], cornerRadius: 8, fill: "$accent" })
+Insert(lgId, { type: "text", name: "Label", content: "Continue", fontSize: 16, fill: "$text-on-accent" })
+TakeScreenshot([buttonId])
+```
+
+```js
+submitId=Insert(formId, { type: "ref", ref: buttonId, name: "SubmitButton", variant: { size: "lg" }, descendants: { Label: { content: "Create account" } } })
+Update(submitId, { variant: { size: "md", state: "disabled" } })
+```
+
+- Give the same part the same `name` in every variant (`Label` above): overrides carry over to it when the variant changes.
+- `variant` replaces the previous one, so list every axis that should not fall back to its first value. A nested instance switches through `descendants`: `Update(cardId, { descendants: { cta: { variant: { size: "lg" } } } })`.
+- `Get` on an instance shows the `ref` and its `variant`; add `resolveInstances: true` to read the resolved subtree.
+- Copying a variant into its own `variants` node adds a variant. Never delete the last variant; delete the whole `variants` node.
+- The rest (refs to a variant, wrapped instances, moves) is in `execute.md`.
 
 ## Layout rules that cause silent bugs
 

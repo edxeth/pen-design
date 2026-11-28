@@ -4,6 +4,31 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ## [Unreleased]
 
+### Added
+
+- `references/execute-cheatsheet.md` § Variants: the `variants` node (axes in `reusable`, variants as components with axis-value `reusable` objects, first match in document order, inserted with its first variant), `variant` on a `ref`, `Update(id, { variant })` with overrides carried by part name, nested switches through `descendants`, and `resolveInstances: true` to read the resolved variant. The property table adds `strokeDash`, `reusable` on most node types (schema 2.25), and a Variants row.
+- `references/runtime-tools.md`: `pr-review.md` in the runtime guide list; opt-in tools `start_task` (`-enable_start_task`), `spawn_agents`, and `open_canvas` (`-enable_open_canvas`) in their own table.
+- `references/color-and-contrast.md`: Pen's runtime palette rule (a small palette; no beige, cream, sand, or paper backgrounds, purple-to-blue gradients, neon cyan, glows, or frosted glass unless requested or on brand), with one precedence: the user's direction and brand, then that rule, then this skill's palette references. A warm neutral family needs a reason from the user's direction or brand; a product category alone is not one. `references/colour-palettes.md` points to it, its "When in doubt" recipes for SaaS marketing, patient healthcare, DTC fashion, long-form publishing, hospitality, and fitness start from a cool neutral and use Stone or Sand only when the user or brand asks for warmth, and Zinc is listed as a slightly cool grey.
+
+### Changed
+
+- `start_task` gets the document's `canvasUri` from the file the user named, or else from `get_app_state`, the one call allowed before it.
+- `references/colour-palettes.md`: the neutral-family "When to use" column names fits, not reasons; a warm family still needs the user's direction or brand.
+- **Correction to v2.1.0:** v2.1.0 said `start_task` was present in desktop 1.2.23. It was not: the 1.2.23 server lists only the six default tools and has no flag for `start_task`, so a prompt or script that called it unconditionally already failed on the v2.1.0 baseline. From 1.2.24 the tool is opt-in: the server lists it only when started with `-enable_start_task`, and 1.2.27 keeps that. Call it only when the live tool list shows it, as entry protocol step 2 says, and do not add the flag on your own. Its schema requires `skills` and `type` (`chat`, `new`, `existing`, or `browser`), not only `skills`; this skill passes `type: "existing"` with the active document's `canvasUri`.
+- Baseline moved to pen.dev desktop 1.2.27 and `@pen.dev/cli` 0.3.19: live tool list, `get_app_state`, and variants, `variant` switching, `strokeDash`, and a relative `browser` url on a scratch document in the running app and headless; see `README.md` for what was not verified. Schema mentions say 2.22 onward; 1.2.27 ships schema 2.25.
+- Components and states are taught as `variants` nodes, the runtime's structure for sizes, states, and tones: `references/states.md` (a `state` axis on a `variants` node or a `state` theme axis; sibling state frames only in files from builds before 1.2.24), `references/interaction-design.md`, `references/composition-patterns.md` (a `tone` axis; consumers `ref` the `variants` node with `variant`), `references/component-anatomy.md`, `references/fortify.md` (the two state options named as in `states.md`), `references/trim.md` (a skeleton is the `loading` variant), and `assets/examples/example-component-variants.md` (the Button family is one `variants` node; states stay on the theme axis).
+- `SKILL.md`: components are instantiated with `variant` when they are a `variants` node; `Generate` runs in the background, so start it early and still never redraw or regenerate it; the final report names frames, states, and notes in backticks exactly as the document names them.
+- `references/runtime-tools.md`: the tool table is the 1.2.27 live list. The bindings note records that on 1.2.27 globals carried over between calls and even between server processes, so the scope is shared by every client; the rebind rule stays. Pen's chat-link rule (`[Title](#nodeId)`) applies only to replies shown in Pen's own chat. The token bootstrap surface is `#FAFAFA` instead of the cream `#FAFAF7`.
+- `references/code-handoff.md`: reading `variants` and the `variant` each instance resolves to; a preview `browser` url may be relative to the `.pen` document.
+- `references/clients.md` lists the 1.2.27 server flags. `references/pen-cli.md` names CLI 0.3.19; its flags match `pen --help` unchanged.
+- `assets/examples/example-form-flow.md` and `assets/examples/example-marketing-page.md`: the final reports name their frames in backticks.
+- `tests/check-skill.js`: the schema inventory accepts `strokeDash` and `variant` (on `Update` and `Copy`), checks `variants` nodes, and accepts `reusable` only on the node types that extend `Reusable` in schema 2.25, so `reusable` on a `note` is reported. `tests/check-skill.test.sh` covers these cases.
+
+### Fixed
+
+- `assets/examples/example-component-variants.md`: the loading state no longer claims to keep a hugging button's width; the example fixes the width first.
+- `assets/examples/example-component-variants.md`: `btn-opacity` is `100` and `50`, not `1` and `0.5`. A number variable bound to `opacity` is read as a percentage, so the old values rendered every button at 1% opacity (CLI 0.3.16 and 0.3.19, headless); the example now says so.
+
 ## [2.1.0] - 2026-11-28
 
 ### Added

@@ -156,6 +156,45 @@ EOF
 run_checker
 expect_ok "placeholder fences are not treated as execute code"
 
+# Schema 2.25: Update and Copy take `variant` to pick a variant of a `variants` node.
+new_case variant-in-update
+write_doc doc.md <<'EOF'
+```js
+Update("ID", { variant: { size: "md", state: "disabled" } });
+```
+EOF
+run_checker
+expect_ok "variant in Update is accepted (schema 2.25)"
+
+new_case variant-in-copy
+write_doc doc.md <<'EOF'
+```js
+Copy("ID", "ID2", { name: "CopyOfButton", variant: { size: "md" } });
+```
+EOF
+run_checker
+expect_ok "variant in Copy is accepted (schema 2.25)"
+
+# Schema 2.25: a note does not extend Reusable; the runtime answers "/reusable unexpected property".
+new_case reusable-on-note
+write_doc doc.md <<'EOF'
+```js
+Insert(document, { type: "note", name: "N", content: "x", reusable: true });
+```
+EOF
+run_checker
+expect_fail "reusable on a note is reported (schema 2.25)" 'uses property "reusable" which the pen schema does not define for type note'
+
+# Schema 2.25: slot belongs to frame only; the runtime rejects it on a variants node.
+new_case slot-on-variants
+write_doc doc.md <<'EOF'
+```js
+Insert(document, { type: "variants", name: "Button", reusable: { size: ["md"] }, slot: [] });
+```
+EOF
+run_checker
+expect_fail "slot on a variants node is reported (schema 2.25)" 'uses property "slot" which the pen schema does not define for type variants'
+
 # --- evals/evals.json checks -------------------------------------------------
 
 new_case evals-invalid-json

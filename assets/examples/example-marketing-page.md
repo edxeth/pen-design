@@ -207,7 +207,7 @@ If anything's off, fix structurally and re-screenshot only the affected section.
 
 ## Final report to user
 
-> *"Done. Marketing page with six sibling sections: asymmetric hero (off-centre title, primary CTA + 'See how it works' link), bento-grid features (one headline tile + four supporting tiles), three-tier pricing (Pro highlighted with accent border + 'Most popular' badge), 2x2 static testimonial grid, closing CTA with restated offer, and a 4-column sitemap footer. No three-card feature grid; no auto-rotating carousel. Microcopy is verb-led: 'Cut your build time by 40%' in the hero, 'Try Forge free for 14 days' in the closing CTA. All bound to your tokens.md variables."*
+> *"Done. Marketing page with six sibling sections: `Marketing_Hero`, an asymmetric hero (off-centre title, primary CTA + 'See how it works' link); `Marketing_Features`, a bento grid (one headline tile + four supporting tiles); `Marketing_Pricing`, three tiers (`Tier_Pro` highlighted with accent border + 'Most popular' badge); `Marketing_Testimonials`, a 2x2 static grid; `Marketing_CTA_Closing`, the closing CTA with restated offer; and `Marketing_Footer`, a 4-column sitemap footer. No three-card feature grid; no auto-rotating carousel. Microcopy is verb-led: 'Cut your build time by 40%' in the hero, 'Try Forge free for 14 days' in the closing CTA. All bound to your tokens.md variables."*
 
 ## What this example demonstrates
 

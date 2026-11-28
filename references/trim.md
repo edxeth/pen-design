@@ -78,7 +78,7 @@ See [motion-design.md](motion-design.md) for the easing and duration depth.
 
 For any content that takes >300ms to load, build a skeleton state. The skeleton matches the line height and shape of the loaded content; the user sees structure, not a spinner.
 
-- Build the skeleton as a sibling frame of the loaded frame inside the same `reusable` component.
+- Build the skeleton as the `loading` variant of the component's `state` axis on its `variants` node, beside the loaded variant, with the same part names ([states.md](states.md)).
 - Use `SetVariables` to declare `$skeletonBase` and `$skeletonHighlight` tokens for the animated shimmer surface.
 - Skeletons that match the loaded shape feel like *"the content is coming"*; skeletons that don't (every loading state shows the same rectangle grid) feel like *"this is a loading screen"*. The first one preserves perceived performance; the second one breaks it.
 

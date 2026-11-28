@@ -23,7 +23,7 @@ Print(Get("ComponentId", { depth: 4 }))
 | `id` | The component's own id — used in `ref: "id"` when instantiating |
 | `children` | Direct children whose `id` values are top-level `descendants` keys |
 | `slot` | Present on frame nodes that are content holes (see § Slots below) |
-| `reusable` | Confirms you're looking at a component definition, not an instance |
+| `reusable` | Confirms you're looking at a component definition, not an instance. On a `variants` node it lists the axes and their values (first value is the default); on a variant inside it, the axis values that variant answers. Instantiate the `variants` node with `variant` ([`execute-cheatsheet.md`](execute-cheatsheet.md#variants)) |
 | `theme` | Key-value pairs showing which theme axes the component uses (its states — see § States below) |
 | `type` | The kind of node (`text`, `frame`, `icon`, `ref`, etc.) — tells you what properties are valid to override |
 

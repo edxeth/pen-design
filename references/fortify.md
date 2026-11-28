@@ -45,10 +45,10 @@ Decide which gaps ship now and which get deferred with a written justification. 
 
 For every interactive node, build the states it ships. The two structural options in Pen:
 
-- **Sibling frames inside a `reusable` component.** One frame per state, named clearly (*"default"*, *"hover"*, *"pressed"*, *"disabled"*, *"loading"*, *"error"*).
-- **State theme axis.** Declare `state` as a theme axis via `SetVariables` and render the same component frame under different `state` values. Useful when many components share the same state tokens.
+- **A `state` axis on a `variants` node.** One variant component per state inside the `variants` node (`Button_Default`, `Button_Hover`, `Button_Pressed`, `Button_Disabled`, `Button_Loading`, `Button_Error`); an instance picks its state with `variant` and switches with `Update`. Clearer when states differ in shape (a loading spinner, an error message).
+- **`state` theme axis.** Declare state-conditional variable values via `SetVariables`, which registers the `state` axis, and render the same component under different `theme: { state }` values. Useful when states differ only in token values and many components share them.
 
-Both approaches are documented in [states.md](states.md); pick one per component family and stay in it.
+Both approaches are documented in [states.md](states.md); pick one per component family and stay in it. Files from builds before 1.2.24 draw states as sibling `reusable: true` frames; keep that convention there unless the user asks to migrate.
 
 Build, at minimum, every state named in the user's brief plus the defaults from [interaction-design.md](interaction-design.md):
 

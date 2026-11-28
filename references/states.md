@@ -39,20 +39,21 @@ For inputs specifically, also draw the **filled** state (with placeholder conten
 
 Two conventions, pick one per project and stay consistent:
 
-**Variant siblings inside a `reusable` component.** Each state is a sibling frame named with a suffix:
+**A `state` axis on a `variants` node.** The runtime's structure for sizes, states, and tones (desktop 1.2.24 and later): one `variants` node declares the axes, each state is a variant component inside it, and an instance picks its state with `variant` and switches with `Update`. Syntax and an example: [`execute-cheatsheet.md`](execute-cheatsheet.md#variants).
 
 ```
-ButtonPrimary (reusable: true)
-├── Button_Default
-├── Button_Hover
-├── Button_Focus
-├── Button_Pressed
-├── Button_Disabled
-├── Button_Loading
-└── Button_Error
+Button (variants, reusable: { state: [default, hover, focus, pressed, disabled, loading, error] })
+├── Button_Default   (reusable: { state: default })
+├── Button_Hover     (reusable: { state: hover })
+├── Button_Focus     (reusable: { state: focus })
+└── …                (one variant per drawn state)
 ```
 
-The instance picks a sibling by `descendants` override or by `theme: { state: "hover" }` if you've added a `state` axis.
+```js
+Insert(formId, { type: "ref", ref: buttonId, name: "SaveButton", variant: { state: "disabled" } })
+```
+
+Files from builds before 1.2.24 draw states as sibling `reusable: true` frames instead (`Button_Hover` beside `Button_Default`). Keep that convention in such a file unless the user asks to migrate it.
 
 **`state` theme axis.** The `state` axis registers automatically once you declare state-conditional variable values via `SetVariables`. No explicit axis-declaration step is needed. Bind state-conditional values on the component:
 
@@ -67,9 +68,9 @@ Update(buttonId, { fill: "$button-fill" })
 
 The component's own `theme: { state: ... }` selects the value. Themed values belong to variables; a node's `fill` array means layered fills, not per-state values. Pick real values from the project's tokens rather than the placeholder hex above.
 
-Cleaner for products with a small, consistent state set. Heavier for components with many state-specific shapes (where variant siblings stay clearer).
+Cleaner for products with a small, consistent state set whose states differ only in token values. Heavier for components with state-specific shapes (a loading spinner, an error message), where a `state` axis on a `variants` node stays clearer.
 
-**Naming.** When using variant siblings, suffix with `_StateName` in PascalCase: `Button_Hover`, `Input_Error`, `Card_Loading`. When using a theme axis, no naming change needed — the axis carries the meaning.
+**Naming.** Name each state variant with a `_StateName` suffix in PascalCase: `Button_Hover`, `Input_Error`, `Card_Loading`; give the same parts the same names in every variant so overrides carry over. When using a theme axis, no naming change needed — the axis carries the meaning.
 
 ## Empty state taxonomy
 

@@ -152,7 +152,7 @@ Place them as siblings of the design frame, to its right at a consistent gutter 
 6. **i18n notes**: string-length tolerance (German runs 30% longer and more), RTL, locale-specific copy.
 7. **Flow context**: what comes before and after this surface, back-stack behaviour, deep links.
 
-`note` nodes (schema 2.22) take `content` and an optional `color` (default `#FEE484`); they have no text styling, `fill`, `stroke`, or `effect`, and the `prompt` and `context` node types no longer exist (`context` stays a string property on every node). Notes do not render in `TakeScreenshot`; they serve whoever reads the file in the editor or through the tools.
+`note` nodes (schema 2.22 onward) take `content` and an optional `color` (default `#FEE484`); they have no text styling, `fill`, `stroke`, or `effect`, and the `prompt` and `context` node types no longer exist (`context` stays a string property on every node). Notes do not render in `TakeScreenshot`; they serve whoever reads the file in the editor or through the tools.
 
 ## Component status (re-stated)
 
