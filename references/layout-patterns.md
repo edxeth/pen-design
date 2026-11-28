@@ -53,7 +53,7 @@ Three-tier pricing with a highlighted middle tier is the dominant pattern for a 
 | **Usage-based** | Pricing scales with consumption (API calls, storage, seats). Show the price calculator inline; let the user explore. | Stripe, Vercel, AWS-style products. |
 | **Enterprise contact** | Top tier is 'Contact us'. Reserve for genuinely enterprise-only features (SSO, SLAs, dedicated support). Don't gate basic features behind it. | Linear (Enterprise tier), Vercel Enterprise. |
 
-The highlighted tier carries: a coloured border (one accent colour, never multiple), a layered shadow (ambient + direct, per `SKILL.md` § Shadows), a slight scale-up, and either a 'Most popular' or 'Recommended' badge. Don't combine all four. A coloured border plus a badge is plenty. See [`example-pricing-table.md`](../assets/examples/example-pricing-table.md) (Phase 4).
+The highlighted tier carries: a coloured border (one accent colour, never multiple), a layered shadow (ambient + direct, per [`layout.md`](layout.md) § Elevation and corner radius), a slight scale-up, and either a 'Most popular' or 'Recommended' badge. Don't combine all four. A coloured border plus a badge is plenty. See [`example-pricing-table.md`](../assets/examples/example-pricing-table.md) (Phase 4).
 
 ## Testimonials
 

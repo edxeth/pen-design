@@ -4,7 +4,7 @@ A library of 30+ typography *recipe pairings* the agent picks from when starting
 
 **What this file owns:** named font-pairing recipes with mood, industry fit, anti-pattern, real-world exemplar, weights to ship, and licensing/source notes.
 
-**What this file does NOT own:** the project's *committed* type scale. That lives in `design-system/tokens.md` (project-owned, version-controlled) and in the `.pen` file's `variables` section (the live design's typography). Typography rules (tabular numerics, text-wrap balance, optical sizing) are in `SKILL.md` § Aesthetic defaults: Typography. Letter-spacing and tracking discipline is in [`iteration-patterns.md`](iteration-patterns.md) § Failure mode: doesn't feel premium.
+**What this file does NOT own:** the project's *committed* type scale. That lives in `design-system/tokens.md` (project-owned, version-controlled) and in the `.pen` file's `variables` section (the live design's typography). Typography rules (tabular numerics, text-wrap balance, optical sizing) are in [`typography.md`](typography.md) § Defaults when the project pins no font. Letter-spacing and tracking discipline is in [`iteration-patterns.md`](iteration-patterns.md) § Failure mode: doesn't feel premium.
 
 ## When to load this file
 
@@ -32,7 +32,7 @@ The rule: **the agent reads this catalogue once at the start of a project, then 
 4. Lift the font URLs from the source service (Google Fonts CDN or self-host) into the project's HTML head.
 5. Populate `design-system/tokens.md` with the chosen pairing as semantic tokens (`$fontDisplay`, `$fontBody`, `$fontMono`) plus the weight scale.
 6. Call `SetVariables` to mirror the type tokens into the `.pen` file's `variables` section.
-7. Record the chosen pairing recipe name in `assets/design-system/visual-style.md`.
+7. Record the chosen pairing recipe name in the project's `design-system/visual-style.md`.
 8. From this point onward, design with `$fontBody`, `$fontMono`, etc. Never hard-code font names in `execute`.
 
 ## Pairing entries
@@ -177,7 +177,7 @@ A chosen pairing maps to the project's `tokens.md` type scale and the document's
    - `$fontWeightMedium`: 500
    - `$fontWeightSemiBold`: 600
    - `$fontWeightBold`: 700
-3. Agent records the chosen pairing in `assets/design-system/visual-style.md`: *'Type pairing: Inter + JetBrains Mono. Source: Google Fonts. Weights: 400, 500, 600, 700 for Inter; 400, 500 for JetBrains Mono.'*
+3. Agent records the chosen pairing in the project's `design-system/visual-style.md`: *'Type pairing: Inter + JetBrains Mono. Source: Google Fonts. Weights: 400, 500, 600, 700 for Inter; 400, 500 for JetBrains Mono.'*
 4. Agent records the type scale in `design-system/tokens.md`: text size scale with line-heights and weight defaults per scale step.
 
 For the worked example, see [`example-style-selection.md`](../assets/examples/example-style-selection.md) (Phase 4).

@@ -2,7 +2,7 @@
 
 Product work is design where design *serves* the product: app surfaces, dashboards, settings, admin tools, configuration screens, internal tools, data-heavy workflows. The user has a job to do; the design's job is to get out of their way. Distinctive product design is design that makes the job easier, not design that calls attention to itself.
 
-This reference is the depth behind the product entry in SKILL.md's register section. If you're working on a marketing page, landing page, or anything where the design itself is the point, you want [brand.md](brand.md) instead.
+This reference is the depth behind the product register that SKILL.md's default workflow names in step 2. If you're working on a marketing page, landing page, or anything where the design itself is the point, you want [brand.md](brand.md) instead.
 
 ## Information density
 
@@ -70,7 +70,7 @@ Product UIs work best with one true accent applied to primary actions only. The 
 Strip the accent from at least five places where the model defaulted to using it: links can be neutral with underlines, active tabs can be a heavier weight, selected rows can be a tinted background, chart bars can be a single neutral, badges can be outline-only. The CTA earns the saturated accent because nothing else fights for it.
 
 ### Restrained chroma
-Tinted neutrals throughout. No raw `#000` or `#FFF` (banned in SKILL.md). The neutral family tints toward the brand hue at low chroma (0.005–0.01 in OKLCH). Mixing warm and cool greys reads as accidental.
+Tinted neutrals throughout. No raw `#000` or `#FFF` (banned in [color-and-contrast.md](color-and-contrast.md) § Defaults). The neutral family tints toward the brand hue at low chroma (0.005–0.01 in OKLCH). Mixing warm and cool greys reads as accidental.
 
 For palette construction methodology, see [color-and-contrast.md](color-and-contrast.md). For semantic role accessibility (the colour-is-never-the-only-signal rule), see [accessibility.md](accessibility.md).
 
@@ -166,14 +166,14 @@ For the full UX writing depth (error message shape, empty-state copy patterns, t
 
 ## Product-specific anti-patterns
 
-In addition to the bans in SKILL.md, product work has its own:
+In addition to the AI tells in [distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells), product work has its own:
 
 - **The SaaS-violet default.** Reaching for violet (`#7C3AED` and adjacent) as the brand accent without any thought. Violet is over-saturated in B2B SaaS. Pick a colour with intent.
-- **Hero-metric cards stacked across the dashboard top.** Already banned in SKILL.md; worth repeating because product UIs revert here constantly. The four big-number row is a SaaS cliché.
+- **Hero-metric cards stacked across the dashboard top.** Already an AI tell; worth repeating because product UIs revert here constantly. The four big-number row is a SaaS cliché.
 - **The settings page that's nine sections of identical card-and-form rows.** Settings deserves more variation: short forms inline, dangerous actions in a destructive zone with different chrome, paid features grouped separately.
 - **The cramped table with 9px padding and no visual breathing.** Density is a choice; *cramped* is the failure to make one. If dense, commit (4–8px padding, mono numerals, hairline borders); if balanced, commit (12–16px); don't land in 9.
 - **Generic admin chrome.** The same sidebar + topbar + main area template applied without thought. The chrome itself can be a brand expression; don't waste the surface area.
-- **Modal-as-first-thought.** Already banned in SKILL.md; worth repeating because product work falls into it for every editing surface. Most edits should be inline or progressive, not modal.
+- **Modal-as-first-thought.** Already an AI tell; worth repeating because product work falls into it for every editing surface. Most edits should be inline or progressive, not modal.
 
 ## Pen-specific
 

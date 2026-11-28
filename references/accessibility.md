@@ -1,6 +1,6 @@
 # Accessibility — beyond the 5-point checklist
 
-SKILL.md § Accessibility names five non-negotiable checks (contrast, hit targets, color-as-only-signal, names-map-to-roles, focus states). This file extends them — the topics that matter for shipping accessible products in 2026 but don't fit in a one-page rule list.
+SKILL.md § Discipline rules § Accessibility names five non-negotiable checks (contrast, hit targets, color-as-only-signal, names-map-to-roles, focus states). This file extends them — the topics that matter for shipping accessible products in 2026 but don't fit in a one-page rule list.
 
 **Standards baseline.** Target [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/), the current W3C recommendation, also published as [ISO/IEC 40500:2025](https://www.w3.org/WAI/news/2025-10-21/wcag22-iso/). 2.2 adds nine new success criteria over 2.1; the ones most relevant for design are target size minimum (2.5.8), focus appearance (2.4.11 / 2.4.12), focus not obscured (2.4.13), dragging movements (2.5.7), consistent help (3.2.6), redundant entry (3.3.7), and accessible authentication (3.3.8 / 3.3.9). Where a project has no stated standard, default to 2.2 AA. WCAG 2.1 is acceptable for projects under existing certification; older versions (2.0) are not.
 
@@ -296,5 +296,5 @@ Fix what fails before reporting done. Don't note a11y failures as "TODOs" — th
 
 ## See also
 
-- SKILL.md § Accessibility — the 5-point baseline (always-on).
+- SKILL.md § Discipline rules § Accessibility — the 5-point baseline (always-on).
 - [`states.md`](states.md) — focus-with-error edge case, disabled contrast, error-not-color-alone.

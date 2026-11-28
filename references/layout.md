@@ -2,7 +2,7 @@
 
 Layout is the substrate of every design. Done with intent, it disappears: the user finds what they need, the eye moves through the surface in the order the design wants, the rhythm matches the content. Done by reflex, it produces the same balanced-card grid on every screen and reads as machine-generated regardless of how the rest of the design is treated.
 
-This reference is the depth behind the responsive breakpoint table in SKILL.md and the density guidance in [product.md](product.md). Use it when the design feels *"templated"*, *"flat"*, *"all the same"*, or *"missing something"*; those are layout-rhythm signals.
+This reference holds the canonical breakpoint table, the elevation and radius defaults, and the optical adjustments, and is the depth behind the density guidance in [product.md](product.md). Use it when the design feels *"templated"*, *"flat"*, *"all the same"*, or *"missing something"*; those are layout-rhythm signals.
 
 ## Grids and what they're for
 
@@ -102,7 +102,7 @@ Sidebar guidance:
 - Single-level by default; second-level navigation lives in the main area or in a per-section nav, not stacked inside the sidebar.
 
 ### The dashboard grid
-A grid of metric-cards, charts, and tables. The trap: making every cell the same size, which compounds into the *"identical card grid"* anti-pattern banned in SKILL.md.
+A grid of metric-cards, charts, and tables. The trap: making every cell the same size, which compounds into the *"identical card grid"* AI tell ([distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells)).
 
 Dashboard guidance:
 - Differentiate card sizes by what they hold (a sparkline is 1×1; a chart is 2×2; a primary KPI is 1×2 with the number doing the visual work).
@@ -131,11 +131,26 @@ Cards earn their place in three situations:
 
 When none of those apply, render the group as a list with stronger typography or as separated sections with rhythm. Cards-by-reflex is a fast way to make a brand page feel like a generic product page.
 
-**Never nest cards inside cards.** The SKILL.md ban exists because the layout pattern is unsalvageable; if you find yourself reaching for a nested card, the outer card probably shouldn't have been a card to begin with. Use spacing, typography, and subtle dividers for hierarchy within a card instead.
+**Never nest cards inside cards.** The ban ([distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells)) exists because the layout pattern is unsalvageable; if you find yourself reaching for a nested card, the outer card probably shouldn't have been a card to begin with. Use spacing, typography, and subtle dividers for hierarchy within a card instead.
 
 ## Working with breakpoints
 
-The SKILL.md responsive table covers the canonical breakpoints (Mobile 390, Tablet 768, Desktop 1440). Layout decisions per breakpoint:
+The canonical breakpoints (SKILL.md § Discipline rules) and their levers. Frame sizes are fixed; content width and gutters are what change:
+
+| Breakpoint | Frame size | Content max-width | Side gutter | Column gap |
+|------------|------------|-------------------|-------------|------------|
+| Mobile     | 390 × 844  | 358               | 16          | 12         |
+| Tablet     | 768 × 1024 | 704               | 32          | 16         |
+| Desktop    | 1440 × 900 | 1200              | 120         | 24         |
+
+Pick one pattern per project and stay with it:
+
+- **Per-breakpoint frames**, for marketing pages, dashboards, and anywhere the layout shifts sharply: one sibling frame per breakpoint (`LoginPage_Desktop`, `LoginPage_Tablet`, `LoginPage_Mobile`) sharing components and variables.
+- **One fluid frame**, for app surfaces that scale predictably: `width: "fill_container"` and auto-layout that holds as the parent resizes. Test it by resizing the canvas frame.
+
+Bind content max-width to `$maxContent` (default 1200) so a project can override it in one place. Prose takes the tighter of `$maxContent` and about 65ch at its font size.
+
+Layout decisions per breakpoint:
 
 ### Mobile (390 wide)
 - Single column always; multi-column is almost never right at this size.
@@ -184,11 +199,19 @@ The visual element stays small; the tap target gets enough surface area to land.
 
 Touch-target adherence on desktop is also worth aiming for. Mouse users with low-precision pointing (older users, users with motor difficulties, users on a touchpad) benefit from the extra surface area too.
 
+## Elevation and corner radius
+
+Layered shadows read more physical than a single drop. The baseline is two layers, an ambient one (low offset, soft) and a direct one (modest offset, tighter); in CSS terms `0 1px 2px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.10)`. In Pen each layer is one `effect` entry: `effect: [{ type: "shadow", shadowType: "outer", offset: { x: 0, y: 1 }, blur: 2, color: "#0000000F" }, { type: "shadow", shadowType: "outer", offset: { x: 0, y: 4 }, blur: 12, color: "#0000001A" }]`. Bind the colour to the project's shadow token when it has one. A single drop shadow at 40% opacity is the AI default; use the layered pair even at the lowest tier. Product surfaces often need no shadow at all ([product.md](product.md) § Borders over shadows). Document the full elevation scale, and its dark-mode alternatives (inner glows or 1px borders), in the project's `design-system/elevation.md` when it has one.
+
+**Nested radius: child ≤ parent, no exceptions.** A 12px card with 8px inputs is right; a 12px card with 16px inputs is broken. When the child sits flush inside `p` pixels of padding in a parent of radius `r`, the concentric child radius is `r - p`. Snap half pixels down for the child, never up.
+
 ## Optical adjustments
 
 The pixel grid is precise; the eye isn't. A handful of common adjustments compensate:
 
-- **Icon centring.** Geometric centring of triangles, arrows, and other asymmetric glyphs reads off-centre. A play-triangle shifts right by 1–2px; an arrow shifts toward its direction by 1–2px; a chevron centres on its visual midpoint, not its bounding box.
+- **Icon centring.** Geometric centring of triangles, arrows, and other asymmetric glyphs reads off-centre. A play-triangle shifts right by 1–2px; an arrow shifts toward its direction by 1–2px; a chevron centres on its visual midpoint, not its bounding box. An icon geometrically centred in a circular button often reads off-centre too; nudge it 1–2px where the eye expects it.
+- **Icon and text contrast.** An icon paired with a text label is usually a step quieter (70–80% opacity, or one token lighter) so the text reads as primary. Equal weight makes two competing focal points.
+- **Optical centre.** A modal, or hero text above imagery, sits slightly above geometric centre (about 40–45% from the top); a geometrically centred modal on a tall viewport looks like it is sinking.
 - **Text optical alignment at container edges.** Body text starting at `x: 0` looks indented because letterform whitespace pushes the visual edge inward. For display-sized text against a container edge, apply a negative offset (roughly -0.05em in pixel terms; for a 64px headline that's about -3px).
 - **Vertical text centring in buttons.** Button labels are usually optically centred slightly higher than the geometric centre because of the baseline. If a button looks bottom-heavy, nudge the label up by 1px.
 - **Hanging punctuation.** Quote marks, dashes, and similar punctuation pulled into the margin for pull-quotes and editorial layouts. Reserve for editorial; not for product UI.
@@ -197,11 +220,11 @@ These adjustments are small per element and visible in aggregate. The surface en
 
 ## Layout anti-patterns
 
-In addition to the bans in SKILL.md, layout has its own:
+In addition to the AI tells in [distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells), layout has its own:
 
 - **Same vertical padding everywhere.** Reads as templated.
-- **Cards inside cards.** Banned in SKILL.md; the layout failure that drives it is using cards as the only grouping mechanism.
-- **Three-column equal-card grid as the default for "features."** Banned in SKILL.md; the layout failure is reaching for the same grid shape on every page.
+- **Cards inside cards.** An AI tell; the layout failure that drives it is using cards as the only grouping mechanism.
+- **Three-column equal-card grid as the default for "features."** An AI tell; the layout failure is reaching for the same grid shape on every page.
 - **Sidebar that doubles the main content's chrome.** Bordered, shadowed, with its own header. Sidebar should be calmer than main.
 - **Centred-everything in product UIs.** Centred page titles, centred body, centred forms. Reads as marketing-leaked-into-product.
 - **Edge-to-edge full-bleed content in product surfaces.** Brand can full-bleed; product surfaces benefit from contained content with predictable margins.

@@ -67,7 +67,7 @@ Components extract to one of:
 - **The current `.pen` document.** A `reusable: true` node lives in the document; instances inside the same file can `ref` it. Good for components specific to this `.pen`.
 - **An imported `.lib.pen`.** The component lives in a library file used across multiple `.pen` files. Good for project-wide components.
 
-If a `.lib.pen` is already imported and the candidate is project-wide, extract there. If no library exists yet and the component is project-wide, this is the moment to create the library (see [SKILL.md](../SKILL.md) `.lib.pen libraries` section).
+If a `.lib.pen` is already imported and the candidate is project-wide, extract there. If no library exists yet and the component is project-wide, this is the moment to create the library (see [composition-patterns.md](composition-patterns.md) § When to extract to `.lib.pen`).
 
 ### 4. Author the canonical version
 Build the extracted version with care; this is the version that will propagate. Specifically:

@@ -110,8 +110,12 @@ On data-dense product surfaces the hairline border is the elevation signal. Do n
 
 ## Verifying a slice
 
-1. `Get(id, visitor)` for geometry and clipping.
-2. `Get(id, { depth: 2 })` printed for property values when a number looks wrong.
-3. `TakeScreenshot([id])` once for visual sign-off.
+Use numbers when a screenshot shows something off that you cannot measure (*"the gap between sections looks wrong"*). They debug; the screenshot loop stays the verification path.
+
+1. **Locate.** Print the subtree with names and resolved bounds: `Get(cardId, (n, c) => Print(c.depth, n.id, n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height, c.problems || ""))`.
+2. **Fix** in one call, for example `Update(buttonId, { fill: "$brand-green" })` and `Update(linkRowId, { padding: [8, 0, 0, 0] })`. There is no `paddingTop`; use the padding array and read the current padding first when other sides must stay.
+3. **Verify structure.** Run the same visitor and confirm only the intended bounds changed.
+4. **Verify properties.** `Print(Get(buttonId, { depth: 0 }))` and confirm `fill` is still `$brand-green`, not a raw hex. `Get(id, { depth: 2 })` shows more when a number looks wrong.
+5. **Sign off.** `TakeScreenshot([cardId])`, scoped to the changed subtree, once.
 
 If a call fails, read the message verbatim and patch with `editId` + `edits`. If the message names a property, check it against `pen-schema.md` from the connected server before guessing.

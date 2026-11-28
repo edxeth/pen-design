@@ -2,7 +2,21 @@
 
 Typography is the fastest move out of AI-default territory. Colour, layout, and motion can all reach for safe defaults that look competent and read as machine-generated. A deliberate typographic choice signals intent more loudly than any other axis. Get this one right and most of the design follows.
 
-This reference is the depth behind SKILL.md's typography defaults (the negative-space rules in the Aesthetic foundation and the "Inter as UI font" anti-pattern). It covers font selection, pairing, scale, readability, numerals, and special moves. For register-specific pairings, see [brand.md](brand.md) and [product.md](product.md).
+This reference holds the typography defaults for a design with no stated direction and the depth behind them, including the "Inter as UI font" AI tell ([distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells)). It covers font selection, pairing, scale, readability, numerals, and special moves. For register-specific pairings, see [brand.md](brand.md) and [product.md](product.md).
+
+## Defaults when the project pins no font
+
+When `design-system/tokens.md` and the live variables pin no font stack, default by project type. User direction and an existing stack always win.
+
+- **Dashboards and software UI:** `Geist` + `Geist Mono`, or `Satoshi` + `JetBrains Mono`.
+- **Marketing and editorial:** `Cabinet Grotesk` or `Satoshi` for display; add a modern serif (`Instrument Serif`, `Editorial New`) only when the brand warrants it. Leave Fraunces out of this default: Cabinet Grotesk with Fraunces is the reflex pair listed below.
+- **Banned by default:** `Inter` as the UI font and generic serifs (`Times New Roman`, `Georgia`, `Garamond`, `Palatino`).
+- **Body width:** about 65 characters per line.
+- **Dense layouts:** numerics in a monospace font so figure columns align, even inside sans-serif UI.
+- **Tabular numerals** on every column of numbers (tables, dashboards, price grids, comparison cards): `font-variant-numeric: tabular-nums`. Note it in the component's `context` so the engineer ships the CSS.
+- **Balanced headings:** multi-line display headings use `text-wrap: balance`; a single orphaned word on the last line is the most common typographic AI tell after font choice.
+- **Non-breaking spaces** bind values to units in microcopy (`10&nbsp;KB`, `⌘&nbsp;+&nbsp;K`, `Mr.&nbsp;Smith`). Record the intent in the project's `voice.md` when it has one.
+- **Optical sizing:** with a variable font that exposes `opsz`, match the optical size to the rendered size.
 
 ## Why typography signals intent
 
@@ -127,7 +141,7 @@ Three consecutive type sizes within 2px of each other (14, 16, 18) read as no sc
 ## Readability
 
 ### Measure (line length)
-Body copy reads best at 60–75 characters per line. This skill's SKILL.md uses 65ch as the safe ceiling on long-form prose. Use `width: "fill_container(max-65ch)"` patterns where possible.
+Body copy reads best at 60–75 characters per line. This skill uses 65ch as the safe ceiling on long-form prose. Use `width: "fill_container(max-65ch)"` patterns where possible.
 
 Long-form text (blog posts, documentation, manifesto pages) sits at 60–70ch.
 Short-form UI text (cards, list items, modals) can go wider, up to 90ch, because the chunks are small.

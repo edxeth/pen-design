@@ -29,7 +29,7 @@ Get(n => n.reusable && Print(n.id, n.name))
 Print(GetVariables())
 ```
 
-The agent reads `assets/design-system/visual-style.md`, `tokens.md`, `forms.md` (project's form patterns), `onboarding.md` (project commits guided onboarding with sample-data option), and `voice.md` (microcopy tone). Loads `references/flows.md` § Onboarding flows, § Multi-step forms / wizards, and `references/states.md` § Onboarding states.
+The agent reads the project's `design-system/visual-style.md`, `tokens.md`, `forms.md` (project's form patterns), `onboarding.md` (project commits guided onboarding with sample-data option), and `voice.md` (microcopy tone). Loads `references/flows.md` § Onboarding flows, § Multi-step forms / wizards, and `references/states.md` § Onboarding states.
 
 ## Step 2: Plan the screens
 

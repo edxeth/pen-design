@@ -202,7 +202,7 @@ Three flavors, picked by severity:
 
 ## Verification — which state to screenshot
 
-Per the verification ladder in SKILL.md, screenshots are expensive. When you do reach for one to confirm a stateful design, screenshot the **worst** state — typically the error or disabled state — not the default. The default is what the model has been staring at; the failure state is where breaks hide:
+Per the screenshot loop in SKILL.md, screenshots are expensive. When you do reach for one to confirm a stateful design, screenshot the **worst** state — typically the error or disabled state — not the default. The default is what the model has been staring at; the failure state is where breaks hide:
 
 - For a form, screenshot the **error** variant (focused-with-error edge case if the design has one).
 - For a list, screenshot the **empty** state (first-use lockup, since it has the most surface).

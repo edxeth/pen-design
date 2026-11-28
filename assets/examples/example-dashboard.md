@@ -20,7 +20,7 @@ read_skill({ path: "execute.md" })
 read_skill({ path: "guide/table.md" })
 ```
 
-The agent reads `assets/design-system/visual-style.md` (style + palette + fonts), `tokens.md` (token values), `navigation.md` (project commits sidebar + main), and `data-viz.md` (project's chart palette and library commitments).
+The agent reads the project's `design-system/visual-style.md` (style + palette + fonts), `tokens.md` (token values), `navigation.md` (project commits sidebar + main), and `data-viz.md` (project's chart palette and library commitments).
 
 Loads `references/layout-patterns.md` § Dashboard layouts and `references/data-viz.md` (the 25-chart selection matrix and tile shapes).
 

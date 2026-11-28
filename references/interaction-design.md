@@ -157,7 +157,7 @@ The design file doesn't author the runtime animation, but the `context` string o
 When engineers implement, this is the spec.
 
 ### Verify state coverage at step 6
-The SKILL.md verification checklist includes *"every component you authored has the states it needs."* Walk each interactive component and confirm:
+Step 6 of the SKILL.md workflow gates states: each planned state is rendered, not only declared in tokens. Walk each interactive component and confirm:
 
 - Hover exists, eases in
 - Focus is visible, contrasts ≥3:1 against surface

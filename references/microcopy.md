@@ -25,6 +25,11 @@ Three axes to calibrate per project:
 
 Most B2B SaaS lives at the centre of all three: friendly, serious, calm. Consumer apps tend toward casual, playful, and energetic. Pick a position and hold it across surfaces. Voice that drifts (formal in error, casual in success) reads as inconsistent.
 
+Defaults that hold in almost every voice:
+
+- **Active voice, second person, title case for UI labels.** 'Install the CLI' beats 'The CLI will be installed'; 'Your settings' beats 'My settings'; 'Save changes' beats 'save changes'.
+- **Numerals for counts and quantities.** '8 deployments' beats 'eight deployments'; numbers scan faster than words.
+
 For the project's specific voice commitments, see `design-system/voice.md`: the project's calibration of these principles.
 
 ## Headlines

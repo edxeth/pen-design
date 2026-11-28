@@ -58,7 +58,7 @@ Is there one moment on the page that wouldn't survive being deleted? A custom da
 
 ### 6. AI-default tells are absent
 
-Does the design have any of the anti-patterns from the Aesthetic foundation section — pure white/black, Inter with no direction, pill badges defaulted to `cornerRadius: 999`, full-opacity accent everywhere, soft shadows where the direction called for hairline borders?
+Does the design have any of the [AI tells](#ai-tells) below — pure white/black, Inter with no direction, pill badges defaulted to `cornerRadius: 999`, full-opacity accent everywhere, soft shadows where the direction called for hairline borders?
 
 **Fail mode:** the design reads as AI-generated at a glance — not because of any single flaw, but because nothing signals deliberate intent.
 **Fix:** name the specific tell and override it. "Cards have soft shadows but the direction called for flat surfaces. `Update(cardId, { effect: [] })`."
@@ -101,6 +101,25 @@ If this second answer is obvious too, the design avoided the first reflex but la
 
 **Fail mode:** the design's direction *"AI workflow tool, modern, clean"* produced a violet-on-cream layout indistinguishable from the rest of the category. Or the direction *"AI workflow tool, but not the SaaS-cream default"* produced an editorial serif on warm-grey that's now itself the next-tier default.
 **Fix:** rework the aesthetic direction until both tiers fail. Name what specifically would surprise someone who knows the category AND the anti-reference. Reach further from the reflex. The reflex-reject aesthetic lanes in [brand.md](brand.md) catch the currently-saturated second-tier families.
+
+## AI tells
+
+These read as machine-generated at a glance. Never ship them by default, and fix them in passing when you meet them in an existing file. When the user's direction explicitly opts into one (a brand that does use Inter, a deliberate neon look), follow it: the rule is "don't reach for these by default", not "refuse them on demand".
+
+- Pure `#000000` or `#FFFFFF` bound directly; use a variable that resolves to off-black or off-white.
+- `Inter` as the UI font, or generic serifs (`Times`, `Georgia`, `Garamond`) for display ([typography.md](typography.md)).
+- Neon glow shadows, outer glows, or purple-to-blue gradient fills on headings.
+- Three-column equal-card grids as the default "features" or "benefits" layout ([layout-patterns.md](layout-patterns.md) has alternatives).
+- Fabricated numbers, metrics, or "system stats" sections invented to fill space.
+- Placeholder names (`John Doe`, `Acme`, `Nexus`, `Lorem Ipsum`) left in shipped designs; use plausible, context-appropriate content, or `Generate("ai", nodeId, prompt)` for imagery.
+- Copywriting clichés: "Elevate", "Seamless", "Unleash", "Next-Gen", "Revolutionize", "Empower". The full list and replacements are in [ux-writing.md](ux-writing.md).
+- `LABEL // YEAR` and similar affectations borrowed from generated portfolio sites.
+- Emojis in production UI, unless the user opts in for voice or microcopy.
+- Filler hero copy: "Scroll to explore", "Swipe down", animated chevrons.
+- Glassmorphism by default: blurred panels and frosted cards used as decoration. Use it only for a reason that sits in the direction.
+- The hero-metric template: a giant number, a small label, and a row of three supporting stats. Choose another anatomy unless the user asked for it.
+- Nested cards: a card inside a card, ever. Use spacing or a divider for the inner grouping.
+- A modal as the first thought. Exhaust inline disclosure and expand-in-place first; keep modals for destructive confirms, blocking auth, and moments where the rest of the screen must not be reachable.
 
 ## Kill switch
 

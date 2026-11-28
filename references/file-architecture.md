@@ -2,9 +2,9 @@
 
 How `.pen` files are organised, at the single-file level (frame regions, naming, status) and at the project level (one `.pen` vs many, what each file owns, when to split). The discipline is what keeps a project navigable as it grows from a one-page sketch to a multi-team product surface.
 
-**What this file owns:** the Cover frame template, the section-region layout (SourceOfTruth / BuildReady / UXStates / Responsive / Exploration / Archive), hierarchical naming patterns for multi-screen flows, file-level and component-level status taxonomies, single-`.pen` vs multi-`.pen` decision tree, what NOT to put in a `.pen`, completeness checklists per project type (SaaS / Website / Mobile), AI-readiness as a meta-principle.
+**What this file owns:** the Cover frame template, the section-region layout (SourceOfTruth / BuildReady / UXStates / Responsive / Exploration / Archive), hierarchical naming patterns for multi-screen flows, file-level and component-level status taxonomies, single-`.pen` vs multi-`.pen` decision tree, what NOT to put in a `.pen`, completeness checklists per project type (SaaS / Website / Mobile), the `metadata` keys and annotation `note` nodes that feed hand-off, AI-readiness as a meta-principle.
 
-**What this file does NOT own:** the discipline rules themselves (Cover frame, section frames, hierarchical naming). Those live in SKILL.md § File architecture and apply unconditionally. The schema for `.lib.pen` libraries and imports lives in the runtime docs (`read_skill({ path: "pen-schema.md" })`). When to load each reference file lives in SKILL.md § Design intelligence: when to deviate.
+**What this file does NOT own:** the discipline rules themselves (Cover frame, section frames, hierarchical naming). Those live in SKILL.md § Discipline rules § File architecture and apply unconditionally. The schema for `.lib.pen` libraries and imports lives in the runtime docs (`read_skill({ path: "pen-schema.md" })`). When to load each reference file lives in SKILL.md § Load when.
 
 ## When to load this file
 
@@ -42,7 +42,7 @@ Every `.pen` file opens with a top-level frame named `Cover`, positioned at canv
 | `Shipped` | In production. The file is now historical reference. |
 | `Deprecated` | No longer accurate. Either updated, replaced, or sunset. |
 
-**Recommended Cover `context`:** *"File operating manual: owner, status, version, scope, links. Read first to determine if this file is safe to build from and what's in or out of scope."*
+**Required Cover `context`:** `"File operating manual: owner, status, version, scope, links."` You may append one sentence such as *"Read first to determine if this file is safe to build from and what's in or out of scope."* Each field is a text child of the Cover.
 
 **Cover frame layout.** A simple two-column layout works: labels on the left (`Owner:`, `Status:`, `Version:`, `Last updated:`, `In scope:`, `Out of scope:`, `Links:`), values on the right. Use the project's `tokens.md` if present; otherwise default to `$textBase` for labels and `$textBase` bold for values. Keep the Cover frame ≤ 800px wide so the whole thing reads at a glance.
 
@@ -81,7 +81,7 @@ This sounds heavyweight; it isn't. The first time someone (or a downstream tool)
 
 ## Hierarchical naming for multi-screen flows
 
-SKILL.md § Naming requires PascalCase, semantic names. For multi-screen flows, extend with a `/`-delimited path:
+SKILL.md § Discipline rules § Naming requires PascalCase, semantic names. For multi-screen flows, extend with a `/`-delimited path:
 
 ```
 [Area] / [Flow] / [Step] / [Screen] / [State] / [Breakpoint]
@@ -124,6 +124,35 @@ Exploration:   Auth / SignUp / 01 / EmailEntry / Alternative-magic-link / Deskto
 ```
 
 Optional but useful for very large files.
+
+## Metadata and annotations
+
+Every interactive node (button, link, input, toggle, tab, dropdown, card-as-target) carries a `metadata` object that travels with the file and feeds engineering, QA, and analytics hand-off. Every screen-level surface ships `note` nodes beside (not inside) its design frame.
+
+### Metadata on interactive nodes
+
+`Entity.metadata` is `{ type: string, [key: string]: any }`. Set it in the same `execute` call that creates the node. Keys:
+
+- `type`, required: `"interactive"` for buttons, links, form controls, and toggles; `"display"` for data nodes (KPI cards, table cells with data); `"static"` for visual primitives.
+- `testId`: short, stable, kebab-case, for QA automation (`"signin-submit-button"`).
+- `analytics`: `{ event, props? }` for the primary interaction (`{ event: "auth.signin_attempt", props: { method: "password" } }`).
+- `aria`: `{ role?, label?, describedBy? }` when the rendered semantics differ from the visual role.
+- `copy`: `{ namespace, key }`, the i18n key of the visible text when the design captures translatable copy.
+- `validation`, form inputs only: `{ required, pattern?, errorCopy: { format?, required?, mismatch? } }`.
+
+### Annotation `note` nodes, one per concern
+
+Place them as siblings of the design frame, to its right at a consistent gutter (about 80 px). One concern per note keeps each one findable and editable:
+
+1. **State contract**: every interactive node and the states it ships, tokens cited by name.
+2. **Accessibility contract**: contrast pairs with computed ratios, focus order, ARIA roles, keyboard map.
+3. **Validation copy**: the empty, format, and server error message of every field, plus the card-level submit error.
+4. **Motion contract**: duration and easing of each transition (hover, focus, pressed, page load, submit success).
+5. **Analytics events**: every event with name and props, matching the `metadata.analytics` entries.
+6. **i18n notes**: string-length tolerance (German runs 30% longer and more), RTL, locale-specific copy.
+7. **Flow context**: what comes before and after this surface, back-stack behaviour, deep links.
+
+`note` nodes (schema 2.22) take `content` and an optional `color` (default `#FEE484`); they have no text styling, `fill`, `stroke`, or `effect`, and the `prompt` and `context` node types no longer exist (`context` stays a string property on every node). Notes do not render in `TakeScreenshot`; they serve whoever reads the file in the editor or through the tools.
 
 ## Component status (re-stated)
 
@@ -356,7 +385,7 @@ Fix what fails. The point of the discipline is to make the file readable in 30 s
 ## See also
 
 - SKILL.md § Discipline rules § File architecture: the always-apply rules (Cover frame, section regions, hierarchical naming).
-- SKILL.md § Design-system convention: when to scaffold `design-system/` markdown files alongside `.pen` files.
+- SKILL.md § Discipline rules (design source priority) and failure mode 4: when to scaffold `design-system/` markdown files alongside `.pen` files.
 - [`composition-patterns.md`](composition-patterns.md): component status workflow.
 - The runtime schema (`read_skill({ path: "pen-schema.md" })`): `.pen` data model, `.lib.pen` libraries, imports.
 - [`runtime-tools.md`](runtime-tools.md): `FindEmptySpace` for placing section regions.

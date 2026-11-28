@@ -20,7 +20,7 @@ The agent needs the pen.dev desktop app running and its MCP server registered as
 
 This is the one place that records which software versions this skill release was tested against. Other documents link here instead of repeating it.
 
-**Skill v2.1.0 baseline**
+**Unreleased baseline (after v2.0.0)**
 
 | Component | Baseline version | What was verified |
 |-----------|----------------|-------------------|
@@ -43,7 +43,7 @@ This table is a tested baseline, not a promise about other versions. Other versi
 - CLI: `pen version`.
 - Runtime contract: `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })` return the documentation of the version you are connected to. Use those docs to inspect the installed API, and reconcile them with the observed-behavior notes in `references/runtime-tools.md`.
 
-**Known older-version mismatch:** Desktop 1.2.1 exposed the legacy nine-tool API, not the API used by this release. Use the desktop baseline above for a reproducible v2.1.0 setup. A different 1.2.x version is not automatically compatible. The old `@pencil.dev/cli` package is deprecated; the optional CLI baseline uses `@pen.dev/cli`.
+**Known older-version mismatch:** Desktop 1.2.1 exposed the legacy nine-tool API, not the API used by this release. Use the desktop baseline above for a reproducible setup. A different 1.2.x version is not automatically compatible. The old `@pencil.dev/cli` package is deprecated; the optional CLI baseline uses `@pen.dev/cli`.
 
 **If your versions differ from the baseline**
 

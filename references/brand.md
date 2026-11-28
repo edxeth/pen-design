@@ -2,7 +2,7 @@
 
 Brand work is design where the design *is* the product: marketing pages, landing pages, campaign sites, conference microsites, portfolios, manifesto pages, launch pages. The page exists to make the user feel something specific about the brand. Everything else is in service of that feeling.
 
-This reference is the depth behind the brand entry in SKILL.md's register section. If you're working on app surfaces, dashboards, or admin tools, you want [product.md](product.md) instead.
+This reference is the depth behind the brand register that SKILL.md's default workflow names in step 2. If you're working on app surfaces, dashboards, or admin tools, you want [product.md](product.md) instead.
 
 ## The anti-reference move
 
@@ -58,7 +58,7 @@ The surface IS the colour. No off-canvas, no neutral relief. The colour goes wal
 
 Moves: a full-bleed coloured viewport, type sitting directly on the colour, photography or illustration in a tonally-related palette.
 
-Default to restrained unless the brand's identity demands more. The "one accent ≤10%" rule from SKILL.md is restrained only; committed, full palette, and drenched exceed it on purpose. Don't collapse every design to restrained by reflex. For OKLCH theory and palette construction, see [color-and-contrast.md](color-and-contrast.md).
+Default to restrained unless the brand's identity demands more. The "one accent ≤10%" rule from [color-and-contrast.md](color-and-contrast.md) is restrained only; committed, full palette, and drenched exceed it on purpose. Don't collapse every design to restrained by reflex. For OKLCH theory and palette construction, see [color-and-contrast.md](color-and-contrast.md).
 
 ## Typography
 
@@ -93,7 +93,7 @@ For per-character moves (small caps, all-caps tracking, italic restraint, OpenTy
 Brand work tolerates much more whitespace than product work. Rhythm is intentional pauses, not packed information.
 
 ### Hero anatomy beyond the SaaS template
-The hero-metric template is banned in SKILL.md anti-patterns. Brand heroes have richer options:
+The hero-metric template is an AI tell ([distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells)). Brand heroes have richer options:
 
 - **One sentence plus one image.** The sentence does the brand work; the image carries the feeling.
 - **One huge sentence.** The sentence at 120–160px IS the hero. No supporting copy.
@@ -128,7 +128,7 @@ Avoid:
 
 ## Brand-specific anti-patterns
 
-In addition to the bans in SKILL.md, brand work has its own:
+In addition to the AI tells in [distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells), brand work has its own:
 
 - **Scroll-to-explore copy and animated chevrons.** The user knows how to scroll.
 - **AI-elevate copy register.** *"Elevate your workflow"*, *"Unleash the power of"*, *"Seamless integration"*, *"Empowering teams"*. Strike all of these. See [ux-writing.md](ux-writing.md) for the full list and the replacement vocabulary.

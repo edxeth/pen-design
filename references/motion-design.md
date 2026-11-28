@@ -2,7 +2,7 @@
 
 Motion is a design surface. Done with intent, it confirms what just happened, maintains spatial continuity, expresses brand personality. Done by reflex, it irritates, distracts, or signals AI default. Most generated motion lands in the second bucket because the model defaults to *"add some animation"* without naming what each animation is doing.
 
-This reference is the depth behind the motion bullets in [brand.md](brand.md), [product.md](product.md), and SKILL.md's negative-space defaults. Use it when planning motion on any surface and when auditing an existing design's motion choices.
+This reference is the depth behind the motion bullets in [brand.md](brand.md), [product.md](product.md), and the interaction defaults in [color-and-contrast.md](color-and-contrast.md). Use it when planning motion on any surface and when auditing an existing design's motion choices.
 
 ## What motion is for
 
@@ -120,7 +120,7 @@ The softened motion still earns the three jobs above (continuity, confirmation, 
 
 ## Anti-patterns
 
-In addition to the bans in SKILL.md, motion has its own:
+In addition to the AI tells in [distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells), motion has its own:
 
 - **Animated everything.** Cards that slide in on page load, buttons that pulse on hover, icons that rotate when you click them. The page never settles; the user can't focus.
 - **Parallax on long pages.** A 2010s holdover. Mostly distracting; rarely earns the spatial complexity it adds.

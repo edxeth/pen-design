@@ -177,6 +177,6 @@ The full canvas screenshot shows the regions visually. Cover top-left, Source of
 - `references/file-architecture.md`: the canonical reference for Cover frames, sections, naming, multi-`.pen` decisions.
 - `references/composition-patterns.md` § Component status workflow.
 - `assets/design-system/file-architecture.md`: project's file-architecture commitments.
-- `assets/design-system/visual-style.md`: project's chosen style.
+- The project's `design-system/visual-style.md`: its chosen style.
 - `assets/examples/example-component-deep-dive.md`: deeper example of working with components within a `.pen`.
 - `SKILL.md` § Discipline rules § File architecture.

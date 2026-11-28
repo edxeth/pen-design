@@ -2,6 +2,8 @@
 
 The pen.dev desktop app ships its own MCP server and its own agent documentation. Both change with app releases. This file does not copy them. It tells you how to read the live versions, and it records the contracts and recipes that hold across releases.
 
+`.pen` files are JSON with a published schema ([the .pen format](https://docs.pen.dev/for-developers/the-pen-format)), but the server reports them as encrypted and edits go only through the tools.
+
 **The running server is the authority.** If anything below disagrees with the tool list, a tool schema, or `read_skill` output from the connected server, trust the server and say so.
 
 ## Entry protocol
@@ -138,7 +140,7 @@ Get(pageId, n => n.fill === "#3E9D55" && Update(n.id, { fill: "$accent" }))
 TakeScreenshot([cardId])
 ```
 
-**Export for hand-off.** Export writes files to disk, so confirm the destination with the user first.
+**Export deliverables.** For assets the user will ship or share, ask for the format when unstated and confirm the destination with the user first: Export writes files to disk. Comparison PNGs and image assets for a code build follow [`code-handoff.md`](code-handoff.md) instead.
 
 ```js
 Export([pageId], "png", "./exports")

@@ -19,7 +19,7 @@ Get(n => n.reusable && Print(n.id, n.name))
 Print(GetVariables())
 ```
 
-The agent reads `assets/design-system/visual-style.md`, `tokens.md`, and `data-viz.md` (the project's chart palette and library commitments). Loads `references/data-viz.md` (the 25-chart selection matrix and the Okabe-Ito / ColorBrewer / Viridis palettes) and `references/layout-patterns.md` § Dashboard layouts.
+The agent reads the project's `design-system/visual-style.md`, `tokens.md`, and `data-viz.md` (the project's chart palette and library commitments). Loads `references/data-viz.md` (the 25-chart selection matrix and the Okabe-Ito / ColorBrewer / Viridis palettes) and `references/layout-patterns.md` § Dashboard layouts.
 
 ## Step 2: Pick the chart per data shape
 

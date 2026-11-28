@@ -6,7 +6,7 @@ A library of starting palette *recipes* the agent picks from when starting green
 
 **What this file does NOT own:** the project's actual hex values. Those live in `design-system/tokens.md` (project-owned, version-controlled) and in the `.pen` file's `variables` section (live in the design). This file does not define the project's palette; it lists the menu of starting picks the agent surfaces.
 
-Colour theory and the two-role-architecture rule are in `SKILL.md` § Aesthetic defaults: Colour. Colour-blind-safe palettes specifically for charts are in [`data-viz.md`](data-viz.md). The chosen style (which constrains the palette) is in [`style-catalogue.md`](style-catalogue.md).
+Colour theory and the two-role-architecture rule are in [`color-and-contrast.md`](color-and-contrast.md) § Defaults when no direction is given. Colour-blind-safe palettes specifically for charts are in [`data-viz.md`](data-viz.md). The chosen style (which constrains the palette) is in [`style-catalogue.md`](style-catalogue.md).
 
 ## When to load this file
 
@@ -34,14 +34,14 @@ The rule: **the agent reads this catalogue once at the start of a project, then 
 4. Look up the full hex scale from the source system cited in the recipe.
 5. Populate `design-system/tokens.md` with the chosen scale as semantic tokens (`$accent`, `$bg`, etc.).
 6. Call `SetVariables` to mirror the tokens into the `.pen` file's `variables` section.
-7. Record the chosen palette recipe name in `assets/design-system/visual-style.md`.
+7. Record the chosen palette recipe name in the project's `design-system/visual-style.md`.
 8. From this point onward, design with `$tokens`. Never with literal hex.
 
 See [`example-style-selection.md`](../assets/examples/example-style-selection.md) (Phase 4) for the full worked sequence including the `SetVariables` invocation.
 
 ## Two-role architecture refresher
 
-Per `SKILL.md` § Aesthetic defaults: Colour, every palette has two roles: a neutral family (4 to 6 shades for backgrounds, surfaces, borders, text) and 1 to 3 accent hues (for primary actions, highlights, brand). The catalogue below splits these so the agent picks one neutral and pairs it with one accent.
+Per [`color-and-contrast.md`](color-and-contrast.md) § Defaults when no direction is given, every palette has two roles: a neutral family (4 to 6 shades for backgrounds, surfaces, borders, text) and 1 to 3 accent hues (for primary actions, highlights, brand). The catalogue below splits these so the agent picks one neutral and pairs it with one accent.
 
 ## Neutral families (pick one as the base)
 
@@ -225,7 +225,7 @@ A chosen palette recipe maps to the project's `tokens.md` and the `.pen` file's 
    - `$warning` = Amber 500 / Amber 400
    - `$danger` = Red 600 / Red 400
 4. Agent calls `SetVariables` to mirror these into the `.pen` file's `variables` section.
-5. Agent records the palette recipe name in `assets/design-system/visual-style.md`: *'Palette: Indigo Calm. Source: Tailwind v4 (Indigo and Slate scales). APCA Lc 75+ verified across both modes.'*
+5. Agent records the palette recipe name in the project's `design-system/visual-style.md`: *'Palette: Indigo Calm. Source: Tailwind v4 (Indigo and Slate scales). APCA Lc 75+ verified across both modes.'*
 6. Subsequent designs reference `$accent`, `$bg`, `$textPrimary`, etc. via `execute`. The agent never types literal hex into `execute` for surfaces, accents, or text.
 
 For the worked example, see [`example-style-selection.md`](../assets/examples/example-style-selection.md) (Phase 4).

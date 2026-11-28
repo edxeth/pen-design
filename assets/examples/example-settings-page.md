@@ -16,7 +16,7 @@ Discover the runtime (list the tools, `get_app_state()`, then `read_skill()`, `r
 
 Then read the project files. They tell the agent what's already been decided so it doesn't redecide:
 
-- `assets/design-system/visual-style.md`: chosen style, palette, font pairing.
+- The project's `design-system/visual-style.md`: chosen style, palette, font pairing.
 - `design-system/tokens.md`: variable names for colour, spacing, type.
 - `assets/design-system/navigation.md`: confirms the project commits to a left-sidebar main nav.
 - `assets/design-system/forms.md`: § Save patterns by surface confirms autosave by default plus explicit Save for high-stakes surfaces like Billing.

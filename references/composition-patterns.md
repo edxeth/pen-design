@@ -4,7 +4,7 @@ How to design components that scale. The patterns that prevent the slow rot towa
 
 **What this file owns:** compound components, generic provider/state/actions interfaces, explicit variants vs boolean modes, slot anatomy, descendants override discipline, component status workflow (`draft`/`ready`/`stable`/`deprecated`), when to extract to `.lib.pen`, library-hygiene anti-patterns.
 
-**What this file does NOT own:** how to *read* an existing component before using it (slots, descendants paths, state activation). That's covered in [`component-anatomy.md`](component-anatomy.md). The visual states a component should cover (default/hover/focus/disabled/loading/error/success) live in [`states.md`](states.md). The Pen schema for `reusable` / `slot` / `ref` nodes lives in the runtime schema (`read_skill({ path: "pen-schema.md" })`). When to load a `.lib.pen` library at all is covered in SKILL.md § Components first.
+**What this file does NOT own:** how to *read* an existing component before using it (slots, descendants paths, state activation). That's covered in [`component-anatomy.md`](component-anatomy.md). The visual states a component should cover (default/hover/focus/disabled/loading/error/success) live in [`states.md`](states.md). The Pen schema for `reusable` / `slot` / `ref` nodes lives in the runtime schema (`read_skill({ path: "pen-schema.md" })`). When to load a `.lib.pen` library at all is covered in SKILL.md § Discipline rules § Components first.
 
 ## When to load this file
 
@@ -274,6 +274,13 @@ When extracting:
 4. Add it to `design-system/components.md` with a one-paragraph "when to use this".
 5. Replace inline uses with `ref` instantiations, instance-overriding via `descendants` where they differ.
 
+How libraries work in Pen:
+
+- A `.lib.pen` is a regular `.pen` marked as a library, holding reusable components and shared variables. The user marks it in the app (Libraries tab → Turn this file into a library); the mark cannot be undone.
+- A document uses a library through its `imports` (alias → relative path). The user imports it in the Libraries tab (`+` beside Imported Libraries browses for a file). `execute` documents no function for `imports`, and the file cannot be hand-edited, so never add an import yourself: ask the user, then inventory again.
+- Once imported, the library's variables and `reusable: true` components are available. Instantiate with `ref` nodes (`type: "ref"`, `ref: "<componentId>"`) and override per instance with `descendants`.
+- Make a library when the project has more than one `.pen` and you are recreating the same component; one-off designs do not need one.
+
 For the `execute` snippets that do all of this, see [`assets/examples/example-import-library.md`](../assets/examples/example-import-library.md).
 
 ## Anti-patterns
@@ -326,7 +333,7 @@ Fix what fails. Don't ship a component without status; don't ship boolean prop e
 
 ## See also
 
-- SKILL.md § Components first: the always-apply rule for reaching for existing components before building from primitives.
+- SKILL.md § Discipline rules § Components first: the always-apply rule for reaching for existing components before building from primitives.
 - [`component-anatomy.md`](component-anatomy.md): how to read an existing component's structure (slots, descendants paths, state activation).
 - [`states.md`](states.md): required state coverage per component type.
 - The runtime schema (`read_skill({ path: "pen-schema.md" })`): `reusable`, `slot`, `ref`, `descendants`.

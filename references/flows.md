@@ -260,7 +260,7 @@ What plausible looks like, by surface:
 | Currency / pricing | Match the product's likely audience. SaaS pricing: $29 / $79 / $299. Consumer goods: rough realism per category. |
 | Charts | Real-shape distributions — long tail, not perfectly even. Recent dates. Dates aligned to the product's billing cycle if applicable. |
 
-**Anti-pattern reminder:** the SKILL.md aesthetic-defaults section bans fabricated numbers, fake metrics, and placeholder names like John Doe / Acme. This file extends that with positive guidance — plausible content has *texture*: variation in length, in shape, in distribution. AI defaults are smooth; real data is bumpy.
+**Anti-pattern reminder:** the AI tells in [distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells) ban fabricated numbers, fake metrics, and placeholder names like John Doe / Acme. This file extends that with positive guidance — plausible content has *texture*: variation in length, in shape, in distribution. AI defaults are smooth; real data is bumpy.
 
 For images, use `Generate("ai", nodeId, "<prompt>")` or `Generate("stock", nodeId, "<query>")` (read `generate.md` from the runtime docs first). Don't leave gray rectangles labeled "Image".
 

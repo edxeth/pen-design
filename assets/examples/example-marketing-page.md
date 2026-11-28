@@ -12,7 +12,7 @@ The brief carries a constraint inside the request: avoid the SaaS defaults. The 
 
 ## Step 1: read context
 
-The agent loads `assets/design-system/visual-style.md`, `design-system/tokens.md`, and `references/layout-patterns.md`. The rule from `layout-patterns.md` § Feature sections is the load-bearing one for this brief: *the three-card feature grid is the most over-used SaaS marketing pattern; reach for alternating image-text rows or a bento grid first*. The agent commits to that rule before placing anything.
+The agent loads the project's `design-system/visual-style.md`, `design-system/tokens.md`, and `references/layout-patterns.md`. The rule from `layout-patterns.md` § Feature sections is the load-bearing one for this brief: *the three-card feature grid is the most over-used SaaS marketing pattern; reach for alternating image-text rows or a bento grid first*. The agent commits to that rule before placing anything.
 
 It also opens four headings inside `layout-patterns.md`: Hero variations for the top of the page, Pricing tables for the middle, plus Testimonial layouts and Footer architectures lower down. Each section of the page will pick deliberately from those menus.
 

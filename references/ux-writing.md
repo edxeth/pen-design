@@ -2,7 +2,7 @@
 
 Copy is a design surface. The same button with the same chrome reads differently depending on the verb on it. The same error message can scare or reassure depending on the words. Designs ship with copy baked in; treating copy as an after-thought-handoff to PMs or writers is how *"Something went wrong. Please try again later."* makes it into production.
 
-This reference is the depth behind SKILL.md's "AI copywriting clichés" anti-pattern. It covers button labels, error messages, empty states, headings, microcopy, the cliché vocabulary to refuse, and the replacements that read as specific to the product. For per-register tone differences, see [brand.md](brand.md) and [product.md](product.md).
+This reference is the depth behind the "copywriting clichés" AI tell in [distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells). It covers button labels, error messages, empty states, headings, microcopy, the cliché vocabulary to refuse, and the replacements that read as specific to the product. For per-register tone differences, see [brand.md](brand.md) and [product.md](product.md).
 
 ## Button labels
 
@@ -192,7 +192,7 @@ This means the design carries the copy. There's no *"lorem ipsum and the writer 
 
 ### Placeholder names
 
-Per SKILL.md's anti-patterns: don't ship placeholder names like *"John Doe"*, *"Acme Corp"*, *"Lorem Ipsum"*. Use plausible, context-appropriate content or `Generate("ai", nodeId, ...)` for imagery. For copy, name people with real-sounding names drawn from the design's plausible user base (*"Aiko Watanabe"*, *"Daichi Ito"*, *"Sophia Lee"*). Recognise that placeholder names age the design instantly the moment they reach a real user.
+Per the AI tells in [distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells): don't ship placeholder names like *"John Doe"*, *"Acme Corp"*, *"Lorem Ipsum"*. Use plausible, context-appropriate content or `Generate("ai", nodeId, ...)` for imagery. For copy, name people with real-sounding names drawn from the design's plausible user base (*"Aiko Watanabe"*, *"Daichi Ito"*, *"Sophia Lee"*). Recognise that placeholder names age the design instantly the moment they reach a real user.
 
 ### Empty-state copy as variants
 

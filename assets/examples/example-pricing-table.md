@@ -22,7 +22,7 @@ Get(n => n.reusable && Print(n.id, n.name))
 Print(GetVariables())
 ```
 
-The agent reads `assets/design-system/visual-style.md`, `tokens.md`, and `voice.md` (for pricing copy tone). Loads `references/layout-patterns.md` § Pricing tables and `SKILL.md` § Aesthetic defaults: Shadows.
+The agent reads the project's `design-system/visual-style.md`, `tokens.md`, and `voice.md` (for pricing copy tone). Loads `references/layout-patterns.md` § Pricing tables and `references/layout.md` § Elevation and corner radius.
 
 ## Step 2: Pick the pricing pattern
 
@@ -82,14 +82,14 @@ The Pro instance needs `Card_Pricing_Highlighted` to exist first (`cardHL` above
 
 ```js
 pos={ x: 0, y: 0 }
-cardHL=Insert(document, { type: "frame", name: "Card_Pricing_Highlighted", reusable: true, x: pos.x, y: pos.y - 700, layout: "vertical", gap: 16, padding: 32, width: 360, cornerRadius: 12, fill: "$surface", stroke: "$accent", strokeWidth: 2, effect: [{ type: "shadow", shadowType: "outer", offset: { x: 0, y: 1 }, blur: 2, color: "#0000000A" }, { type: "shadow", shadowType: "outer", offset: { x: 0, y: 8 }, blur: 24, color: "#00000014" }], placeholder: true, context: "Highlighted pricing card. Coloured border ($accent, 2px). Layered shadow (ambient + direct, two layers minimum per SKILL.md § Shadows). 'Most popular' badge at the top of the card. Hover lift is a handoff note (no motion in the file). Status: ready." })
+cardHL=Insert(document, { type: "frame", name: "Card_Pricing_Highlighted", reusable: true, x: pos.x, y: pos.y - 700, layout: "vertical", gap: 16, padding: 32, width: 360, cornerRadius: 12, fill: "$surface", stroke: "$accent", strokeWidth: 2, effect: [{ type: "shadow", shadowType: "outer", offset: { x: 0, y: 1 }, blur: 2, color: "#0000000A" }, { type: "shadow", shadowType: "outer", offset: { x: 0, y: 8 }, blur: 24, color: "#00000014" }], placeholder: true, context: "Highlighted pricing card. Coloured border ($accent, 2px). Layered shadow (ambient + direct, two layers minimum per references/layout.md § Elevation and corner radius). 'Most popular' badge at the top of the card. Hover lift is a handoff note (no motion in the file). Status: ready." })
 badge=Insert(cardHL, { type: "frame", name: "PopularBadge", layout: "horizontal", padding: [4, 12], cornerRadius: 999, fill: "$accent" })
 Insert(badge, { type: "text", name: "BadgeLabel", content: "Most popular", fontSize: 12, fontWeight: "500", fill: "$bg" })
 Insert(cardHL, { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container", slot: [] })
 Update(cardHL, { placeholder: false })
 ```
 
-Two-role colour per `SKILL.md` § Aesthetic defaults: Colour (and `references/colour-palettes.md` § Two-role architecture refresher): the card uses `$surface` (neutral) for the base + `$accent` (one hue) for the border. Don't add a second accent for the badge; the badge uses the same `$accent`.
+Two-role colour per `references/color-and-contrast.md` § Defaults when no direction is given (and `references/colour-palettes.md` § Two-role architecture refresher): the card uses `$surface` (neutral) for the base + `$accent` (one hue) for the border. Don't add a second accent for the badge; the badge uses the same `$accent`.
 
 ## Step 6: Build the Team tier
 
@@ -165,7 +165,7 @@ Confirm:
 - `references/colour-palettes.md` § Two-role architecture refresher.
 - `references/microcopy.md` § Buttons / CTAs, § Headlines.
 - `references/data-viz.md` § Pairing colour with shape (for the feature comparison checkmarks).
-- `SKILL.md` § Aesthetic defaults: Shadows, Colour.
-- `assets/design-system/visual-style.md`: project's chosen style and palette.
+- `references/layout.md` § Elevation and corner radius; `references/color-and-contrast.md` § Defaults when no direction is given.
+- The project's `design-system/visual-style.md`: its chosen style and palette.
 - `design-system/components.md`: `Card_Pricing` and `Card_Pricing_Highlighted` definitions.
 - `design-system/voice.md`: pricing-related microcopy tone.

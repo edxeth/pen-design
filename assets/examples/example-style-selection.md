@@ -139,7 +139,7 @@ After this call, the `.pen` file's `variables` section holds the same values as 
 
 ## Step 8: Record commitments in `visual-style.md`
 
-The agent edits `assets/design-system/visual-style.md`:
+The project has a `design-system/` folder, so the agent edits the project's `design-system/visual-style.md` (never the skill's packaged template):
 
 ```markdown
 ## Chosen style
@@ -241,8 +241,8 @@ The catalogues (style, palettes, fonts) are consulted *once* per project. After 
 - `references/colour-palettes.md`: the menu of palette recipes.
 - `references/font-pairings.md`: the menu of font pairings.
 - `references/industry-patterns.md`: per-industry recommendations.
-- `assets/design-system/visual-style.md`: the project commitment template.
+- `assets/design-system/visual-style.md`: the template a user may copy into the project; the agent writes the project's copy, not this file.
 - `design-system/tokens.md`: the project token template.
 - `references/composition-patterns.md`: when and how to extract starter components to a `.lib.pen`.
 - `references/iteration-patterns.md`: rescues when the chosen style isn't landing.
-- `SKILL.md` § Verification ladder: when to screenshot during this flow.
+- `SKILL.md` § Screenshot loop: when to screenshot during this flow.

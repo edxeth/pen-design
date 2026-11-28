@@ -14,7 +14,7 @@ This example exercises the explicit-variants pattern, the `state` theme axis, sl
 
 Before touching the canvas, read the project's design system. The Button has to honour what's already there.
 
-- `assets/design-system/visual-style.md` for the button shape language (rounded radius, no inner shadow, etc.).
+- The project's `design-system/visual-style.md` for the button shape language (rounded radius, no inner shadow, etc.).
 - `design-system/tokens.md` for palette tokens (`$accent`, `$surface`, `$textPrimary`, `$danger`, `$focusRing`, `$surfaceMuted`) and type tokens (`$textBase`, `$fontMedium`).
 - `design-system/components.md` for the project's component conventions, including whether the project uses variant siblings or a `state` theme axis.
 - `assets/design-system/accessibility.md` for the focus ring spec (2px outline, 2px offset, `$focusRing` colour).

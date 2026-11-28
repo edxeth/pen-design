@@ -4,7 +4,7 @@ The first version of any design is rarely the right one. This file gives the age
 
 **What this file owns:** the common failure modes (too busy, too sparse, too generic, doesn't feel premium, hierarchy unclear, breakpoints don't hold), the rescue recipes for each, the four-question self-critique gate, the reference-image translation protocol, and the three-iteration limit before stopping to ask the user.
 
-**What this file does NOT own:** the visual hierarchy levers themselves. That's [`visual-hierarchy.md`](visual-hierarchy.md). The token system the rescues lean on. That's `design-system/tokens.md` (in your project). The verification ladder this file's three-iteration limit hooks into. That's `SKILL.md` § Verification.
+**What this file does NOT own:** the visual hierarchy levers themselves. That's [`visual-hierarchy.md`](visual-hierarchy.md). The token system the rescues lean on. That's `design-system/tokens.md` (in your project). The verification ladder this file's three-iteration limit hooks into. That's `SKILL.md` § Screenshot loop.
 
 ## When to load this file
 
@@ -103,7 +103,7 @@ For the per-breakpoint discipline rules, see `SKILL.md` § Discipline rules § R
 
 ## The four-question self-critique gate
 
-Before declaring a design done, run the 60-second gate. This is the same one summarised in `SKILL.md` § Self-critique gate, expanded with examples:
+Before declaring a design done, run the 60-second gate. SKILL.md workflow step 6 runs it after the distinctiveness checklist:
 
 1. **Could a non-designer recognise this as the brand's voice or industry?**
    - A fintech design should read as fintech to someone who's never used the product. The same goes for developer tools: someone who's never used Linear should still recognise it as a developer's home turf.
@@ -140,14 +140,14 @@ Document the translation choices in the design's `context` so the next agent rea
 
 ## Three-iteration limit before asking the user
 
-Per `SKILL.md` § Verification ladder, the agent gets three iterations on a design before stopping to ask the user. The limit catches two failure modes: grinding endlessly on the same design, and pestering the user after every single attempt.
+Per `SKILL.md` § Screenshot loop, the agent gets three iterations on a design before stopping to ask the user. The limit catches two failure modes: grinding endlessly on the same design, and pestering the user after every single attempt.
 
 How the count works:
 
 - **Iteration 1.** First pass. User sees it; gives feedback or doesn't.
 - **Iteration 2.** Apply feedback or apply self-critique. Ship.
 - **Iteration 3.** Final attempt with a different approach. Smaller adjustments to iteration 2 don't count.
-- **Stop.** If the user is still unsatisfied, the agent stops iterating and surfaces a question: 'I've tried three directions and we're not landing. Could you give me a reference image, name a brand whose feel we're after, or describe the atmosphere in three words?' This is the open-ended-request clarify-intent protocol from `SKILL.md` § Design intelligence.
+- **Stop.** If the user is still unsatisfied, the agent stops iterating and surfaces a question: 'I've tried three directions and we're not landing. Could you give me a reference image, name a brand whose feel we're after, or describe the atmosphere in three words?' This is the open-ended-request clarify-intent protocol from `SKILL.md` § Load when (open-ended request).
 
 The trap: iterating with shrinking adjustments. Iteration 3 should look meaningfully different from iterations 1 and 2. If iteration 3 is iteration 2 with one colour change, the agent is grinding. Pick a different lever.
 
@@ -187,5 +187,4 @@ These read as iteration-blind designs and should be fixed in passing:
 - [`file-architecture.md`](file-architecture.md): the Exploration section where iterations live before promotion.
 - [`modern-patterns.md`](modern-patterns.md): container queries and animation timing the breakpoint and premium-feel rescues lean on.
 - `design-system/tokens.md` (in your project): the type, colour, and spacing scales the rescues operate on.
-- `SKILL.md` § Self-critique gate: the same four-question gate, summarised.
-- `SKILL.md` § Verification ladder: where the three-iteration limit lives.
+- `SKILL.md` § Screenshot loop: where the three-iteration limit lives.

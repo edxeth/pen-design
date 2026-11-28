@@ -344,11 +344,11 @@ Patterns the model reaches for unprompted that read as already-aged:
 
 - **Glassmorphism overuse.** A blurred-translucent navbar plus blurred-translucent cards plus a blurred-translucent modal is three glass effects too many. Pick one place where the effect adds atmosphere; the rest are solid surfaces.
 - **Neumorphism.** The soft-extruded-plastic look from 2020. Reads dated and accessibility-poor (low contrast by design).
-- **Three-column equal-card "features" grids** as the default for any "benefits" or "features" section. Already an SKILL.md anti-pattern; restated here.
+- **Three-column equal-card "features" grids** as the default for any "benefits" or "features" section. Already an AI tell in [distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells); restated here.
 - **Parallax-on-everything.** Hero parallax is fine sparingly; parallaxing every section is exhausting and 2018.
 - **Scroll-jacked storytelling.** Pages that hijack the user's scroll to "tell a story" frequently break native gestures, accessibility, and predictability. Reserve for genuine art-pieces; never for product onboarding.
 - **Big floating round-rectangle search bars** centered in heroes. A 2022 SaaS-marketing default. Replace with a clear primary CTA.
-- **Animated chevrons saying *"Scroll to explore"*.** Already in SKILL.md anti-patterns; restated for emphasis.
+- **Animated chevrons saying *"Scroll to explore"*.** Already an AI tell in [distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells); restated for emphasis.
 - **AI-typewriter effect on every AI response.** Discussed above; it's an AI tell, not an enhancement.
 - **Gradient-on-everything.** Brand gradient on the hero, brand gradient on buttons, brand gradient on borders, brand gradient on text. Pick one place; let the rest be flat.
 - **Background-blur-everywhere as "depth".** Real depth comes from proper elevation tokens (see `elevation.md`). Background blur is a *finishing* tool, not a foundational one.

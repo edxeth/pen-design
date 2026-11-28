@@ -131,7 +131,7 @@ done=Insert(accessory, { type: "ref", ref: "LinkText", descendants: { label: { c
 
 16 nodes. Note:
 
-- The focused text area is shown with content already typed, per the SKILL.md aesthetic-defaults discipline. A blank focused input doesn't pressure-test anything.
+- The focused text area is shown with content already typed, per the plausible-content rule in `references/distinctiveness-checklist.md` § AI tells. A blank focused input doesn't pressure-test anything.
 - Submit button stays in the header row, accessible above the keyboard. Per `references/mobile-patterns.md` § Input keyboard avoidance.
 - Haptics documented in `submit`'s `context`: success on post, error on failure, selection on tab switches in the wider app.
 - Cancel uses the iOS-conventional left placement; submit on the right.

@@ -81,7 +81,7 @@ Rules:
 - **`layout: "none"` is a focus-order trap.** When children are absolutely positioned, the visual order can diverge from children-array order. The code generator follows the array, not the eyeballs. Either lay out with auto-layout, or explicitly state focus order in the parent's `context` for downstream to honour.
 - **Don't visually reorder for stylistic reasons.** A primary CTA visually positioned top-right (because the design "looks better") but DOM-ordered after secondary content reads as a screen-reader bug. Fix the DOM order; let CSS / flex-order handle visual positioning if absolutely required.
 
-This is also a SKILL.md § Naming consequence: nodes named in their reading order reinforce the hierarchy. A `LoginCard` containing children `EmailField → PasswordField → SubmitButton → ForgotPasswordLink` reads correctly. The same children in a different order would still render the same visual layout but feel wrong to the keyboard user.
+This is also a SKILL.md § Discipline rules § Naming consequence: nodes named in their reading order reinforce the hierarchy. A `LoginCard` containing children `EmailField → PasswordField → SubmitButton → ForgotPasswordLink` reads correctly. The same children in a different order would still render the same visual layout but feel wrong to the keyboard user.
 
 ## Whitespace as a tool
 
@@ -180,9 +180,9 @@ Fix what fails. Don't ship a design with broken hierarchy and call it "balanced.
 
 ## See also
 
-- SKILL.md § Aesthetic defaults. Atmosphere axes (density / variance / motion), colour and typography defaults that back the hierarchy.
-- SKILL.md § Aesthetic defaults § Optical precision. ±1–2px adjustments, optical centre, icon-text contrast balance.
-- SKILL.md § Aesthetic defaults § Self-critique gate. The 4-question gate that catches hierarchy bugs.
+- [color-and-contrast.md](color-and-contrast.md) and [typography.md](typography.md): the colour and typography defaults that back the hierarchy.
+- [layout.md](layout.md) § Optical adjustments. ±1–2px adjustments, optical centre, icon-text contrast balance.
+- [iteration-patterns.md](iteration-patterns.md) § The four-question self-critique gate. The 4-question gate that catches hierarchy bugs.
 - [`interactions.md`](interactions.md). Interactions increase contrast (hover/focus carry *more* contrast than rest).
 - [`modern-patterns.md`](modern-patterns.md). Modern hierarchy patterns (bento grids, asymmetric layouts, command palette as anchor).
 - `design-system/layout.md` (in your project). Project's spacing scale, grid, breakpoints.

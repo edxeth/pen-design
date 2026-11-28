@@ -1,8 +1,21 @@
 # Colour and contrast
 
-This reference is the depth behind the colour guidance in SKILL.md's Aesthetic foundation: the "never raw `#000` or `#FFF`" rule, the "one accent, low saturation" default, and the "every colour through a variable" discipline. It covers OKLCH theory, the four palette strategies, semantic role construction, light + dark mode parity, and the reflex-reject palette defaults to refuse.
+This reference holds the colour defaults for a design with no stated direction and the depth behind them: the "never raw `#000` or `#FFF`" rule, the "one accent, low saturation" default, and the "every colour through a variable" discipline (SKILL.md § Discipline rules). It covers OKLCH theory, the four palette strategies, semantic role construction, light + dark mode parity, and the reflex-reject palette defaults to refuse.
 
 For accessibility-specific contrast verification (WCAG AA, AAA, the colour-is-never-the-only-signal rule), see [accessibility.md](accessibility.md).
+
+## Defaults when no direction is given
+
+User direction always wins. With none (a quick sketch, a one-off), these defaults keep a design out of AI-generic territory. The brand register may push past them when its direction warrants it ([brand.md](brand.md)).
+
+- **Two-role architecture.** 4–5 neutrals (surface, surfaceMuted, border, textPrimary, textMuted) carry structure; 1–3 accents carry action, status, and emphasis. Every bound colour serves a role; a decorative colour that communicates nothing is noise. With no project `tokens.md`, declare the five neutrals first, then the action accent, before drawing anything.
+- **One accent, low saturation.** At most one *competing* hue per design: a blue button beside a purple link beside a teal badge is an AI tell. Keep primary accents under about 80% saturation; full saturation is for status colours, where loudness is the message.
+- **Neutrals from one family.** Zinc *or* Slate *or* Stone. Warm and cool greys mixed in one design look accidental.
+- **Tint toward coloured surfaces.** On a coloured region (a brand-tinted hero, a coloured card), tint borders, shadows, and secondary text toward the background hue; pure neutral grey there reads accidental. See [Tinted neutrals](#tinted-neutrals).
+- **Interactions increase contrast.** Hover, active, and focus carry *more* contrast than rest, never less; a button that dims on hover is broken. Common recipe: hover moves the fill 5–10% darker (light mode) or lighter (dark mode), focus adds the 2px `$focusRing` outline, active compresses scale to about 0.98.
+- **No raw `#000000` or `#FFFFFF` surfaces.** Bind a `surface` / `surfaceInverse` variable that resolves to Zinc-950 and an off-white such as `#FAFAFA`. Pure black on pure white is the strongest visual AI tell after Inter.
+- **No neon, glow shadows, or purple-to-blue gradient text on headings.** A brand gradient declared in the project's `tokens.md` is used as declared and only there.
+- **Colour-blind safety.** Categorical colour (chart series, status pills, category tags) must survive deuteranopia and protanopia: never a red/green-only distinction, always paired with shape, icon, or text. Chart palettes: [data-viz.md](data-viz.md).
 
 ## Why OKLCH (and not HSL or HEX-by-eye)
 
@@ -41,13 +54,13 @@ Restrained committal (40%) suits product surfaces that need a strong brand prese
 ### Drenched
 The surface IS the colour. No off-canvas, no neutral relief. Brand heroes, campaign launch pages, manifesto pages.
 
-Default to restrained for product work; brand work selects intentionally per page. The "one accent ≤10%" rule from SKILL.md is restrained only; the other three exceed it on purpose.
+Default to restrained for product work; brand work selects intentionally per page. The "one accent ≤10%" rule is restrained only; the other three exceed it on purpose.
 
 ## Tinted neutrals
 
 The single biggest improvement to most palettes: tint every neutral toward the brand hue.
 
-Pure `#000000` and `#FFFFFF` (banned in SKILL.md) read as soulless because they belong to no system. A neutral at chroma 0 in an otherwise warm-hue brand reads as cold; the same neutral tinted slightly toward the warm brand hue reads as part of the system.
+Pure `#000000` and `#FFFFFF` (banned in the defaults above) read as soulless because they belong to no system. A neutral at chroma 0 in an otherwise warm-hue brand reads as cold; the same neutral tinted slightly toward the warm brand hue reads as part of the system.
 
 The tint amount is small. Chroma 0.005 to 0.01 is the sweet spot. Higher and the neutrals stop reading as neutrals; lower and the effect is invisible.
 
