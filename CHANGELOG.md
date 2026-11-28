@@ -4,6 +4,8 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-28
+
 ### Added
 
 - `references/execute-cheatsheet.md` § Variants: the `variants` node (axes in `reusable`, variants as components with axis-value `reusable` objects, first match in document order, inserted with its first variant), `variant` on a `ref`, `Update(id, { variant })` with overrides carried by part name, nested switches through `descendants`, and `resolveInstances: true` to read the resolved variant. The property table adds `strokeDash`, `reusable` on most node types (schema 2.25), and a Variants row.
@@ -12,9 +14,9 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ### Changed
 
+- **Correction to v2.1.0:** v2.1.0 said `start_task` was present in desktop 1.2.23. It was not: the 1.2.23 server lists only the six default tools and has no flag for `start_task`, so a prompt or script that called it unconditionally already failed on the v2.1.0 baseline. From 1.2.24 the tool is opt-in: the server lists it only when started with `-enable_start_task`, and 1.2.27 keeps that. Call it only when the live tool list shows it, as entry protocol step 2 says, and do not add the flag on your own. Its schema requires `skills` and `type` (`chat`, `new`, `existing`, or `browser`), not only `skills`; this skill passes `type: "existing"` with the active document's `canvasUri`.
 - `start_task` gets the document's `canvasUri` from the file the user named, or else from `get_app_state`, the one call allowed before it.
 - `references/colour-palettes.md`: the neutral-family "When to use" column names fits, not reasons; a warm family still needs the user's direction or brand.
-- **Correction to v2.1.0:** v2.1.0 said `start_task` was present in desktop 1.2.23. It was not: the 1.2.23 server lists only the six default tools and has no flag for `start_task`, so a prompt or script that called it unconditionally already failed on the v2.1.0 baseline. From 1.2.24 the tool is opt-in: the server lists it only when started with `-enable_start_task`, and 1.2.27 keeps that. Call it only when the live tool list shows it, as entry protocol step 2 says, and do not add the flag on your own. Its schema requires `skills` and `type` (`chat`, `new`, `existing`, or `browser`), not only `skills`; this skill passes `type: "existing"` with the active document's `canvasUri`.
 - Baseline moved to pen.dev desktop 1.2.27 and `@pen.dev/cli` 0.3.19: live tool list, `get_app_state`, and variants, `variant` switching, `strokeDash`, and a relative `browser` url on a scratch document in the running app and headless; see `README.md` for what was not verified. Schema mentions say 2.22 onward; 1.2.27 ships schema 2.25.
 - Components and states are taught as `variants` nodes, the runtime's structure for sizes, states, and tones: `references/states.md` (a `state` axis on a `variants` node or a `state` theme axis; sibling state frames only in files from builds before 1.2.24), `references/interaction-design.md`, `references/composition-patterns.md` (a `tone` axis; consumers `ref` the `variants` node with `variant`), `references/component-anatomy.md`, `references/fortify.md` (the two state options named as in `states.md`), `references/trim.md` (a skeleton is the `loading` variant), and `assets/examples/example-component-variants.md` (the Button family is one `variants` node; states stay on the theme axis).
 - `SKILL.md`: components are instantiated with `variant` when they are a `variants` node; `Generate` runs in the background, so start it early and still never redraw or regenerate it; the final report names frames, states, and notes in backticks exactly as the document names them.
@@ -117,7 +119,8 @@ All notable changes to this skill are documented here. It was published as `penc
 
 - Initial release of the `pencil-design` skill for designing and editing `.pen` files through the Pencil MCP server.
 
-[Unreleased]: https://github.com/edxeth/pen-design/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/edxeth/pen-design/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/edxeth/pen-design/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/edxeth/pen-design/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/edxeth/pen-design/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/edxeth/pen-design/compare/v1.0.0...v1.0.1
