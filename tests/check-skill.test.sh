@@ -195,6 +195,25 @@ EOF
 run_checker
 expect_fail "slot on a variants node is reported (schema 2.25)" 'uses property "slot" which the pen schema does not define for type variants'
 
+# The root .pi/ holds local, gitignored skills that do not ship (.gitignore: /.pi/).
+new_case root-pi-ignored
+write_doc .pi/skills/local/SKILL.md <<'EOF'
+```js
+if {
+```
+EOF
+run_checker
+expect_ok "a document under the root .pi/ is not checked"
+
+new_case nested-pi-checked
+write_doc references/.pi/doc.md <<'EOF'
+```js
+if {
+```
+EOF
+run_checker
+expect_fail "a document under a nested .pi/ is still checked" "js snippet does not parse"
+
 # --- evals/evals.json checks -------------------------------------------------
 
 new_case evals-invalid-json

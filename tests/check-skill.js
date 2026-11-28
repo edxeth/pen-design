@@ -21,6 +21,7 @@ const report = (msg) => { problems++; console.log('FAIL ' + msg); };
 function walk(dir, out) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.name === '.git' || e.name === 'tests') continue;
+    if (dir === root && e.name === '.pi') continue; // local skills, gitignored as /.pi/
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out); else if (e.name.endsWith('.md')) out.push(p);
   }

@@ -22,7 +22,7 @@ skip() { echo "SKIP $*"; }
 
 # Markdown, JSON, and shell files shipped by the skill (not .git, not tests).
 shipped_files() {
-  find . -path ./.git -prune -o -path ./tests -prune -o -type f \
+  find . -path ./.git -prune -o -path ./.pi -prune -o -path ./tests -prune -o -type f \
     \( -name '*.md' -o -name '*.json' -o -name '*.sh' \) -print | sed 's|^\./||' | sort
 }
 

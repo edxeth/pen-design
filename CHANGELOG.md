@@ -23,6 +23,7 @@ All notable changes to this skill are documented here. It was published as `penc
 - `references/clients.md` lists the 1.2.27 server flags. `references/pen-cli.md` names CLI 0.3.19; its flags match `pen --help` unchanged.
 - `assets/examples/example-form-flow.md` and `assets/examples/example-marketing-page.md`: the final reports name their frames in backticks.
 - `tests/check-skill.js`: the schema inventory accepts `strokeDash` and `variant` (on `Update` and `Copy`), checks `variants` nodes, and accepts `reusable` only on the node types that extend `Reusable` in schema 2.25, so `reusable` on a `note` is reported. `tests/check-skill.test.sh` covers these cases.
+- `tests/check-skill.sh` and `tests/check-skill.js` skip the root `.pi/` folder, which `.gitignore` now excludes: local Pi project files there are never shipped.
 
 ### Fixed
 
