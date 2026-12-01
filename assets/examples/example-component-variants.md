@@ -115,9 +115,10 @@ The `variants` node declares the `tone` axis and lays the variants out as a grou
 **`Button_Primary`** is the workhorse variant and comes first, so it is the default. Filled with the state-aware token, label uses `$onAccent` (the token that contrasts against accent fills, defined in `tokens.md`). The ring is an outer stroke bound to the focus-ring tokens.
 
 ```js
-pos=FindEmptySpace({ width: 900, height: 400, padding: 80 })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 900, height: 400, padding: 80 })
 Print(pos)
-family=Insert(document, { type: "variants", name: "Button", x: pos.x, y: pos.y, layout: "horizontal", gap: "$space-6", padding: "$space-6", placeholder: true, reusable: { tone: ["primary", "secondary", "destructive", "ghost", "icon-only"] }, context: "Button component. Tones: primary, secondary, destructive, ghost, icon-only. status: ready. Each tone ships all states (default, hover, focus, pressed, disabled, loading) through the state theme axis. Uses $accent, $surface, $textPrimary, $danger tokens. Focus ring 2px, $focusRing colour." })
+family=Insert(pos.parentId, { type: "variants", name: "Button", x: pos.x, y: pos.y, layout: "horizontal", gap: "$space-6", padding: "$space-6", placeholder: true, reusable: { tone: ["primary", "secondary", "destructive", "ghost", "icon-only"] }, context: "Button component. Tones: primary, secondary, destructive, ghost, icon-only. status: ready. Each tone ships all states (default, hover, focus, pressed, disabled, loading) through the state theme axis. Uses $accent, $surface, $textPrimary, $danger tokens. Focus ring 2px, $focusRing colour." })
 btnPrimary=Insert(family, { type: "frame", name: "Button_Primary", reusable: { tone: "primary" }, layout: "horizontal", alignItems: "center", justifyContent: "center", gap: "$space-2", padding: ["$space-3", "$space-5"], cornerRadius: "$radiusMd", fill: "$btn-primary-fill", opacity: "$btn-opacity", stroke: "$btn-ring-color", strokeWidth: "$btn-ring-width", strokeAlignment: "outer", context: "Primary action button. status: ready. One per view. aria-label inherited from the label text." })
 iconLeading=Insert(btnPrimary, { type: "frame", name: "Slot_IconLeading", slot: [], context: "Optional leading icon. Fill by passing an icon node through descendants. Leave empty when unused." })
 label=Insert(btnPrimary, { type: "text", name: "Label", content: "Button", enabled: "$btn-label-on", fontSize: "$textBase", fontWeight: "$fontMedium", fill: "$onAccent", context: "Required label. Override with descendants.Label.content." })
@@ -191,10 +192,11 @@ Per `references/composition-patterns.md` § Slot design: each slot's purpose is 
 Read the family's geometry, then screenshot it. A tone is picked with `variant` on an instance and a state with `theme`, so build a small review row of refs, one per state, and screenshot that row in both modes:
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
 family="ID_OF_FAMILY"
 Get(family, (n, c) => Print(c.depth, n.name, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 3 })
-review=Insert(document, { type: "frame", name: "ButtonStates_Review", x: pos.x, y: pos.y + 460, layout: "horizontal", gap: "$space-4", padding: "$space-6", fill: "$surface" })
+review=Insert(pageId, { type: "frame", name: "ButtonStates_Review", x: pos.x, y: pos.y + 460, layout: "horizontal", gap: "$space-4", padding: "$space-6", fill: "$surface" })
 for (const st of ["default", "hover", "focus", "pressed", "disabled", "loading"]) Insert(review, { type: "ref", ref: family, variant: { tone: "primary" }, name: "Primary_" + st, theme: { state: st } })
 TakeScreenshot([review])
 Update(review, { theme: { mode: "dark" } })

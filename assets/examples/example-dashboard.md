@@ -43,15 +43,17 @@ Layout shortcut for dashboards (per `references/data-viz.md` § Dashboard tile s
 ## Step 3: Find canvas space and create the outer frame
 
 ```js
-pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })
 Print(pos)
 ```
 
-`FindEmptySpace` returns a position. Note the numbers; later calls rebind them (`pos={ x: ..., y: ... }`). Use it for the new top-level frame.
+`FindEmptySpace` searches the page you pass and returns a position. Note the numbers; later calls rebind them (`pos={ x: ..., y: ... }`). Use it for the new top-level frame.
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
-dash=Insert(document, { type: "frame", name: "Dashboard", x: pos.x, y: pos.y, width: 1440, height: 900, layout: "horizontal", fill: "$bg", clip: true, placeholder: true, context: "Main dashboard route. Sidebar nav (left, 240px) + main content (right). KPI row at top, chart tile mid-page, recent-activity table at the bottom." })
+dash=Insert(pageId, { type: "frame", name: "Dashboard", x: pos.x, y: pos.y, width: 1440, height: 900, layout: "horizontal", fill: "$bg", clip: true, placeholder: true, context: "Main dashboard route. Sidebar nav (left, 240px) + main content (right). KPI row at top, chart tile mid-page, recent-activity table at the bottom." })
 sidebar=Insert(dash, { type: "ref", ref: "Sidebar", name: "Sidebar", height: "fill_container" })
 main=Insert(dash, { type: "frame", name: "Main", layout: "vertical", padding: 32, gap: 24, width: "fill_container", height: "fill_container" })
 TakeScreenshot([dash])

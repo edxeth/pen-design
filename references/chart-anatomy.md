@@ -53,20 +53,21 @@ DashboardPage (frame, 1440 x 900, layout: none)
 ### Worked ops (skeleton, one call)
 
 ```
-page=Insert(document, {
+pageId="page"
+screen=Insert(pageId, {
   type: "frame", name: "DashboardPage",
   context: "Main dashboard view. 1440-wide desktop layout.",
   layout: "horizontal", width: 1440, height: 900,
   fill: "$surfaceBase"
 })
-sidebar=Insert(page, {
+sidebar=Insert(screen, {
   type: "frame", name: "Sidebar",
   context: "Primary navigation. Persistent on desktop.",
   layout: "vertical", width: 220, height: "fill_container",
   fill: "$surfaceSidebar",
   stroke: "$border", strokeWidth: 1
 })
-main=Insert(page, {
+main=Insert(screen, {
   type: "frame", name: "MainContent",
   layout: "vertical", width: "fill_container", height: "fill_container",
   fill: "$surfaceBase"
@@ -93,11 +94,11 @@ content=Insert(main, {
 
 ```
 // WRONG: pure black sidebar, white content, no border
-sidebar=Insert(page, { fill: "#000000", ... })
-main=Insert(page, { fill: "#FFFFFF", ... })
+sidebar=Insert(screen, { fill: "#000000", ... })
+main=Insert(screen, { fill: "#FFFFFF", ... })
 
 // WRONG: sidebar too wide (wastes content space)
-sidebar=Insert(page, { width: 280, ... })
+sidebar=Insert(screen, { width: 280, ... })
 
 // WRONG: no topbar height declared, no border between sidebar and content
 // Result: floating sidebar, undefined edge, AI-assembled look

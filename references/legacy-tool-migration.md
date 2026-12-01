@@ -17,7 +17,7 @@ Older Pen releases exposed a set of separate tools. The 1.2.x desktop build expo
 | `set_variables` | `SetVariables({ name: { type, value } })`, merge by default |
 | `snapshot_layout` | `Get(id, (n, c) => Print(n.name, c.bounds.width, c.bounds.height, c.problems || ""))` |
 | `get_screenshot` | `TakeScreenshot([id])`, at the end of the same `execute` call |
-| `find_empty_space_on_canvas` | `FindEmptySpace({ width, height, direction, padding, nodeId })` |
+| `find_empty_space_on_canvas` | `FindEmptySpace(nodeId, { width, height, direction, padding })` from desktop 2.0.0, where `nodeId` is a page or a top-level node; `FindEmptySpace({ width, height, direction, padding, nodeId })` on builds before 2.0.0 and on CLI 0.3.19 |
 | `search_all_unique_properties` | A `Get` visitor that collects values, for example every raw hex fill |
 | `replace_all_matching_properties` | A `Get` visitor that calls `Update` on matches |
 | `export_nodes`, `export_html` | `Export(nodeIds, format, outputPath)`; formats include `png`, `jpeg`, `webp`, `pdf`, `svg`, `html-tailwind`, `html-css` |

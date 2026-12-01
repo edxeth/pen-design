@@ -55,16 +55,17 @@ No rendered change; no screenshot needed.
 ## Step 5a: Place the page and the form card
 
 ```js
-pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })
-page=Insert(document, { type: "frame", name: "LoginPage", x: pos.x, y: pos.y, layout: "vertical", justifyContent: "center", alignItems: "center", padding: "$space-8", width: 1440, height: 900, fill: "$surface", clip: true, placeholder: true })
-form=Insert(page, { type: "frame", name: "Form", layout: "vertical", gap: "$space-4", padding: "$space-6", width: 360, cornerRadius: 12, fill: "$surfaceMuted", stroke: "$border", strokeWidth: 1 })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })
+screen=Insert(pos.parentId, { type: "frame", name: "LoginPage", x: pos.x, y: pos.y, layout: "vertical", justifyContent: "center", alignItems: "center", padding: "$space-8", width: 1440, height: 900, fill: "$surface", clip: true, placeholder: true })
+form=Insert(screen, { type: "frame", name: "Form", layout: "vertical", gap: "$space-4", padding: "$space-6", width: 360, cornerRadius: 12, fill: "$surfaceMuted", stroke: "$border", strokeWidth: 1 })
 ```
 
 The snippet ends with a screenshot of the page:
 
 ```js
-page="ID_OF_PAGE"
-TakeScreenshot([page])
+screen="ID_OF_SCREEN"
+TakeScreenshot([screen])
 ```
 
 Narrate:
@@ -74,8 +75,8 @@ Narrate:
 If the card sits off-centre, the page frame is not the size you think. Read the numbers instead of guessing:
 
 ```js
-page="ID_OF_PAGE"
-Get(page, (n, c) => Print(n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height))
+screen="ID_OF_SCREEN"
+Get(screen, (n, c) => Print(n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height))
 ```
 
 ## Step 5c: Add the title block
@@ -134,8 +135,8 @@ Five accessibility checks:
 - **Contrast.** `$text` on `$surfaceMuted` passes 4.5:1 in light mode. Switch to dark mode and screenshot:
 
   ```js
-  Update(page, { theme: { mode: "dark" } })
-  TakeScreenshot([page])
+  Update(screen, { theme: { mode: "dark" } })
+  TakeScreenshot([screen])
   ```
 
   Narrate: *"Dark mode: title and subtitle legible, card surface picks up `$surfaceMuted` dark value, button keeps its hue, focus styles from the library hold. Every colour is a `$variable` with both values, so no raw-hex values need updating."*
@@ -145,7 +146,7 @@ Five accessibility checks:
 - **Semantic names.** `LoginPage`, `Form` correct; `email`, `pwd`, `submit`, `forgot` are bindings. Verify no default `Frame` names survived.
 - **Focus states.** Inherited from `Input` and `ButtonPrimary`.
 
-Pass. Switch back to light mode: `Update(page, { theme: { mode: "light" } })`.
+Pass. Switch back to light mode: `Update(screen, { theme: { mode: "light" } })`.
 
 ## Final report to user
 

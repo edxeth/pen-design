@@ -6,7 +6,9 @@
 //      and (b) ids used without being bound in the same snippet: bindings do not
 //      survive between execute calls, so continuing snippets must rebind them.
 //      Unbound ids are enforced for examples and SKILL.md; reference recipes may
-//      use symbolic ids.
+//      use symbolic ids. It also catches (c) the API of before desktop 2.0.0:
+//      a node other than a page inserted into `document`, and FindEmptySpace
+//      without a page or node id as its first argument.
 //   3. evals/evals.json is valid, has unique ids, and obsolete tool names appear
 //      only in the one eval that deliberately feeds a legacy snippet to the agent.
 'use strict';
@@ -32,7 +34,8 @@ function walk(dir, out) {
 const COMMON = ['type', 'name', 'x', 'y', 'width', 'height', 'context', 'theme', 'enabled', 'opacity', 'flipX', 'flipY', 'layoutPosition', 'metadata', 'rotation', 'children'];
 const GRAPHICS = ['fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin', 'strokeAlignment', 'strokeDash', 'effect'];
 const TEXTSTYLE = ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'fontStyle', 'underline', 'lineHeight', 'textAlign', 'textAlignVertical', 'strikethrough', 'href'];
-const LAYOUT = ['layout', 'gap', 'layoutIncludeStroke', 'padding', 'justifyContent', 'alignItems'];
+// Schema 2.26 dropped layoutIncludeStroke from Layout.
+const LAYOUT = ['layout', 'gap', 'padding', 'justifyContent', 'alignItems'];
 // Schema 2.25: `reusable` comes from the Reusable interface, which every type
 // here extends except note; a variants node declares its axes in `reusable`.
 const REUSABLE = ['reusable'];
@@ -47,6 +50,8 @@ const ALLOWED = {
   icon: [...COMMON, ...REUSABLE, 'effect', 'fill', 'library', 'icon', 'weight'],
   group: [...COMMON, ...REUSABLE, 'effect'],
   note: [...COMMON, 'content', 'color'],
+  // Schema 2.26: a page is a separate canvas with only a name and children.
+  page: ['type', 'name', 'children'],
 };
 const UNION = new Set(Object.values(ALLOWED).flat().concat(['placeholder', 'model', 'url', 'deviceId', 'zoom', 'scriptUri', 'inputs', 'ref', 'descendants', 'variant']));
 
@@ -72,16 +77,36 @@ function checkNode(rel, line, fn, node, strictType) {
 // ("x is not defined") or carries a ReferenceError under another wrapper.
 function isUnboundNameError(e) { return /is not defined/.test(String(e && e.message)) || (e && e.constructor && e.constructor.name === 'ReferenceError') || (e instanceof Error && e.name === 'ReferenceError'); }
 
+const PAGE_ID = 'PAGE_ID';
+
 function runSnippet(rel, line, code, enforceBindings) {
   const nodes = [];
   const api = {
-    Insert: (parent, node) => { nodes.push(['Insert', node, true]); return 'ID'; },
+    Insert: (parent, node) => {
+      // Schema 2.26: `document` holds only pages; every other node sits on a page.
+      if (parent === 'document' && isNodeObject(node) && node.type !== 'page') report(`${rel}:${line} Insert inserts a ${node.type || 'node'} into document, which holds only pages (schema 2.26); insert it into a page`);
+      nodes.push(['Insert', node, true]);
+      return isNodeObject(node) && node.type === 'page' ? PAGE_ID : 'ID';
+    },
     Replace: (path, node) => { nodes.push(['Replace', node, true]); return 'ID'; },
-    Copy: (path, parent, node) => { nodes.push(['Copy', node, false]); return 'ID'; },
-    Update: (path, node) => { nodes.push(['Update', node, false]); },
+    // A page made in this snippet is a known page: its copies and updates take page properties only.
+    Copy: (path, parent, node) => {
+      const page = path === PAGE_ID;
+      nodes.push(['Copy', page && isNodeObject(node) ? { type: 'page', ...node } : node, page]);
+      return page ? PAGE_ID : 'ID';
+    },
+    Update: (path, node) => {
+      const page = path === PAGE_ID;
+      nodes.push(['Update', page && isNodeObject(node) ? { type: 'page', ...node } : node, page]);
+    },
     Move() {}, Delete() {}, Generate() {}, SetVariables() {}, Print() {}, TakeScreenshot() {}, Export() {},
     Get: () => [], GetVariables: () => ({ variables: {}, themes: {} }),
-    FindEmptySpace: () => ({ x: 0, y: 0 }),
+    Pages: () => [{ id: 'page', name: 'Page 1' }],
+    // Desktop 2.0.0: FindEmptySpace(nodeId, input) returns the page to insert into as parentId.
+    FindEmptySpace: (nodeId) => {
+      if (typeof nodeId !== 'string') report(`${rel}:${line} calls FindEmptySpace without a page or node id as its first argument (the form of before desktop 2.0.0)`);
+      return { x: 0, y: 0, parentId: 'ID' };
+    },
     document: 'document',
   };
   const sandbox = vm.createContext(Object.assign(Object.create(null), api));

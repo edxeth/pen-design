@@ -21,7 +21,8 @@ The agent reads `assets/design-system/file-architecture.md` (project's file-arch
 The Cover frame lives at canvas origin (0, 0). Subsequent sections lay out below or to the right.
 
 ```js
-Print(FindEmptySpace({ width: 800, height: 600 }))
+pageId="page"
+Print(FindEmptySpace(pageId, { width: 800, height: 600 }))
 ```
 
 For a fresh `.pen`, this returns (0, 0). Build the Cover there; the Cover is the one frame placed at explicit coordinates instead of from `FindEmptySpace`.
@@ -31,7 +32,8 @@ For a fresh `.pen`, this returns (0, 0). Build the Cover there; the Cover is the
 Per `references/file-architecture.md` § Cover frame template: every `.pen` opens with a top-level `Cover` frame at canvas origin containing file owner, status, version, last updated, scope, and links.
 
 ```js
-cover=Insert(document, { type: "frame", name: "Cover", layout: "vertical", gap: 24, padding: 48, width: 800, height: 600, x: 0, y: 0, context: "File operating manual: owner, status, version, scope, links.", fill: "$surface", placeholder: true, clip: true })
+pageId="page"
+cover=Insert(pageId, { type: "frame", name: "Cover", layout: "vertical", gap: 24, padding: 48, width: 800, height: 600, x: 0, y: 0, context: "File operating manual: owner, status, version, scope, links.", fill: "$surface", placeholder: true, clip: true })
 Insert(cover, { type: "text", name: "FileTitle", fontFamily: "$fontDisplay", fontWeight: "$fontWeightBold", fontSize: 48, content: "Customer portal redesign", fill: "$textPrimary" })
 meta=Insert(cover, { type: "frame", name: "Meta", layout: "horizontal", gap: 32 })
 metaItemOwner=Insert(meta, { type: "frame", name: "MetaItem_Owner" })
@@ -75,12 +77,13 @@ Per `references/file-architecture.md` § Section regions: each `.pen` organises 
 The agent creates section header frames as visual anchors so the canvas reads intuitively. These aren't required per the schema; they're convention so the next agent recognises which region is which.
 
 ```js
+pageId="page"
 const regions = [["SourceOfTruth", "Source of Truth", 700, "Build-ready, approved frames live here. Code generation reads from this region only."], ["BuildReady", "Build Ready", 2000, "Current iteration in flight; about to be promoted to Source of Truth."], ["UXStates", "UX States", 3300, "State matrices and fault-state screens."], ["Responsive", "Responsive", 4600, "Per-breakpoint companions."], ["Exploration", "Exploration", 5900, "Drafts and rejected directions. Never build from this region."], ["Archive", "Archive", 7200, "Superseded designs, kept for reference."]]
 for (const [key, label, y, note] of regions) {
-  anchor=Insert(document, { type: "frame", name: "_Section_" + key, x: 0, y, width: 400, height: 60, layout: "horizontal", alignItems: "center", padding: [0, 16], fill: "$surfaceMuted", context: "Visual anchor for the " + label + " region. " + note })
+  anchor=Insert(pageId, { type: "frame", name: "_Section_" + key, x: 0, y, width: 400, height: 60, layout: "horizontal", alignItems: "center", padding: [0, 16], fill: "$surfaceMuted", context: "Visual anchor for the " + label + " region. " + note })
   Insert(anchor, { type: "text", name: "RegionLabel", content: label, fontFamily: "$fontDisplay", fontWeight: "600", fill: "$textPrimary" })
 }
-TakeScreenshot(["document"])
+TakeScreenshot([pageId])
 ```
 
 The agent uses `FindEmptySpace` between regions to honour the layout. Never place an Exploration frame in the Source of Truth region.
@@ -91,11 +94,12 @@ Now the agent adds the first design under Source of Truth. For a multi-screen fl
 
 ```js
 anchor="ID_OF_ANCHOR"
-pos=FindEmptySpace({ width: 1440, height: 900, direction: "bottom", padding: 40, nodeId: anchor })
+pos=FindEmptySpace(anchor, { width: 1440, height: 900, direction: "bottom", padding: 40 })
 ```
 
 ```js
-customerDashboardDefaultDesktop=Insert(document, { type: "frame", name: "Customer / Dashboard / Default / Desktop", width: 1440, height: 900, x: 0, y: 800, context: "Customer dashboard, default state, desktop breakpoint. Source of Truth.", placeholder: true, clip: true })
+pageId="page"
+customerDashboardDefaultDesktop=Insert(pageId, { type: "frame", name: "Customer / Dashboard / Default / Desktop", width: 1440, height: 900, x: 0, y: 800, context: "Customer dashboard, default state, desktop breakpoint. Source of Truth.", placeholder: true, clip: true })
 Update(customerDashboardDefaultDesktop, { placeholder: false })
 TakeScreenshot([customerDashboardDefaultDesktop])
 ```
@@ -107,10 +111,11 @@ The slash-delimited name is allowed in the `name` field. Slashes are forbidden i
 For a flow that crosses multiple screens, each screen is a sibling top-level frame:
 
 ```js
-customerBilling01SelectPlanDefaultDesktop=Insert(document, { type: "frame", name: "Customer / Billing / 01 / SelectPlan / Default / Desktop", width: 1440, height: 900, x: 0, y: 1750, placeholder: true, clip: true })
-customerBilling02EnterPaymentDefaultDesktop=Insert(document, { type: "frame", name: "Customer / Billing / 02 / EnterPayment / Default / Desktop", width: 1440, height: 900, x: 1500, y: 1750, placeholder: true, clip: true })
-customerBilling03ConfirmDefaultDesktop=Insert(document, { type: "frame", name: "Customer / Billing / 03 / Confirm / Default / Desktop", width: 1440, height: 900, x: 3000, y: 1750, placeholder: true, clip: true })
-customerBilling03ConfirmValidationErrorDesktop=Insert(document, { type: "frame", name: "Customer / Billing / 03 / Confirm / ValidationError / Desktop", width: 1440, height: 900, x: 3000, y: 2700, placeholder: true, clip: true })
+pageId="page"
+customerBilling01SelectPlanDefaultDesktop=Insert(pageId, { type: "frame", name: "Customer / Billing / 01 / SelectPlan / Default / Desktop", width: 1440, height: 900, x: 0, y: 1750, placeholder: true, clip: true })
+customerBilling02EnterPaymentDefaultDesktop=Insert(pageId, { type: "frame", name: "Customer / Billing / 02 / EnterPayment / Default / Desktop", width: 1440, height: 900, x: 1500, y: 1750, placeholder: true, clip: true })
+customerBilling03ConfirmDefaultDesktop=Insert(pageId, { type: "frame", name: "Customer / Billing / 03 / Confirm / Default / Desktop", width: 1440, height: 900, x: 3000, y: 1750, placeholder: true, clip: true })
+customerBilling03ConfirmValidationErrorDesktop=Insert(pageId, { type: "frame", name: "Customer / Billing / 03 / Confirm / ValidationError / Desktop", width: 1440, height: 900, x: 3000, y: 2700, placeholder: true, clip: true })
 Update(customerBilling01SelectPlanDefaultDesktop, { placeholder: false })
 TakeScreenshot([customerBilling01SelectPlanDefaultDesktop])
 Update(customerBilling02EnterPaymentDefaultDesktop, { placeholder: false })
@@ -128,7 +133,8 @@ The naming carries: Area (Customer), Flow (Billing), Step (01, 02, 03), Screen (
 When the agent (or designer) wants to try an alternative approach, the work goes in the Exploration region, far from Source of Truth.
 
 ```js
-customerBilling01SelectPlanExplorationBentov1=Insert(document, { type: "frame", name: "Customer / Billing / 01 / SelectPlan / Exploration_Bento_v1", width: 1440, height: 900, x: 8000, y: 1750, context: "Exploration: Bento-style plan selector instead of the three-card layout. Status: draft, do not generate code from this frame.", placeholder: true, clip: true })
+pageId="page"
+customerBilling01SelectPlanExplorationBentov1=Insert(pageId, { type: "frame", name: "Customer / Billing / 01 / SelectPlan / Exploration_Bento_v1", width: 1440, height: 900, x: 8000, y: 1750, context: "Exploration: Bento-style plan selector instead of the three-card layout. Status: draft, do not generate code from this frame.", placeholder: true, clip: true })
 Update(customerBilling01SelectPlanExplorationBentov1, { placeholder: false })
 TakeScreenshot([customerBilling01SelectPlanExplorationBentov1])
 ```
@@ -140,7 +146,8 @@ If the exploration gets promoted, the agent moves the frame into the Source of T
 Per the section convention, state matrices for each surface live in the UX States region.
 
 ```js
-customerDashboardStates=Insert(document, { type: "frame", name: "Customer / Dashboard / States", layout: "horizontal", gap: 32, x: 0, y: 3000, context: "State matrix for the Customer Dashboard: Default, Loading, Empty, Error, NoPermission.", placeholder: true, clip: true })
+pageId="page"
+customerDashboardStates=Insert(pageId, { type: "frame", name: "Customer / Dashboard / States", layout: "horizontal", gap: 32, x: 0, y: 3000, context: "State matrix for the Customer Dashboard: Default, Loading, Empty, Error, NoPermission.", placeholder: true, clip: true })
 Update(customerDashboardStates, { placeholder: false })
 TakeScreenshot([customerDashboardStates])
 ```
@@ -167,7 +174,8 @@ Walk through the file:
 6. Components carry status in `context`.
 
 ```js
-TakeScreenshot(["document"])
+pageId="page"
+TakeScreenshot([pageId])
 ```
 
 The full canvas screenshot shows the regions visually. Cover top-left, Source of Truth in row 1, Build Ready in row 2, etc.

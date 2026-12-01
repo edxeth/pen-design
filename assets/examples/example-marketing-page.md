@@ -38,15 +38,16 @@ Per `references/file-architecture.md` § Section frames as canvas regions, each 
 - `Marketing_CTA_Closing`
 - `Marketing_Footer`
 
-Six frames stacked vertically at the canvas origin. Each snippet calls `FindEmptySpace` with the previous section as `nodeId` and `direction: "bottom"`, so every section lands below its predecessor with a 120-pixel gutter.
+Six frames stacked vertically at the canvas origin. Each snippet calls `FindEmptySpace` with the previous section as its first argument and `direction: "bottom"`, and inserts into the `parentId` it returns (the page), so every section lands below its predecessor with a 120-pixel gutter.
 
 ## Step 4: build the hero (asymmetric)
 
 Title sits left of centre, supporting paragraph below. Primary CTA *'Start your free trial'* paired with a secondary text link *'See how it works'*. The illustration sits right, deliberately off the vertical centre line so the composition reads as designed rather than templated.
 
 ```js
-pos=FindEmptySpace({ width: 1440, height: 720, padding: 80 })
-marketingHero=Insert(document, { type: "frame", name: "Marketing_Hero", layout: "horizontal", justifyContent: "space_between", alignItems: "center", gap: 80, width: 1440, height: 720, padding: [96, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 1440, height: 720, padding: 80 })
+marketingHero=Insert(pos.parentId, { type: "frame", name: "Marketing_Hero", layout: "horizontal", justifyContent: "space_between", alignItems: "center", gap: 80, width: 1440, height: 720, padding: [96, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
 heroCopy=Insert(marketingHero, { type: "frame", name: "HeroCopy", layout: "vertical", gap: 24, width: 560 })
 Insert(heroCopy, { type: "text", name: "Eyebrow", fontFamily: "$fontMono", fontSize: 14, content: "For engineering teams", fill: "$accent" })
 Insert(heroCopy, { type: "text", name: "Title", fontFamily: "$fontDisplay", fontSize: 64, fontWeight: "$fontWeightBold", letterSpacing: -0.02, content: "Cut your build time by 40%.", fill: "$textPrimary" })
@@ -72,8 +73,8 @@ Pick **Bento** for visual impact. The headline feature gets the largest tile; su
 
 ```js
 marketingHero="ID_OF_MARKETING_HERO"
-pos=FindEmptySpace({ width: 1440, height: 800, direction: "bottom", padding: 120, nodeId: marketingHero })
-marketingFeatures=Insert(document, { type: "frame", name: "Marketing_Features", layout: "vertical", gap: 48, width: 1440, padding: [120, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
+pos=FindEmptySpace(marketingHero, { width: 1440, height: 800, direction: "bottom", padding: 120 })
+marketingFeatures=Insert(pos.parentId, { type: "frame", name: "Marketing_Features", layout: "vertical", gap: 48, width: 1440, padding: [120, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
 Insert(marketingFeatures, { type: "text", name: "SectionTitle", fontSize: 48, fontWeight: "$fontWeightBold", content: "Everything your CI lacks.", fill: "$textPrimary" })
 bentoGrid=Insert(marketingFeatures, { type: "frame", name: "BentoGrid", layout: "vertical", gap: 24, width: 1200 })
 bentoTop=Insert(bentoGrid, { type: "frame", name: "BentoTop", layout: "horizontal", gap: 24 })
@@ -96,8 +97,8 @@ Three-tier (Free / Pro / Team) with **Pro** highlighted, per `references/layout-
 
 ```js
 marketingFeatures="ID_OF_MARKETING_FEATURES"
-pos=FindEmptySpace({ width: 1440, height: 800, direction: "bottom", padding: 120, nodeId: marketingFeatures })
-marketingPricing=Insert(document, { type: "frame", name: "Marketing_Pricing", layout: "vertical", alignItems: "center", gap: 48, width: 1440, padding: [120, 120], fill: "$surface", placeholder: true, clip: true, x: pos.x, y: pos.y })
+pos=FindEmptySpace(marketingFeatures, { width: 1440, height: 800, direction: "bottom", padding: 120 })
+marketingPricing=Insert(pos.parentId, { type: "frame", name: "Marketing_Pricing", layout: "vertical", alignItems: "center", gap: 48, width: 1440, padding: [120, 120], fill: "$surface", placeholder: true, clip: true, x: pos.x, y: pos.y })
 Insert(marketingPricing, { type: "text", name: "SectionTitle", fontSize: 48, fontWeight: "$fontWeightBold", content: "Pricing that scales with your team.", textGrowth: "fixed-width", width: "fill_container", fill: "$textPrimary" })
 pricingRow=Insert(marketingPricing, { type: "frame", name: "PricingRow", layout: "horizontal", gap: 24 })
 tierFree=Insert(pricingRow, { type: "frame", name: "Tier_Free", width: 360, padding: 32, fill: "$bg", cornerRadius: 16, stroke: "$border", strokeWidth: 1 })
@@ -117,8 +118,8 @@ Don't auto-rotate. An auto-rotating carousel hides 80% of the content behind a t
 
 ```js
 marketingPricing="ID_OF_MARKETING_PRICING"
-pos=FindEmptySpace({ width: 1440, height: 800, direction: "bottom", padding: 120, nodeId: marketingPricing })
-marketingTestimonials=Insert(document, { type: "frame", name: "Marketing_Testimonials", layout: "vertical", gap: 48, width: 1440, padding: [120, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
+pos=FindEmptySpace(marketingPricing, { width: 1440, height: 800, direction: "bottom", padding: 120 })
+marketingTestimonials=Insert(pos.parentId, { type: "frame", name: "Marketing_Testimonials", layout: "vertical", gap: 48, width: 1440, padding: [120, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
 Insert(marketingTestimonials, { type: "text", name: "SectionTitle", fontSize: 48, fontWeight: "$fontWeightBold", content: "Teams that ship faster with us.", textGrowth: "fixed-width", width: "fill_container", fill: "$textPrimary" })
 quoteGrid=Insert(marketingTestimonials, { type: "frame", name: "QuoteGrid", layout: "vertical", gap: 24, width: 1200 })
 for (const row of [[1, 2], [3, 4]]) {
@@ -137,8 +138,8 @@ A second CTA at the bottom of the page restates the offer for users who scrolled
 
 ```js
 marketingTestimonials="ID_OF_MARKETING_TESTIMONIALS"
-pos=FindEmptySpace({ width: 1440, height: 800, direction: "bottom", padding: 120, nodeId: marketingTestimonials })
-marketingCTAClosing=Insert(document, { type: "frame", name: "Marketing_CTA_Closing", layout: "vertical", alignItems: "center", gap: 24, width: 1440, padding: [120, 120], fill: "$surfaceElevated", placeholder: true, clip: true, x: pos.x, y: pos.y })
+pos=FindEmptySpace(marketingTestimonials, { width: 1440, height: 800, direction: "bottom", padding: 120 })
+marketingCTAClosing=Insert(pos.parentId, { type: "frame", name: "Marketing_CTA_Closing", layout: "vertical", alignItems: "center", gap: 24, width: 1440, padding: [120, 120], fill: "$surfaceElevated", placeholder: true, clip: true, x: pos.x, y: pos.y })
 Insert(marketingCTAClosing, { type: "text", fontSize: 56, fontWeight: "$fontWeightBold", name: "ReadyToShip", content: "Ready to ship faster?", fill: "$textPrimary" })
 closingActions=Insert(marketingCTAClosing, { type: "frame", name: "ClosingActions", layout: "horizontal", alignItems: "center", gap: 16 })
 tryForgefreefor14days=Insert(closingActions, { type: "ref", ref: "Button_Primary", descendants: { label: { content: "Try Forge free for 14 days" } }, name: "Try Forge free for 14 days" })
@@ -153,8 +154,8 @@ Per `references/layout-patterns.md` § Footer architectures, pick one shape and 
 
 ```js
 marketingCTAClosing="ID_OF_MARKETING_CTACLOSING"
-pos=FindEmptySpace({ width: 1440, height: 800, direction: "bottom", padding: 120, nodeId: marketingCTAClosing })
-marketingFooter=Insert(document, { type: "frame", name: "Marketing_Footer", layout: "vertical", gap: 48, width: 1440, padding: [80, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
+pos=FindEmptySpace(marketingCTAClosing, { width: 1440, height: 800, direction: "bottom", padding: 120 })
+marketingFooter=Insert(pos.parentId, { type: "frame", name: "Marketing_Footer", layout: "vertical", gap: 48, width: 1440, padding: [80, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
 sitemap=Insert(marketingFooter, { type: "frame", name: "Sitemap", layout: "horizontal", justifyContent: "space_between", gap: 64 })
 colProduct=Insert(sitemap, { type: "frame", name: "Col_Product", layout: "vertical", gap: 12 })
 colCompany=Insert(sitemap, { type: "frame", name: "Col_Company", layout: "vertical", gap: 12 })

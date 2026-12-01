@@ -4,6 +4,25 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ## [Unreleased]
 
+### Added
+
+- `references/runtime-tools.md` § Pages: from desktop 2.0.0 (schema 2.26) a document holds pages. `document` holds only `page` nodes, every other node sits on a page, a new document's first page has the id `"page"`, `get_app_state` marks the active page, `Pages()` lists them, and `TakeScreenshot` and `Export` accept a page id. Work on the active page unless the user names another page or something that is only on another page; you cannot switch the page the user sees.
+- `references/runtime-tools.md`: the `comments` tool (list, reply, resolve, reopen, create; posts carry an `[AI] ` prefix under the user's name), `pageId` on the `browser` actions `import-to-canvas` and `screenshot-to-canvas`, and `guide/charts.md` in the runtime guide list.
+- `references/execute-cheatsheet.md`: a Pages row in the property table, and layout rules from the 2.0.0 guides: which children count for `fit_content`, a pixel `height` on table rows, pinning a footer with a `fill_container` wrapper, `theme` as the one property that applies to a subtree, no line limit or ellipsis on text, `resolveInstances: true` for a visitor that must enter instances, and distinct names for a frame and its text.
+- `tests/check-skill.js`: a node other than a page inserted into `document`, a `FindEmptySpace` call without a page or node id, a page given a property it does not have (in `Insert`, or in `Update` or `Copy` of a page made in the same snippet), and `layoutIncludeStroke`, which schema 2.26 dropped, are reported. `tests/check-skill.test.sh` covers them.
+
+### Changed
+
+- **Breaking for old prompts and notes:** every snippet uses the desktop 2.0.0 forms. `FindEmptySpace(nodeId, { width, height, direction, padding })` takes the page or a top-level node first and returns `{ x, y, parentId }`; a top-level frame is inserted into that `parentId` or into the page id, not into `document`; `TakeScreenshot(["document"])` became `TakeScreenshot([pageId])`. This follows the 2.0.0 runtime docs; no `execute` call was run on a desktop 2.0.0 document. Desktop builds before 2.0.0 and CLI 0.3.19 still take `FindEmptySpace({ ..., nodeId })` and insert into its optional `parentId` or into `document` (`references/pen-cli.md`, `references/legacy-tool-migration.md`). Changed in `SKILL.md`, `references/runtime-tools.md`, `references/execute-cheatsheet.md`, `references/extract.md`, `references/chart-anatomy.md`, and the worked examples in `assets/examples/`.
+- Snippet names: `pageId` is now the id of the document page, and a top-level frame is `screenId` (`screen` in the examples), in `references/runtime-tools.md`, `references/execute-cheatsheet.md`, `references/color-and-contrast.md`, `references/extract.md`, `references/finalise.md`, and the examples that used `page` for a frame.
+- Baseline moved to pen.dev desktop 2.0.0; `@pen.dev/cli` stays at 0.3.19, whose bundled docs and engine no longer match the desktop's. Verified from the tool list, the tool schemas, and the bundled docs without a running app; see `README.md` for what was not verified.
+- `SKILL.md`: the entry protocol picks the page as well as the document; `Pages` joins the function list; `Generate` is skipped when `get_app_state` lists it as unavailable under `Capabilities`; the populated-canvas rule gives both `FindEmptySpace` forms; a pointer for review comments.
+- `references/execute-cheatsheet.md`: "Document root hygiene" is "Page hygiene"; `placeholder: false` is set once the frame's checks show no problems; components go where the document keeps them or above the screens.
+- `references/runtime-tools.md`: the tool table is the 2.0.0 list (7 default tools). `references/clients.md`: the 2.0.0 server flags, unchanged from 1.2.27.
+- `references/code-handoff.md`: the default scope is the top-level screen frames of the active page; previews go at the root of the screen's page.
+- `references/pen-cli.md`: CLI 0.3.19 runs the API of before desktop 2.0.0 (schema 2.25, no pages, one-object `FindEmptySpace`), shown headless.
+- `tests/check-skill.test.sh`: the fixtures of the older cases insert into a node id and call `FindEmptySpace` with a page id, because the checker now reports the older forms.
+
 ## [2.2.0] - 2026-11-28
 
 ### Added

@@ -67,8 +67,9 @@ Note the descendant keys (`label`, `input`, and so on), any slots, and the theme
 ## Step 6: Build the form
 
 ```js
-pos=FindEmptySpace({ width: 360, height: 420, padding: 80 })
-form=Insert(document, { type: "frame", name: "LoginForm", x: pos.x, y: pos.y, layout: "vertical", gap: "$space-4", padding: "$space-6", width: 360, cornerRadius: 12, fill: "$surface", stroke: "$border", strokeWidth: 1, placeholder: true })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 360, height: 420, padding: 80 })
+form=Insert(pos.parentId, { type: "frame", name: "LoginForm", x: pos.x, y: pos.y, layout: "vertical", gap: "$space-4", padding: "$space-6", width: 360, cornerRadius: 12, fill: "$surface", stroke: "$border", strokeWidth: 1, placeholder: true })
 title=Insert(form, { type: "text", name: "Title", content: "Sign in", fontSize: "$text2xl", fontWeight: "700", fill: "$text" })
 email=Insert(form, { type: "ref", ref: "Input", name: "EmailField", descendants: { label: { content: "Email" } } })
 pwd=Insert(form, { type: "ref", ref: "Input", name: "PasswordField", descendants: { label: { content: "Password" } } })

@@ -126,11 +126,13 @@ Most projects use one icon library (Lucide, Material Symbols, Phosphor). Use `ic
 A node marked `reusable: true` becomes a component. Other nodes can reference it via `ref: "<componentId>"` and override properties via `descendants: { "<childId>": { ...overrides } }`.
 
 ```js
-btnId=Insert(document, { type: "frame", name: "PrimaryButton", reusable: true, placeholder: true })
+pageId="page"
+btnId=Insert(pageId, { type: "frame", name: "PrimaryButton", reusable: true, placeholder: true })
 btnLabelId=Insert(btnId, { type: "text", name: "Label", content: "Button", fill: "$on-accent" })
 Update(btnId, { placeholder: false })
 
-instanceId=Insert(pageId, { type: "ref", ref: btnId, descendants: { [btnLabelId]: { content: "Sign in" } } })
+screenId="ID_OF_SCREEN"
+instanceId=Insert(screenId, { type: "ref", ref: btnId, descendants: { [btnLabelId]: { content: "Sign in" } } })
 ```
 
 Build the full spec (all states as variants) inside the component frame before you instantiate it. The sketch above shows only the reference mechanics.

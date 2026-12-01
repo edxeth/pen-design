@@ -38,19 +38,21 @@ Three-column layout: main app sidebar | settings sidebar | settings content. The
 ## Step 3. Find empty space and build the layout shell
 
 ```js
-pos=FindEmptySpace({ width: 1440, height: 900, padding: 80, direction: "right" })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80, direction: "right" })
 Print(pos)
 ```
 
 Returns `{ x, y }`. Note the numbers; later calls rebind them (`pos={ x: ..., y: ... }`). Build the shell:
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
-page=Insert(document, { type: "frame", name: "Settings", layout: "horizontal", x: pos.x, y: pos.y, width: 1440, height: 900, fill: "$bg", placeholder: true, context: "Settings surface. Three-column: collapsed main nav, settings sidebar, settings content. Profile section is the default route." })
-mainNav=Insert(page, { type: "ref", ref: "MainNav", theme: { state: "collapsed" }, context: "Collapsed reference to the project's main nav. Renders icon-only in this surface so the settings sidebar gets visual priority." })
-settingsNav=Insert(page, { type: "frame", name: "SettingsNav", layout: "vertical", gap: "$space-1", padding: "$space-4", width: 240, fill: "$surface", context: "Settings section list. Active section is highlighted with $accent background; others use $textSecondary." })
-settingsContent=Insert(page, { type: "frame", name: "SettingsContent", layout: "vertical", gap: "$space-6", padding: "$space-8", width: "fill_container", height: "fill_container", context: "Slot for the active section's body. Profile section renders here by default." })
-TakeScreenshot([page])
+screen=Insert(pageId, { type: "frame", name: "Settings", layout: "horizontal", x: pos.x, y: pos.y, width: 1440, height: 900, fill: "$bg", placeholder: true, context: "Settings surface. Three-column: collapsed main nav, settings sidebar, settings content. Profile section is the default route." })
+mainNav=Insert(screen, { type: "ref", ref: "MainNav", theme: { state: "collapsed" }, context: "Collapsed reference to the project's main nav. Renders icon-only in this surface so the settings sidebar gets visual priority." })
+settingsNav=Insert(screen, { type: "frame", name: "SettingsNav", layout: "vertical", gap: "$space-1", padding: "$space-4", width: 240, fill: "$surface", context: "Settings section list. Active section is highlighted with $accent background; others use $textSecondary." })
+settingsContent=Insert(screen, { type: "frame", name: "SettingsContent", layout: "vertical", gap: "$space-6", padding: "$space-8", width: "fill_container", height: "fill_container", context: "Slot for the active section's body. Profile section renders here by default." })
+TakeScreenshot([screen])
 ```
 
 The settings sidebar's section list is built next as four `LinkText` rows (`Profile`, `Notifications`, `Billing`, `Integrations`), with the active one highlighted.
@@ -71,8 +73,9 @@ Each frame holds the section's body and gets dropped into `settingsContent` at t
 Avatar upload, display name, email (read-only with edit affordance), timezone. Each field is a `Field` ref with `context` documenting the autosave behaviour.
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
-profile=Insert(document, { type: "frame", name: "Settings_Profile", layout: "vertical", gap: "$space-6", x: pos.x + 1520, y: pos.y, width: 720, padding: "$space-8", fill: "$bg", clip: true, placeholder: true, context: "Profile settings. Autosave on blur for every field. Saved indicator appears for 2 seconds, then decays." })
+profile=Insert(pageId, { type: "frame", name: "Settings_Profile", layout: "vertical", gap: "$space-6", x: pos.x + 1520, y: pos.y, width: 720, padding: "$space-8", fill: "$bg", clip: true, placeholder: true, context: "Profile settings. Autosave on blur for every field. Saved indicator appears for 2 seconds, then decays." })
 hdr=Insert(profile, { type: "text", name: "SectionHeading", content: "Profile", fontSize: "$text2xl", fontWeight: "700", fill: "$textPrimary" })
 avatar=Insert(profile, { type: "ref", ref: "AvatarUpload", descendants: { label: { content: "Profile photo" }, helper: { content: "PNG or JPG, 2MB max." } }, context: "Autosaves on file selection. Uploads via signed URL. Saving spinner replaces avatar during in-flight upload." })
 displayName=Insert(profile, { type: "ref", ref: "Field", descendants: { label: { content: "Display name" }, input: { content: "Alex Chen" }, helper: { content: "Visible to teammates and in mentions." } }, context: "Autosaves on blur. Saved indicator appears for 2 seconds, then decays. Validates non-empty, ≤ 60 chars." })
@@ -89,8 +92,9 @@ That's one section done. The other three follow the same shape: a frame, a headi
 A toggle list grouped by category. The `context` lives on the section frame because the behaviour is uniform.
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
-notifs=Insert(document, { type: "frame", name: "Settings_Notifications", layout: "vertical", gap: "$space-6", x: pos.x + 3040, y: pos.y, width: 720, padding: "$space-8", fill: "$bg", clip: true, placeholder: true, context: "All toggles autosave on change. Saving indicator appears in the section header during in-flight changes; decays once all changes settle." })
+notifs=Insert(pageId, { type: "frame", name: "Settings_Notifications", layout: "vertical", gap: "$space-6", x: pos.x + 3040, y: pos.y, width: 720, padding: "$space-8", fill: "$bg", clip: true, placeholder: true, context: "All toggles autosave on change. Saving indicator appears in the section header during in-flight changes; decays once all changes settle." })
 nhdr=Insert(notifs, { type: "text", name: "SectionHeading", content: "Notifications", fontSize: "$text2xl", fontWeight: "700", fill: "$textPrimary" })
 mentionsGroup=Insert(notifs, { type: "frame", name: "MentionsGroup", layout: "vertical", gap: "$space-3" })
 mentionsTitle=Insert(mentionsGroup, { type: "text", content: "Mentions", fontSize: "$textSm", fontWeight: "600", fill: "$textSecondary" })
@@ -111,8 +115,9 @@ TakeScreenshot([notifs])
 This is the one that's different. A `Form` ref wraps the fields so dirty-state and submit live at the form level, not field-by-field. A populated instance does not accept direct `Insert` children, so the fields go into a regular frame that replaces the Form's content slot. Read the real slot id first with `Print(Get(formComponentId, { depth: 3 }))` and bind it (`formSlotId="..."`) in the snippet; the id in this example is a placeholder.
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
-billing=Insert(document, { type: "frame", name: "Settings_Billing", layout: "vertical", gap: "$space-6", x: pos.x + 4560, y: pos.y, width: 720, padding: "$space-8", fill: "$bg", clip: true, placeholder: true })
+billing=Insert(pageId, { type: "frame", name: "Settings_Billing", layout: "vertical", gap: "$space-6", x: pos.x + 4560, y: pos.y, width: 720, padding: "$space-8", fill: "$bg", clip: true, placeholder: true })
 bhdr=Insert(billing, { type: "text", name: "SectionHeading", content: "Billing", fontSize: "$text2xl", fontWeight: "700", fill: "$textPrimary" })
 planCard=Insert(billing, { type: "ref", ref: "Card", descendants: { title: { content: "Pro plan" }, body: { content: "$24 per seat per month, billed monthly." }, action: { content: "Change plan" } } })
 formSlotId="ID_OF_FORM_SLOT"
@@ -132,8 +137,9 @@ TakeScreenshot([billing])
 A row of available integrations (layout does not wrap, so a second row would be a second frame). Each card has a Connect or Disconnect button depending on state. The empty case (nothing connected) needs its own treatment.
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
-integ=Insert(document, { type: "frame", name: "Settings_Integrations", layout: "vertical", gap: "$space-6", x: pos.x + 6080, y: pos.y, width: 720, padding: "$space-8", fill: "$bg", clip: true, placeholder: true })
+integ=Insert(pageId, { type: "frame", name: "Settings_Integrations", layout: "vertical", gap: "$space-6", x: pos.x + 6080, y: pos.y, width: 720, padding: "$space-8", fill: "$bg", clip: true, placeholder: true })
 ihdr=Insert(integ, { type: "text", name: "SectionHeading", content: "Integrations", fontSize: "$text2xl", fontWeight: "700", fill: "$textPrimary" })
 grid=Insert(integ, { type: "frame", name: "IntegrationsRow", layout: "horizontal", gap: "$space-4", width: "fill_container" })
 slack=Insert(grid, { type: "ref", ref: "IntegrationCard", descendants: { title: { content: "Slack" }, body: { content: "Post updates to a channel." }, action: { content: "Connect" } } })
@@ -160,13 +166,13 @@ Build at least the dirty-Billing state and one validation error on Profile as ca
 
 ## Step 10. Final verification
 
-Each section frame was screenshotted when it was built (the Profile, Notifications, Billing, and Integrations frames are siblings of `Settings` at the document root, so each needs its own capture). The final pass checks the shell, reads the numbers if anything looked off, and checks the second mode on the frames that carry colour decisions. Rebind the frame ids returned by the earlier calls first (`page="..."`, `profile="..."`, and so on).
+Each section frame was screenshotted when it was built (the Profile, Notifications, Billing, and Integrations frames are siblings of `Settings` on the same page, so each needs its own capture). The final pass checks the shell, reads the numbers if anything looked off, and checks the second mode on the frames that carry colour decisions. Rebind the frame ids returned by the earlier calls first (`page="..."`, `profile="..."`, and so on).
 
 ```js
-page="ID_OF_PAGE"
-Get(page, (n, c) => Print(c.depth, n.name, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 3 })
-Update(page, { placeholder: false })
-TakeScreenshot([page])
+screen="ID_OF_SCREEN"
+Get(screen, (n, c) => Print(c.depth, n.name, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 3 })
+Update(screen, { placeholder: false })
+TakeScreenshot([screen])
 ```
 
 Confirm the three columns landed at the right widths (collapsed nav ~64px, settings sidebar 240px, content fills the rest). Treat the screenshot as the evidence; if a numeric read disagrees with what the screenshot shows, re-read and report the discrepancy rather than changing a layout that looks right.
@@ -182,11 +188,11 @@ Check on the screenshots of the individual sections:
 Variable bindings make dark mode likely to hold up, but they do not prove it: a themed value can still fail contrast or vanish against a surface. Switch the frames that carry colour decisions to dark and look once:
 
 ```js
-page="ID_OF_PAGE"
+screen="ID_OF_SCREEN"
 billing="ID_OF_BILLING"
-Update(page, { theme: { mode: "dark" } })
+Update(screen, { theme: { mode: "dark" } })
 Update(billing, { theme: { mode: "dark" } })
-TakeScreenshot([page, billing])
+TakeScreenshot([screen, billing])
 ```
 
 ## In Pen

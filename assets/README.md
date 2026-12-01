@@ -4,7 +4,7 @@ Bundled supplementary content that ships with the `pen-design` skill. Two subfol
 
 | Subfolder | Purpose | Loaded |
 |-----------|---------|--------|
-| `examples/` | **Worked walkthroughs the agent reads on demand.** Not copied into user projects. They show how to perform a workflow (greenfield design, using a library, scaffolding `design-system/`, error screens, multi-step flows, dashboards, and so on). The code in them is illustrative `execute` code: library component ids, descendant keys, and theme axes are placeholders for what the live inventory returns. | At runtime, on demand, by the agent |
+| `examples/` | **Worked walkthroughs the agent reads on demand.** Not copied into user projects. They show how to perform a workflow (greenfield design, using a library, scaffolding `design-system/`, error screens, multi-step flows, dashboards, and so on). The code in them is illustrative `execute` code in the desktop 2.0.0 form (`pageId="page"` stands for the id of the page you work on, from `get_app_state`): library component ids, descendant keys, and theme axes are placeholders for what the live inventory returns. | At runtime, on demand, by the agent |
 | `design-system/` | **Optional Markdown templates users copy into their own project's `design-system/` folder.** Shipped templates: `README.md`, `CUSTOMISING.md`, `visual-style.md`, `accessibility.md`, `empty-states.md`, `file-architecture.md`, `forms.md`, `micro-interactions.md`, `navigation.md`, `onboarding.md`, `search.md`. The agent never reads or applies them automatically. | Only when the user or a worked example copies them |
 
 If you're adding a new file:

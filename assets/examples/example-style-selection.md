@@ -190,8 +190,9 @@ With tokens populated, the agent scaffolds the foundational components in a `.li
 Example `execute` snippet for `Button_Primary`. It builds into the library document (the user has opened it, so it is the active file whose `uri` you pass):
 
 ```js
-pos=FindEmptySpace({ width: 240, height: 120, padding: 80 })
-btn=Insert(document, { type: "frame", name: "Button_Primary", reusable: true, x: pos.x, y: pos.y, layout: "horizontal", alignItems: "center", justifyContent: "center", gap: 8, height: 40, padding: [0, 16], cornerRadius: 8, fill: "$accent", placeholder: true, context: "Primary CTA button. Uses $accent, $accentHover. 40px height, 16px horizontal padding. Hover increases contrast (lighter accent in dark; darker accent in light). Focus ring uses $focusRing at 2px." })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 240, height: 120, padding: 80 })
+btn=Insert(pos.parentId, { type: "frame", name: "Button_Primary", reusable: true, x: pos.x, y: pos.y, layout: "horizontal", alignItems: "center", justifyContent: "center", gap: 8, height: 40, padding: [0, 16], cornerRadius: 8, fill: "$accent", placeholder: true, context: "Primary CTA button. Uses $accent, $accentHover. 40px height, 16px horizontal padding. Hover increases contrast (lighter accent in dark; darker accent in light). Focus ring uses $focusRing at 2px." })
 Insert(btn, { type: "text", name: "Label", content: "Button", fontFamily: "$fontBody", fontWeight: "$fontWeightMedium", fill: "$bg" })
 Update(btn, { placeholder: false })
 TakeScreenshot([btn])

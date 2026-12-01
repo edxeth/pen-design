@@ -66,7 +66,8 @@ The icon colour is now theme-aware and centrally controllable.
 Existing frames occupy part of the canvas. To avoid overlap:
 
 ```js
-pos404=FindEmptySpace({ width: 1440, height: 900, padding: 80, direction: "right" })
+pageId="page"
+pos404=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80, direction: "right" })
 Print(pos404)
 ```
 
@@ -75,8 +76,9 @@ Returns coordinates `{ x, y }`. Place `Page_404` there. Find space for `Page_Off
 ## Step 5: First `execute` call (404 page + shared lockup)
 
 ```js
+pageId="page"
 pos404={ x: 0, y: 0 }
-page404=Insert(document, { type: "frame", name: "Page_404", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos404.x, y: pos404.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
+page404=Insert(pageId, { type: "frame", name: "Page_404", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos404.x, y: pos404.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
 block=Insert(page404, { type: "frame", name: "ErrorBlock", layout: "vertical", justifyContent: "center", alignItems: "center", gap: "$space-5", padding: "$space-8", width: 480 })
 icon=Insert(block, { type: "icon", name: "ErrorIcon", library: "lucide", icon: "circle-alert", width: 64, height: 64, fill: "$illustration" })
 title=Insert(block, { type: "text", name: "Title", content: "This page doesn't exist.", textGrowth: "fixed-width", width: "fill_container", fontSize: "$text2xl", fontWeight: "700", textAlign: "center", fill: "$textPrimary" })
@@ -114,8 +116,8 @@ The lockup is identical. Use `Copy` and override the copy's descendants in the s
 ```js
 page404="ID_OF_PAGE404"
 block="ID_OF_BLOCK"
-posOffline=FindEmptySpace({ width: 1440, height: 900, padding: 80, direction: "right", nodeId: page404 })
-pageOffline=Insert(document, { type: "frame", name: "Page_Offline", layout: "vertical", justifyContent: "center", alignItems: "center", x: posOffline.x, y: posOffline.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
+posOffline=FindEmptySpace(page404, { width: 1440, height: 900, padding: 80, direction: "right" })
+pageOffline=Insert(posOffline.parentId, { type: "frame", name: "Page_Offline", layout: "vertical", justifyContent: "center", alignItems: "center", x: posOffline.x, y: posOffline.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
 Copy(block, pageOffline, { descendants: {
   ErrorIcon:     { icon: "cloud-off" },
   Title:         { content: "You're offline." },
@@ -140,7 +142,7 @@ Narrate:
 
 > *"Offline page on canvas. Same lockup as 404, different icon (`cloud-off`) and copy. Non-obvious decision: copying the lockup rather than building it fresh. Structurally, 404 and offline are the same communication problem: 'we can't show you what you asked for.' The only differences are the icon and the copy. Separate lockups would diverge over time. Shared lockup means any future refinement (spacing, icon size, CTA placement) applies to both pages at once."*
 
-Two screenshots total, each scoped to its page.
+Two screenshots total, each scoped to its screen frame.
 
 ## Step 8: Surface the missing component
 

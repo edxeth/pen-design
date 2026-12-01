@@ -48,7 +48,8 @@ The user opens or creates the file in the app; the server has no tool for that. 
 Three frames at 1440px need ~4400px of horizontal canvas. Pick anchor coordinates:
 
 ```js
-pos=FindEmptySpace({ width: 1440, height: 900, padding: 80, direction: "right" })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80, direction: "right" })
 Print(pos)
 ```
 
@@ -57,15 +58,16 @@ Returns `{ x, y }`. Note the numbers; each later call rebinds them as `pos={ x: 
 ## Step 5a: First `execute` call (Step 1: email + password)
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
-page1=Insert(document, { type: "frame", name: "Signup_Step1_Email", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
-stepper=Insert(page1, { type: "frame", name: "Stepper", layout: "horizontal", gap: "$space-2", padding: "$space-4", alignItems: "center", width: "fit_content" })
+screen1=Insert(pageId, { type: "frame", name: "Signup_Step1_Email", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
+stepper=Insert(screen1, { type: "frame", name: "Stepper", layout: "horizontal", gap: "$space-2", padding: "$space-4", alignItems: "center", width: "fit_content" })
 step1Dot=Insert(stepper, { type: "ellipse", name: "Step1Dot", width: 8, height: 8, fill: "$primary" })
 step1Bar=Insert(stepper, { type: "rectangle", name: "Step1Bar", width: 32, height: 2, fill: "$primary" })
 step2Dot=Insert(stepper, { type: "ellipse", name: "Step2Dot", width: 8, height: 8, fill: "$border" })
 step2Bar=Insert(stepper, { type: "rectangle", name: "Step2Bar", width: 32, height: 2, fill: "$border" })
 step3Dot=Insert(stepper, { type: "ellipse", name: "Step3Dot", width: 8, height: 8, fill: "$border" })
-card=Insert(page1, { type: "frame", name: "AuthCard", layout: "vertical", gap: "$space-4", padding: "$space-8", width: 400, cornerRadius: "$radiusLg", fill: "$surfaceMuted", stroke: "$border", strokeWidth: 1 })
+card=Insert(screen1, { type: "frame", name: "AuthCard", layout: "vertical", gap: "$space-4", padding: "$space-8", width: 400, cornerRadius: "$radiusLg", fill: "$surfaceMuted", stroke: "$border", strokeWidth: 1 })
 title=Insert(card, { type: "text", name: "Title", content: "Create your account", fontSize: "$text2xl", fontWeight: "700", fill: "$textPrimary" })
 sub=Insert(card, { type: "text", name: "Subtitle", content: "Step 1 of 3: your details.", fontSize: "$textBase", fill: "$textMuted" })
 email=Insert(card, { type: "ref", ref: "Input", descendants: { label: { content: "Email" }, input: { content: "alex@startup.io" }, error: { content: "That email is already registered. Try signing in instead." } }, theme: { state: "error" } })
@@ -81,9 +83,9 @@ signinLink=Insert(card, { type: "ref", ref: "LinkText", descendants: { label: { 
 ## Step 6a: Screenshot and verify structure (Step 1)
 
 ```js
-page1="ID_OF_PAGE1"
-Get(page1, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([page1])
+screen1="ID_OF_SCREEN1"
+Get(screen1, (n, c) => c.problems && Print(n.name, c.problems))
+TakeScreenshot([screen1])
 ```
 
 The visitor prints only clipped nodes; no output means no layout problems.
@@ -102,15 +104,16 @@ Update(stepper, { width: "fit_content" })
 ## Step 5b: Second `execute` call (Step 2: verify code)
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
-page2=Insert(document, { type: "frame", name: "Signup_Step2_Verify", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x + 1520, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
-stepper2=Insert(page2, { type: "frame", name: "Stepper", layout: "horizontal", gap: "$space-2", padding: "$space-4", alignItems: "center", width: "fit_content" })
+screen2=Insert(pageId, { type: "frame", name: "Signup_Step2_Verify", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x + 1520, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
+stepper2=Insert(screen2, { type: "frame", name: "Stepper", layout: "horizontal", gap: "$space-2", padding: "$space-4", alignItems: "center", width: "fit_content" })
 s2dot1=Insert(stepper2, { type: "ellipse", name: "Step1Dot", width: 8, height: 8, fill: "$primary" })
 s2bar1=Insert(stepper2, { type: "rectangle", name: "Step1Bar", width: 32, height: 2, fill: "$primary" })
 s2dot2=Insert(stepper2, { type: "ellipse", name: "Step2Dot", width: 8, height: 8, fill: "$primary" })
 s2bar2=Insert(stepper2, { type: "rectangle", name: "Step2Bar", width: 32, height: 2, fill: "$border" })
 s2dot3=Insert(stepper2, { type: "ellipse", name: "Step3Dot", width: 8, height: 8, fill: "$border" })
-card2=Insert(page2, { type: "frame", name: "AuthCard", layout: "vertical", gap: "$space-4", padding: "$space-8", width: 400, cornerRadius: "$radiusLg", fill: "$surfaceMuted", stroke: "$border", strokeWidth: 1 })
+card2=Insert(screen2, { type: "frame", name: "AuthCard", layout: "vertical", gap: "$space-4", padding: "$space-8", width: 400, cornerRadius: "$radiusLg", fill: "$surfaceMuted", stroke: "$border", strokeWidth: 1 })
 title2=Insert(card2, { type: "text", name: "Title", content: "Check your email", fontSize: "$text2xl", fontWeight: "700", fill: "$textPrimary" })
 sub2=Insert(card2, { type: "text", name: "Subtitle", content: "We sent a 6-digit code to alex@startup.io.", fontSize: "$textBase", fill: "$textMuted" })
 codeRow=Insert(card2, { type: "frame", name: "CodeRow", layout: "horizontal", gap: "$space-2", justifyContent: "center" })
@@ -127,8 +130,8 @@ resend=Insert(card2, { type: "ref", ref: "LinkText", descendants: { label: { con
 19 nodes. The 6-digit code input is custom: the library doesn't have a `CodeInput` yet. Surface this at the end as a library candidate.
 
 ```js
-page2="ID_OF_PAGE2"
-TakeScreenshot([page2])
+screen2="ID_OF_SCREEN2"
+TakeScreenshot([screen2])
 ```
 
 Narrate:
@@ -140,9 +143,10 @@ Narrate:
 The confirmation page is structurally different. No card wrapper, larger icon, single action.
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
-page3=Insert(document, { type: "frame", name: "Signup_Step3_Welcome", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x + 3040, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
-welcomeBlock=Insert(page3, { type: "frame", name: "WelcomeBlock", layout: "vertical", justifyContent: "center", alignItems: "center", gap: "$space-5", padding: "$space-8", width: 480, fill: "transparent" })
+screen3=Insert(pageId, { type: "frame", name: "Signup_Step3_Welcome", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x + 3040, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
+welcomeBlock=Insert(screen3, { type: "frame", name: "WelcomeBlock", layout: "vertical", justifyContent: "center", alignItems: "center", gap: "$space-5", padding: "$space-8", width: 480, fill: "transparent" })
 checkIcon=Insert(welcomeBlock, { type: "icon", name: "CheckIcon", library: "lucide", icon: "circle-check", width: 64, height: 64, fill: "$success" })
 welcomeTitle=Insert(welcomeBlock, { type: "text", name: "Title", content: "You're in.", textGrowth: "fixed-width", width: "fill_container", fontSize: "$text3xl", fontWeight: "700", textAlign: "center", fill: "$textPrimary" })
 welcomeSub=Insert(welcomeBlock, { type: "text", name: "Subtitle", content: "We've set up your workspace. Head over and create your first project.", textGrowth: "fixed-width", width: "fill_container", fontSize: "$textBase", textAlign: "center", fill: "$textMuted" })
@@ -152,8 +156,8 @@ goCta=Insert(welcomeBlock, { type: "ref", ref: "ButtonPrimary", descendants: { l
 6 nodes.
 
 ```js
-page3="ID_OF_PAGE3"
-TakeScreenshot([page3])
+screen3="ID_OF_SCREEN3"
+TakeScreenshot([screen3])
 ```
 
 Narrate:
@@ -165,10 +169,10 @@ Narrate:
 Three pages, three screenshots in one call:
 
 ```js
-page1="ID_OF_PAGE1"
-page2="ID_OF_PAGE2"
-page3="ID_OF_PAGE3"
-TakeScreenshot([page1, page2, page3])
+screen1="ID_OF_SCREEN1"
+screen2="ID_OF_SCREEN2"
+screen3="ID_OF_SCREEN3"
+TakeScreenshot([screen1, screen2, screen3])
 ```
 
 Verify per page:

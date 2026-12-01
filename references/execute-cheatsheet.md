@@ -9,14 +9,15 @@ If a property is not in that schema, it does not exist. Find another way to get 
 
 ## What `execute` code looks like
 
-Each line is plain JavaScript calling the editing functions. Ids come back as strings and can be kept in variables.
+Each line is plain JavaScript calling the editing functions. Ids come back as strings and can be kept in variables. `pageId` is the id of the page you work on, read from `get_app_state` (desktop 2.0.0 and later; a new document's first page is `"page"`). Pages, and the older form of `FindEmptySpace`, are in [`runtime-tools.md`](runtime-tools.md#pages).
 
 ```js
-pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })
-pageId=Insert(document, { type: "frame", name: "SignIn_Desktop", x: pos.x, y: pos.y, width: 1440, height: 900, layout: "vertical", justifyContent: "center", alignItems: "center", fill: "$surface", clip: true, placeholder: true })
-cardId=Insert(pageId, { type: "frame", name: "SignInCard", layout: "vertical", gap: 16, padding: 24, width: 360, cornerRadius: 12, fill: "$surface-muted", stroke: "$border", strokeWidth: 1 })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })
+screenId=Insert(pos.parentId, { type: "frame", name: "SignIn_Desktop", x: pos.x, y: pos.y, width: 1440, height: 900, layout: "vertical", justifyContent: "center", alignItems: "center", fill: "$surface", clip: true, placeholder: true })
+cardId=Insert(screenId, { type: "frame", name: "SignInCard", layout: "vertical", gap: 16, padding: 24, width: 360, cornerRadius: 12, fill: "$surface-muted", stroke: "$border", strokeWidth: 1 })
 Insert(cardId, { type: "text", name: "Title", content: "Sign in", fontSize: 24, fontWeight: "700", fill: "$text-primary" })
-Update(pageId, { placeholder: false })
+Update(screenId, { placeholder: false })
 TakeScreenshot([cardId])
 ```
 
@@ -40,13 +41,14 @@ Older Pen documentation, older versions of this skill, and many pasted snippets 
 | Effects | `effect`: `{ type: "shadow", shadowType: "inner"/"outer", offset: { x, y }, blur, color }`, `{ type: "blur", radius }`, `{ type: "background_blur", radius }`; single or array. `effect: []` removes effects | `drop_shadow`, `spread` |
 | Icons | `type: "icon"` with `library` (`lucide`, `feather`, `Material Symbols Outlined`/`Rounded`/`Sharp`, `phosphor`), `icon` (name), optional `weight` (100 to 700, libraries that support it), `width`, `height`, `fill` | `icon_font`, `iconFontName`, `iconFontFamily`, `iconName`, `fontSize` on icons |
 | Images | A fill of `type: "image"` on a frame or rectangle. There is no image node type. Create the frame, then call `Generate` | an `image` node |
-| `Generate` | Type first: `Generate("ai", nodeId, prompt)`, `Generate("stock", nodeId, query)`, `Generate("svg", nodeId, prompt)`; transforms of an existing image: `Generate("vectorize-image", nodeId, imageUrl)`, and `remove-background`/`replace-background`, which return an asset url and write no node. Every type runs in the background: the call returns at once and the result lands later, so start `ai` and `stock` as soon as the node exists and keep building. Never redraw or regenerate a result that has not landed yet; check it with a cheap read in a later call. Read `generate.md` first. Fails when signed out (`get_app_state` → `Account`); a `pencil://deferred-generation/...` url means the image limit was hit, so do not retry | the older target-first argument order, and the older stock-photo mode name |
+| `Generate` | Type first: `Generate("ai", nodeId, prompt)`, `Generate("stock", nodeId, query)`, `Generate("svg", nodeId, prompt)`; transforms of an existing image: `Generate("vectorize-image", nodeId, imageUrl)`, and `remove-background`/`replace-background`, which return an asset url and write no node. Every type runs in the background: the call returns at once and the result lands later, so start `ai` and `stock` as soon as the node exists and keep building. Never redraw or regenerate a result that has not landed yet; check it with a cheap read in a later call. Read `generate.md` first. Fails when unavailable: from desktop 2.0.0 `get_app_state` then lists `Generate` under `Capabilities` (it needs a signed-in user, and some apps turn it off); earlier builds show the sign-in under `Account`; a `pencil://deferred-generation/...` url means the image limit was hit, so do not retry | the older target-first argument order, and the older stock-photo mode name |
 | Padding | one number, `[vertical, horizontal]`, or `[top, right, bottom, left]` (numbers or variables). `padding` exists only on frames | `paddingTop` and other single sides, `{ top, left }` objects, padding on text |
 | Layout | `layout`: `none`, `vertical`, `horizontal`. `justifyContent`: `start`, `center`, `end`, `space_between`, `space_around`. `alignItems`: `start`, `center`, `end`. Frames default to `horizontal` and `fit_content`. `gap` is the main-axis gap | `flex`, `row`, `column`, `grid`, `flex_end`, `stretch`, `wrap` |
 | Sizing | number, `"$variable"`, `"fit_content"`, `"fill_container"`, with fallback `"fill_container(320)"` | `"100%"`, `{ sizing: ... }`, `calc(...)`, `vh` |
 | Position | `x`/`y` relative to parent top-left; ignored inside a layout parent unless `layoutPosition: "absolute"` | |
 | Corner radius | one value or `[tl, tr, br, bl]` | per-corner `cornerRadiusTopLeft` and similar |
 | Slots | `slot: [recommendedComponentIds]` on a frame inside a reusable component | children inside the slot in the origin |
+| Pages | From schema 2.26 (desktop 2.0.0) `document` holds only `page` nodes (`name` and `children`); every other node sits on a page | a frame inserted into `document`; `x`, `y`, `fill`, or `context` on a page |
 | Components | `reusable: true` on a frame, group, shape, path, text, icon, script, or `ref` (schema 2.25; earlier schemas declared it on every node type) | |
 | Component instances | `type: "ref"`, `ref: <id>`, `descendants: { "<childId or unique name>": { ...overrides } }`. An entry with `type` replaces that subtree. Prefer the id returned by `Insert` | setting `id` yourself |
 | Variants (sizes, states, tones) | A `variants` node whose `reusable` declares the axes, holding components whose `reusable` is an axis-to-value object; instances pick one with `variant` on the `ref` and switch with `Update(id, { variant })`. See [Variants](#variants) | sibling components picked by hand, a `variant` prop faked with booleans |
@@ -85,21 +87,25 @@ Update(submitId, { variant: { size: "md", state: "disabled" } })
 ## Layout rules that cause silent bugs
 
 - `fill_container` needs a layout parent. `fit_content` needs the node to have a layout.
-- A `fit_content` parent whose children are all `fill_container` has a circular size. Give at least one child a fixed size or `fit_content`.
+- A `fit_content` frame is as big as its children, but hidden, absolute, and `fill_container` children do not count. A `fill_container` child gets what its siblings leave on the main axis, which in a `fit_content` frame is nothing. When no child counts, the frame keeps the size in `fit_content(N)`, or collapses to zero without one. Give at least one child a fixed size or `fit_content`.
+- A table row needs a pixel `height`: its cells use `fill_container`, so a `fit_content` row collapses.
+- To pin a footer to the bottom of a fixed-height frame, wrap everything above it in one frame with `height: "fill_container"`, not `justifyContent: "space_between"`.
 - `x`/`y` are ignored for children of a layout parent. Only set them when the parent has `layout: "none"` or the child has `layoutPosition: "absolute"`.
 - `gap` and `alignItems` do nothing on `layout: "none"`.
 - To offset one child inside a layout, wrap it in a frame with padding.
 - Flex layout is single-axis with no wrapping. Build grids from row frames.
-- Every node is independent: nothing cascades from parent to child. Set `fill` on every text node.
+- Every node is independent: nothing cascades from parent to child, except `theme`, which applies to the whole subtree. Set `fill` on every text node.
+- Text has no line limit and no ellipsis. Shorten long text instead of clipping it.
 - Do not create frames to fake spacing. Use `gap` and `padding`.
 - Exclude default property values unless you override a non-default value inside an instance.
 - All content must be visible on the canvas. There is no scrolling, so size containers to fit.
 
-## Document root hygiene
+## Page hygiene
 
-- Only screens, reusable components, major containers, and `browser` nodes belong directly under `document`. A `browser` node may also sit in a top-level frame, never in a nested one. Never put text, icons, buttons, or decorative shapes there.
-- Components go at the top. Screens go below and to the right.
-- Create each screen as a top-level frame with `clip: true` and `placeholder: true` while you work. Clear `placeholder` as soon as that frame is done.
+- Only screens, reusable components, major containers, and `browser` nodes belong directly on a page (directly under `document` on builds before 2.0.0). A `browser` node may also sit in a top-level frame, never in a nested one. Never put text, icons, buttons, or decorative shapes there unless the user asks.
+- Put new components where the document keeps its components, such as a components page, or above the screens on the page you work on. Screens grow to the right and down.
+- Create each screen as a top-level frame with `clip: true` and `placeholder: true` while you work; the canvas shows a "Generating" label on it. Set `placeholder: false` once that frame is done and its checks show no problems.
+- Name a frame and its text differently (`MorningSection`, `MorningLabel`): names are not unique, so a visitor that finds a node by name should check `type` too.
 - To fix a design, update the existing nodes. Do not delete the design and rebuild it.
 
 ## Chunking and screenshots (this skill's cadence)
@@ -107,10 +113,10 @@ Update(submitId, { variant: { size: "md", state: "disabled" } })
 The user watches the canvas. Build in visually meaningful chunks and look at each one.
 
 - **One chunk is one visible unit:** a skeleton, a section, one component, one targeted fix. Hand-write roughly ten or fewer nodes per chunk; use a loop for repeated children inside the same unit.
-- **End the chunk with `TakeScreenshot` of the smallest node that contains it,** in the same `execute` call. That is one round-trip per chunk. Screenshots are expensive, so never screenshot the whole document when a section will do.
+- **End the chunk with `TakeScreenshot` of the smallest node that contains it,** in the same `execute` call. That is one round-trip per chunk. Screenshots are expensive, so never screenshot a whole page when a section will do.
 - **Narrate after each screenshot** in one or two specific sentences, then continue or adjust.
 - **Skip the screenshot** for edits that change no pixels: renames, `context` backfills, metadata updates. Batch those in one call.
-- **Structural numbers instead of a second screenshot:** `Get(id, (n, c) => Print(n.name, c.bounds.width, c.bounds.height, c.problems || ""))`. `c.problems` reports `partially clipped` or `fully clipped` children.
+- **Structural numbers instead of a second screenshot:** `Get(id, (n, c) => Print(n.name, c.bounds.width, c.bounds.height, c.problems || ""))`. `c.problems` reports `partially clipped` or `fully clipped` children. A visitor does not go inside instances unless you pass `{ resolveInstances: true }`; pass it when you check `problems` in a design built from components.
 - **Three iterations on one issue without convergence:** stop and ask the user.
 
 ## Sparkline and mini-chart anatomy
@@ -122,7 +128,7 @@ sparkId=Insert(kpiCardId, { type: "frame", name: "Sparkline", context: "Last 12 
 for (const h of [8, 12, 10, 20, 16, 24, 18, 28, 22, 32]) Insert(sparkId, { type: "frame", name: "Bar", width: 3, height: h, cornerRadius: 1, fill: "$accent" })
 ```
 
-Vary the heights to show a trend. Equal heights read as a progress bar. Position bars with layout, never with absolute elements over the chart. Prefer bar and donut charts, which the layout system can build. Line charts are hard to build because layout cannot place individual points. A donut uses a `fill` with `innerRadius` on an ellipse.
+Vary the heights to show a trend. Equal heights read as a progress bar. Position bars with layout, never with absolute elements over the chart. Prefer bar and donut charts, which the layout system can build. Line charts are hard to build because layout cannot place individual points. A donut uses a `fill` with `innerRadius` on an ellipse; with several segments, one ellipse per segment ([`chart-anatomy.md`](chart-anatomy.md)). From desktop 2.0.0 the runtime's chart rules are in `read_skill({ path: "guide/charts.md" })`.
 
 ## KPI card with a hairline border
 

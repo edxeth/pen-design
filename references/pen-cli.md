@@ -96,6 +96,8 @@ pen > save()
 
 The file path is injected automatically. Shell helpers: `save()`, `exit()`, `import_library({ path })`, `remove_library({ id })`, `list_libraries()`. `pen interactive --app desktop --in <file>` does not switch the document the desktop app has open; trust `get_app_state` for the true active document.
 
+**CLI 0.3.19 runs the API of before desktop 2.0.0.** Its bundled docs are schema 2.25 and its engine has no pages: `Pages` is not defined, `FindEmptySpace` takes one object (`FindEmptySpace({ width, height, nodeId })`) and rejects the 2.0.0 form with `FindEmptySpace expects an object with width and height properties!`, and a top-level frame is inserted into `document`, or into the `parentId` that `FindEmptySpace` returns when it returns one (the first three run headless on a scratch file). The snippets in this skill use the desktop 2.0.0 forms, so translate them for a headless run, and read `execute.md` from the CLI itself first. Opening a document saved by desktop 2.0.0 (schema 2.26) with CLI 0.3.19 was not tried; do not do it on a user's file without a copy.
+
 The CLI's own packaged `SKILL.md` recommends the CLI as the first choice for agents. This skill's default is different on purpose: when the user is working in the desktop app, edit live there. Use the CLI's guidance only inside an explicitly headless task.
 
 ## CI example

@@ -45,12 +45,13 @@ Three pricing cards in a row, equal width. Pro tier in the middle, highlighted. 
 - Optional secondary CTA below the feature list.
 
 ```js
-pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })
 Print(pos)
-page=Insert(document, { type: "frame", name: "Marketing_Pricing", x: pos.x, y: pos.y, width: 1440, layout: "vertical", alignItems: "center", padding: 64, gap: 48, fill: "$bg", clip: true, placeholder: true, context: "Three-tier pricing (Free / Pro / Team). Pro is the highlighted recommended tier: coloured border using $accent, layered shadow (ambient + direct), 'Most popular' badge. Don't combine all four treatments; coloured border + badge is the chosen pair." })
-Insert(page, { type: "text", name: "Heading", content: "Pricing", fontFamily: "$fontDisplay", fontWeight: "700", fontSize: 40, fill: "$textPrimary" })
-Insert(page, { type: "text", name: "Subheading", content: "Pick the plan that fits your team. All plans include unlimited projects.", fontSize: 16, fill: "$textSecondary" })
-row=Insert(page, { type: "frame", name: "PricingRow", layout: "horizontal", gap: 24, alignItems: "start" })
+screen=Insert(pos.parentId, { type: "frame", name: "Marketing_Pricing", x: pos.x, y: pos.y, width: 1440, layout: "vertical", alignItems: "center", padding: 64, gap: 48, fill: "$bg", clip: true, placeholder: true, context: "Three-tier pricing (Free / Pro / Team). Pro is the highlighted recommended tier: coloured border using $accent, layered shadow (ambient + direct), 'Most popular' badge. Don't combine all four treatments; coloured border + badge is the chosen pair." })
+Insert(screen, { type: "text", name: "Heading", content: "Pricing", fontFamily: "$fontDisplay", fontWeight: "700", fontSize: 40, fill: "$textPrimary" })
+Insert(screen, { type: "text", name: "Subheading", content: "Pick the plan that fits your team. All plans include unlimited projects.", fontSize: 16, fill: "$textSecondary" })
+row=Insert(screen, { type: "frame", name: "PricingRow", layout: "horizontal", gap: 24, alignItems: "start" })
 ```
 
 ## Step 4: Build the Free tier
@@ -81,8 +82,9 @@ TakeScreenshot([pro])
 The Pro instance needs `Card_Pricing_Highlighted` to exist first (`cardHL` above is its id). If the library does not have it, define it before running the Pro call, in the library document:
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
-cardHL=Insert(document, { type: "frame", name: "Card_Pricing_Highlighted", reusable: true, x: pos.x, y: pos.y - 700, layout: "vertical", gap: 16, padding: 32, width: 360, cornerRadius: 12, fill: "$surface", stroke: "$accent", strokeWidth: 2, effect: [{ type: "shadow", shadowType: "outer", offset: { x: 0, y: 1 }, blur: 2, color: "#0000000A" }, { type: "shadow", shadowType: "outer", offset: { x: 0, y: 8 }, blur: 24, color: "#00000014" }], placeholder: true, context: "Highlighted pricing card. Coloured border ($accent, 2px). Layered shadow (ambient + direct, two layers minimum per references/layout.md § Elevation and corner radius). 'Most popular' badge at the top of the card. Hover lift is a handoff note (no motion in the file). Status: ready." })
+cardHL=Insert(pageId, { type: "frame", name: "Card_Pricing_Highlighted", reusable: true, x: pos.x, y: pos.y - 700, layout: "vertical", gap: 16, padding: 32, width: 360, cornerRadius: 12, fill: "$surface", stroke: "$accent", strokeWidth: 2, effect: [{ type: "shadow", shadowType: "outer", offset: { x: 0, y: 1 }, blur: 2, color: "#0000000A" }, { type: "shadow", shadowType: "outer", offset: { x: 0, y: 8 }, blur: 24, color: "#00000014" }], placeholder: true, context: "Highlighted pricing card. Coloured border ($accent, 2px). Layered shadow (ambient + direct, two layers minimum per references/layout.md § Elevation and corner radius). 'Most popular' badge at the top of the card. Hover lift is a handoff note (no motion in the file). Status: ready." })
 badge=Insert(cardHL, { type: "frame", name: "PopularBadge", layout: "horizontal", padding: [4, 12], cornerRadius: 999, fill: "$accent" })
 Insert(badge, { type: "text", name: "BadgeLabel", content: "Most popular", fontSize: 12, fontWeight: "500", fill: "$bg" })
 Insert(cardHL, { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container", slot: [] })
@@ -96,13 +98,13 @@ Two-role colour per `references/color-and-contrast.md` § Defaults when no direc
 Plain card, similar to Free but with more features.
 
 ```js
-page="ID_OF_PAGE"
+screen="ID_OF_SCREEN"
 row="ID_OF_ROW"
 team=Insert(row, { type: "ref", ref: "Card_Pricing", name: "Tier_Team", descendants: { Tier: { content: "Team" }, Price: { content: "$24" }, Period: { content: "per user / month" }, Description: { content: "For teams that need scale." }, CtaLabel: { content: "Contact sales" } } })
 teamFeatures=Replace(team + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
 for (const f of ["Everything in Pro", "SSO + SCIM", "SLA 99.9%", "Dedicated CSM", "Custom contract", "1 TB storage"]) Insert(teamFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
-Update(page, { placeholder: false })
-TakeScreenshot([page])
+Update(screen, { placeholder: false })
+TakeScreenshot([screen])
 ```
 
 ## Step 7: Microcopy pass
@@ -145,10 +147,10 @@ The badge stays in place; the layered shadow renders the same.
 ## Step 11: Verify with one screenshot
 
 ```js
-page="ID_OF_PAGE"
-TakeScreenshot([page])
-Update(page, { theme: { mode: "dark" } })
-TakeScreenshot([page])
+screen="ID_OF_SCREEN"
+TakeScreenshot([screen])
+Update(screen, { theme: { mode: "dark" } })
+TakeScreenshot([screen])
 ```
 
 Confirm:

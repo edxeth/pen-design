@@ -20,7 +20,7 @@ Before mutating, build a complete picture of what needs work.
 
 1. **Screenshot the surface in both modes.** Run `TakeScreenshot` on the top-level frame, once with `theme.mode: "light"` and once with `dark`. Many issues only show up in one mode (a border that disappears in dark, a shadow that overpowers in light, an accent that glows in dark).
 2. **Run the squint test.** Per [layout.md](layout.md), squint at the surface and check whether the first focal point and the second focal point are obvious. If they aren't, finalising won't fix it; the design needs hierarchy work upstream.
-3. **Sweep for raw literals.** Run a `Get` visitor that prints every raw hex fill (`Get(pageId, n => typeof n.fill === "string" && n.fill[0] === "#" && Print(n.id, n.name, n.fill))`). Any printed hex string that doesn't start with `$` is a token-discipline failure. Repeat for `fontFamily`, `border`, and shadow tokens.
+3. **Sweep for raw literals.** Run a `Get` visitor that prints every raw hex fill (`Get(screenId, n => typeof n.fill === "string" && n.fill[0] === "#" && Print(n.id, n.name, n.fill))`). Any printed hex string that doesn't start with `$` is a token-discipline failure. Repeat for `fontFamily`, `border`, and shadow tokens.
 4. **List orphan spacing values.** Pen's auto-layout `gap` and `padding` properties surface every spacing value in the design. Anything off the 4pt scale (22, 7, 33, 18) is a candidate to reel in.
 5. **Check the state matrix.** For every interactive component, confirm hover, focus, pressed, and disabled all share alignment, share token resolution, and step on the same elevation scale (see [interaction-design.md](interaction-design.md)).
 

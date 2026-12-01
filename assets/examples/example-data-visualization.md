@@ -72,7 +72,7 @@ SetVariables({
 })
 ```
 
-The Okabe-Ito hues are mode-independent, so they carry one value. Place the dashboard with `pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })` (it is the first line of the dashboard snippet below). Note the coordinates for later calls.
+The Okabe-Ito hues are mode-independent, so they carry one value. Place the dashboard with `pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })` (it is the first line of the dashboard snippet below). Note the coordinates for later calls.
 
 ## Step 4: Plan the dashboard layout
 
@@ -83,8 +83,9 @@ Three rows:
 - **Row 3 (chart + table)**: heatmap (left, 60% width) + Top customers table (right, 40% width).
 
 ```js
-pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })
-dashboard=Insert(document, { type: "frame", name: "Dashboard_Analytics", x: pos.x, y: pos.y, width: 1440, layout: "vertical", gap: 24, padding: 32, fill: "$bg", clip: true, placeholder: true, context: "Analytics dashboard. Three rows: KPIs (4 cards), charts (2 tiles), heatmap + table (split). Uses Okabe-Ito for categorical and Viridis for the cohort heatmap. All charts colour-blind-safe; state coding pairs colour with shape." })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })
+dashboard=Insert(pos.parentId, { type: "frame", name: "Dashboard_Analytics", x: pos.x, y: pos.y, width: 1440, layout: "vertical", gap: 24, padding: 32, fill: "$bg", clip: true, placeholder: true, context: "Analytics dashboard. Three rows: KPIs (4 cards), charts (2 tiles), heatmap + table (split). Uses Okabe-Ito for categorical and Viridis for the cohort heatmap. All charts colour-blind-safe; state coding pairs colour with shape." })
 rowKpis=Insert(dashboard, { type: "frame", name: "Row_KPIs", layout: "horizontal", gap: 16, width: "fill_container" })
 rowCharts=Insert(dashboard, { type: "frame", name: "Row_Charts", layout: "horizontal", gap: 16, width: "fill_container" })
 rowHeatmapTable=Insert(dashboard, { type: "frame", name: "Row_HeatmapAndTable", layout: "horizontal", gap: 16, width: "fill_container" })

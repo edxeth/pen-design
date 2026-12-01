@@ -47,16 +47,18 @@ Sibling top-level frames per step + state.
 ## Step 3: Find canvas space and create the wizard wrapper
 
 ```js
-pos=FindEmptySpace({ width: 1440, height: 900, padding: 80 })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })
 Print(pos)
 ```
 
 Build the wizard shell once as a helper in the snippet: progress indicator, content frame, and footer (Back / Continue / Skip). Each onboarding step calls it and receives the step's frame and content frame, so the three steps stay structurally identical. If the library ships a wizard component, instantiate that instead. Note the returned ids (`step1Content`, and so on) from the response; later calls rebind them as literals to insert into them.
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
 const shell = (name, step, ctx, x) => {
-  const frame=Insert(document, { type: "frame", name, x, y: pos.y, width: 1440, height: 900, layout: "vertical", alignItems: "center", justifyContent: "center", gap: 32, padding: 64, fill: "$bg", clip: true, placeholder: true, context: ctx })
+  const frame=Insert(pageId, { type: "frame", name, x, y: pos.y, width: 1440, height: 900, layout: "vertical", alignItems: "center", justifyContent: "center", gap: 32, padding: 64, fill: "$bg", clip: true, placeholder: true, context: ctx })
   const stepper=Insert(frame, { type: "frame", name: "Stepper", layout: "horizontal", gap: 8, alignItems: "center" })
   for (const i of [1, 2, 3]) Insert(stepper, { type: "ellipse", name: "Step" + i + "Dot", width: 10, height: 10, fill: i <= step ? "$accent" : "$border" })
   const content=Insert(frame, { type: "frame", name: "Content", layout: "vertical", gap: 24, width: 560 })
@@ -160,8 +162,8 @@ If the project ships a welcome screen before step 1: full-screen takeover or cen
 
 ```js
 step1Frame="ID_OF_STEP1_FRAME"
-pos=FindEmptySpace({ width: 1440, height: 900, direction: "left", padding: 80, nodeId: step1Frame })
-welcome=Insert(document, { type: "frame", name: "Onboarding_Welcome", x: pos.x, y: pos.y, width: 1440, height: 900, layout: "vertical", alignItems: "center", justifyContent: "center", gap: 24, padding: 64, fill: "$bg", clip: true, placeholder: true, context: "Welcome screen. Brand voice. Single primary action 'Get started'. Optional 'I'll do this later' text link routes to empty state of the primary surface." })
+pos=FindEmptySpace(step1Frame, { width: 1440, height: 900, direction: "left", padding: 80 })
+welcome=Insert(pos.parentId, { type: "frame", name: "Onboarding_Welcome", x: pos.x, y: pos.y, width: 1440, height: 900, layout: "vertical", alignItems: "center", justifyContent: "center", gap: 24, padding: 64, fill: "$bg", clip: true, placeholder: true, context: "Welcome screen. Brand voice. Single primary action 'Get started'. Optional 'I'll do this later' text link routes to empty state of the primary surface." })
 Insert(welcome, { type: "text", name: "WelcomeTitle", content: "Welcome to Forge", fontFamily: "$fontDisplay", fontWeight: "700", fontSize: 40, fill: "$textPrimary" })
 Insert(welcome, { type: "text", name: "WelcomeSubtitle", content: "Three quick steps to set up your workspace.", fill: "$textSecondary" })
 Insert(welcome, { type: "ref", ref: "ButtonPrimary", name: "GetStarted", descendants: { label: { content: "Get started" } } })

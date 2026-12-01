@@ -58,7 +58,8 @@ The user opens or creates the file in the app, and has attached `design/system.l
 Three iPhone-sized frames need ~3 × 390 + gutters of horizontal canvas. Pick anchors:
 
 ```js
-pos=FindEmptySpace({ width: 390, height: 844, padding: 60, direction: "right" })
+pageId="page"
+pos=FindEmptySpace(pageId, { width: 390, height: 844, padding: 60, direction: "right" })
 Print(pos)
 ```
 
@@ -67,8 +68,9 @@ Returns `{ x, y }`. Note the numbers; later calls rebind them (`pos={ x: ..., y:
 ## Step 5a. First `execute` call (Home screen)
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
-home=Insert(document, { type: "frame", name: "Mobile / Home / Default / iPhone15", layout: "vertical", x: pos.x, y: pos.y, width: 390, height: 844, fill: "$surface", context: "iPhone 15 viewport. Safe areas: top inset 47px (status bar + Dynamic Island), bottom inset 34px (home indicator). Status bar is system-rendered; we leave space for it." })
+home=Insert(pageId, { type: "frame", name: "Mobile / Home / Default / iPhone15", layout: "vertical", x: pos.x, y: pos.y, width: 390, height: 844, fill: "$surface", context: "iPhone 15 viewport. Safe areas: top inset 47px (status bar + Dynamic Island), bottom inset 34px (home indicator). Status bar is system-rendered; we leave space for it." })
 statusSpacer=Insert(home, { type: "frame", name: "StatusSpacer", height: 47, width: "fill_container" })
 header=Insert(home, { type: "frame", name: "Header", layout: "horizontal", justifyContent: "space-between", alignItems: "center", padding: "$space-4", width: "fill_container" })
 hTitle=Insert(header, { type: "text", content: "Home", fontSize: "$textXl", fontWeight: "700", fill: "$textPrimary" })
@@ -110,8 +112,9 @@ Check: status spacer at top (47px), header centered with title left and search r
 The Compose flow uses a full sheet rather than a peek sheet, since the user is writing content and submitting. That fits the modal-shape decision in `references/mobile-patterns.md` § Bottom sheets vs modals. Default detent is `half`; the user can drag to `full` for long-form. Edge-swipe dismisses.
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
-compose=Insert(document, { type: "frame", name: "Mobile / Compose / 01 / Sheet / Default / iPhone15", layout: "vertical", x: pos.x + 450, y: pos.y, width: 390, height: 844, fill: "$scrim", context: "Compose full-sheet at half detent (~50% viewport height). Keyboard is up (336px). Edge-swipe down dismisses with autosaved draft." })
+compose=Insert(pageId, { type: "frame", name: "Mobile / Compose / 01 / Sheet / Default / iPhone15", layout: "vertical", x: pos.x + 450, y: pos.y, width: 390, height: 844, fill: "$scrim", context: "Compose full-sheet at half detent (~50% viewport height). Keyboard is up (336px). Edge-swipe down dismisses with autosaved draft." })
 backdrop=Insert(compose, { type: "frame", name: "BackdropTap", width: "fill_container", height: 86, context: "Tap to dismiss. Edge-swipe also dismisses." })
 sheet=Insert(compose, { type: "frame", name: "Sheet", layout: "vertical", width: "fill_container", height: 422, cornerRadius: ["$radiusXl", "$radiusXl", 0, 0], fill: "$surface", context: "Half detent. Drag handle indicates draggability to full detent." })
 grabber=Insert(sheet, { type: "frame", name: "Grabber", width: 36, height: 5, cornerRadius: 2.5, fill: "$border", context: "Centered drag handle." })
@@ -161,9 +164,10 @@ The flex layout now distributes the remaining sheet height to the body, keeping 
 The success state per `references/states.md` is: sheet dismisses, toast appears over the home feed, success haptic fires. Frame 03 captures that moment.
 
 ```js
+pageId="page"
 pos={ x: 0, y: 0 }
 home="ID_OF_HOME"
-confirm=Copy(home, document, { name: "Mobile / Compose / 02 / Confirm / Default / iPhone15", x: pos.x + 900, y: pos.y, placeholder: true, context: "Post-submit. Sheet has dismissed. Toast confirms. Success haptic fires on appearance." })
+confirm=Copy(home, pageId, { name: "Mobile / Compose / 02 / Confirm / Default / iPhone15", x: pos.x + 900, y: pos.y, placeholder: true, context: "Post-submit. Sheet has dismissed. Toast confirms. Success haptic fires on appearance." })
 toast=Insert(confirm, { type: "ref", ref: "Toast", name: "PostedToast", layoutPosition: "absolute", x: 16, y: 60, width: 358, theme: { state: "success" }, descendants: { icon: { icon: "circle-check" }, label: { content: "Posted." } }, context: "Success haptic on appearance. Auto-dismiss after 2s. Tappable to dismiss early." })
 Update(confirm, { placeholder: false })
 ```
@@ -182,7 +186,7 @@ Check: home content underneath, toast at `y: 60` (clears the 47px status spacer 
 
 ## Step 7. Final visual sign-off
 
-Three pages, three screenshots in one call. Each is scoped to its own page node so the document root stays out of the capture:
+Three screens, three screenshots in one call. Each is scoped to its own screen frame so the rest of the page stays out of the capture:
 
 ```js
 home="ID_OF_HOME"
@@ -191,13 +195,13 @@ confirm="ID_OF_CONFIRM"
 TakeScreenshot([home, compose, confirm])
 ```
 
-Verify per page:
+Verify per screen:
 
 - **Home.** Status area clear. Header reads cleanly. Feed posts render with consistent spacing. Tab bar is visible above the home indicator with all four labels showing. Active tab highlighted in `$accent`.
 - **Compose.** Sheet at half detent, grabber centered, keyboard occupying the bottom 336px with the accessory bar visible. Focused text area with sample content sits above the keyboard. Submit button reachable in the header.
 - **Confirm.** Toast renders near the top with `$success` styling and the *"Posted."* label. Home content visible underneath.
 
-Three screenshots total, one per page.
+Three screenshots total, one per screen.
 
 ## Step 8. Surface candidates and notes
 

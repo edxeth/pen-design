@@ -96,7 +96,7 @@ expect_fail "an unparseable snippet is reported" "js snippet does not parse"
 new_case unknown-property
 write_doc doc.md <<'EOF'
 ```js
-Insert(document, { type: "frame", bogusProperty: 1 });
+Insert("ID", { type: "frame", bogusProperty: 1 });
 ```
 EOF
 run_checker
@@ -105,7 +105,7 @@ expect_fail "a property outside the pen schema is reported" 'uses property "bogu
 new_case unbound-in-example
 write_doc assets/examples/sample.md <<'EOF'
 ```js
-Insert(document, { type: "frame", children: [someCardId] });
+Insert("ID", { type: "frame", children: [someCardId] });
 ```
 EOF
 run_checker
@@ -114,7 +114,7 @@ expect_fail "an unbound id in an example is reported with the rebind hint" "uses
 new_case symbolic-id-in-reference
 write_doc references/recipes.md <<'EOF'
 ```js
-Insert(document, { type: "frame", children: [someCardId] });
+Insert("ID", { type: "frame", children: [someCardId] });
 ```
 EOF
 run_checker
@@ -123,7 +123,7 @@ expect_ok "reference recipes may use symbolic ids without binding them"
 new_case rebind-without-print
 write_doc SKILL.md <<'EOF'
 ```js
-pos=FindEmptySpace({ width: 900, height: 400, padding: 80 })
+pos=FindEmptySpace("page", { width: 900, height: 400, padding: 80 })
 ```
 
 ```js
@@ -136,7 +136,7 @@ expect_fail "rebinding coordinates without printing them is reported" "rebinds p
 new_case rebind-with-print
 write_doc SKILL.md <<'EOF'
 ```js
-pos=FindEmptySpace({ width: 900, height: 400, padding: 80 })
+pos=FindEmptySpace("page", { width: 900, height: 400, padding: 80 })
 Print(pos)
 ```
 
@@ -179,7 +179,7 @@ expect_ok "variant in Copy is accepted (schema 2.25)"
 new_case reusable-on-note
 write_doc doc.md <<'EOF'
 ```js
-Insert(document, { type: "note", name: "N", content: "x", reusable: true });
+Insert("ID", { type: "note", name: "N", content: "x", reusable: true });
 ```
 EOF
 run_checker
@@ -189,11 +189,84 @@ expect_fail "reusable on a note is reported (schema 2.25)" 'uses property "reusa
 new_case slot-on-variants
 write_doc doc.md <<'EOF'
 ```js
-Insert(document, { type: "variants", name: "Button", reusable: { size: ["md"] }, slot: [] });
+Insert("ID", { type: "variants", name: "Button", reusable: { size: ["md"] }, slot: [] });
 ```
 EOF
 run_checker
 expect_fail "slot on a variants node is reported (schema 2.25)" 'uses property "slot" which the pen schema does not define for type variants'
+
+# Schema 2.26 (desktop 2.0.0): `document` holds only pages, and a page has only a name and children.
+new_case page-into-document
+write_doc doc.md <<'EOF'
+```js
+p=Insert(document, { type: "page", name: "Checkout" });
+Insert(p, { type: "frame", name: "Cart" });
+for (const q of Pages()) Print(q.id, q.name);
+```
+EOF
+run_checker
+expect_ok "a page inserted into document, and a frame into that page, are accepted (schema 2.26)"
+
+new_case frame-into-document
+write_doc doc.md <<'EOF'
+```js
+Insert(document, { type: "frame", name: "Cart" });
+```
+EOF
+run_checker
+expect_fail "a frame inserted into document is reported (schema 2.26)" 'inserts a frame into document, which holds only pages'
+
+new_case position-on-page
+write_doc doc.md <<'EOF'
+```js
+Insert(document, { type: "page", name: "Checkout", x: 0 });
+```
+EOF
+run_checker
+expect_fail "a property a page does not have is reported (schema 2.26)" 'uses property "x" which the pen schema does not define for type page'
+
+new_case position-in-page-update
+write_doc doc.md <<'EOF'
+```js
+p=Insert(document, { type: "page", name: "Checkout" });
+Update(p, { name: "Payment" });
+Update(p, { x: 42 });
+```
+EOF
+run_checker
+expect_fail "an Update that gives a page a property it does not have is reported (schema 2.26)" 'Update uses property "x" which the pen schema does not define for type page'
+
+# Schema 2.26 dropped layoutIncludeStroke from Layout.
+new_case layout-include-stroke
+write_doc doc.md <<'EOF'
+```js
+Insert("ID", { type: "frame", name: "Card", layoutIncludeStroke: true });
+```
+EOF
+run_checker
+expect_fail "layoutIncludeStroke is reported (removed in schema 2.26)" 'uses property "layoutIncludeStroke" which the pen schema does not define'
+
+# Desktop 2.0.0: FindEmptySpace(nodeId, input); the one-argument form is the older API.
+new_case find-empty-space-without-node
+write_doc doc.md <<'EOF'
+```js
+pos=FindEmptySpace({ width: 900, height: 400, padding: 80 })
+Print(pos)
+```
+EOF
+run_checker
+expect_fail "FindEmptySpace without a page or node id is reported (desktop 2.0.0)" 'calls FindEmptySpace without a page or node id as its first argument'
+
+new_case find-empty-space-with-node
+write_doc doc.md <<'EOF'
+```js
+pos=FindEmptySpace("page", { width: 900, height: 400, padding: 80 })
+Insert(pos.parentId, { type: "frame", name: "Cart", x: pos.x, y: pos.y })
+Print(pos)
+```
+EOF
+run_checker
+expect_ok "FindEmptySpace with a page id, and an Insert into its parentId, are accepted (desktop 2.0.0)"
 
 # The root .pi/ holds local, gitignored skills that do not ship (.gitignore: /.pi/).
 new_case root-pi-ignored

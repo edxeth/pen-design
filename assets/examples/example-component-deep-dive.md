@@ -106,8 +106,8 @@ From the response above:
 The most common case: you only need to change text values.
 
 ```js
-page="ID_OF_PAGE"
-listings=Insert(page, { type: "frame", name: "Listings", layout: "horizontal", gap: 16 })
+screen="ID_OF_SCREEN"
+listings=Insert(screen, { type: "frame", name: "Listings", layout: "horizontal", gap: 16 })
 
 card1=Insert(listings, {
   type: "ref", ref: "CardPrimary", name: "EspressoMakerCard",

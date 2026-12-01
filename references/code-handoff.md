@@ -11,7 +11,7 @@ For a website or web app, `read_skill({ path: "code-website.md" })`. For anythin
 ## 1. Read the design at its source
 
 - A code build never edits the design and never mirrors code changes back into the file. The only nodes it may add are the `browser` previews of step 4.
-- Fix the scope first: the frames the user named, or the selection that `get_app_state` reports. With neither, take the top-level page frames, as `code-website.md` does: in a file with regions, those in `SourceOfTruth`; never the `Cover`, a reusable component, or a frame in `Exploration` or `Archive`. Name each frame in scope in the report.
+- Fix the scope first: the frames the user named, or the selection that `get_app_state` reports. With neither, take the top-level screen frames of the active page, as `code-website.md` does: in a file with regions, those in `SourceOfTruth`; never the `Cover`, a reusable component, or a frame in `Exploration` or `Archive`. Name each frame in scope in the report.
 - For each frame in scope, read:
   - its structure and resolved bounds with a `Get` visitor (`c.bounds`), including its width, and per element its size, padding, gap, radius, type, and raw fills;
   - its copy, its icons (`library` and name), and its image fills;
@@ -48,7 +48,7 @@ For a website or web app, `read_skill({ path: "code-website.md" })`. For anythin
 ## 4. Compare the render with the export
 
 - Render the page at each frame's width, take a screenshot, and compare it with that frame's exported PNG element by element: position, size, spacing, type, colour, radius, icons, and copy.
-- In the desktop app, the `browser` preview nodes from `code-website.md` can do this; elsewhere, use the project's browser tooling. A preview's `url` may be relative to the `.pen` document (`./dist/index.html` for a static build next to it): the app resolves it against the document's folder (desktop 1.2.24 and later).
+- In the desktop app, the `browser` preview nodes from `code-website.md` can do this (from 2.0.0 that guide places them at the root of the screen's page, in the `parentId` that `FindEmptySpace(screenId, ...)` returns); elsewhere, use the project's browser tooling. A preview's `url` may be relative to the `.pen` document (`./dist/index.html` for a static build next to it): the app resolves it against the document's folder (desktop 1.2.24 and later).
 - With no browser available, say that the comparison is unverified.
 
 ## 5. Report

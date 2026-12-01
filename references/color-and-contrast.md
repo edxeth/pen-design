@@ -229,10 +229,10 @@ This lets you screenshot the same design under both modes from the same `.pen` f
 For files that pre-date the discipline rules, use a `Get` visitor to list raw hex values still in use:
 
 ```js
-Get(pageId, n => typeof n.fill === "string" && n.fill[0] === "#" && Print(n.id, n.name, n.fill))
+Get(screenId, n => typeof n.fill === "string" && n.fill[0] === "#" && Print(n.id, n.name, n.fill))
 ```
 
-Any printed hex string (not starting with `$`) is a bug. Bind each to the right variable in the same pass where the hex maps to a known token, for example `Get(pageId, n => n.fill === "#3E9D55" && Update(n.id, { fill: "$accent" }))`. Repeat for `stroke` and for text nodes.
+Any printed hex string (not starting with `$`) is a bug. Bind each to the right variable in the same pass where the hex maps to a known token, for example `Get(screenId, n => n.fill === "#3E9D55" && Update(n.id, { fill: "$accent" }))`. Repeat for `stroke` and for text nodes.
 
 ### Verifying contrast under both modes
 After laying out a surface, screenshot it twice with `TakeScreenshot`: once with `theme.mode: "light"`, once with `theme.mode: "dark"` (set with `Update` on the page frame). Run the WCAG AA contrast check on both. Tokens often pass one and fail the other; both must pass before the design is done.
