@@ -192,31 +192,45 @@ Example `execute` snippet for `Button_Primary`. It builds into the library docum
 ```js
 pageId="page"
 pos=FindEmptySpace(pageId, { width: 240, height: 120, padding: 80 })
-btn=Insert(pos.parentId, { type: "frame", name: "Button_Primary", reusable: true, x: pos.x, y: pos.y, layout: "horizontal", alignItems: "center", justifyContent: "center", gap: 8, height: 40, padding: [0, 16], cornerRadius: 8, fill: "$accent", placeholder: true, context: "Primary CTA button. Uses $accent, $accentHover. 40px height, 16px horizontal padding. Hover increases contrast (lighter accent in dark; darker accent in light). Focus ring uses $focusRing at 2px." })
+btn=Insert(pos.parentId, { type: "frame", name: "Button_Primary", reusable: true, x: pos.x, y: pos.y, layout: "horizontal", alignItems: "center", justifyContent: "center", gap: 8, height: 44, padding: [0, 16], cornerRadius: 8, fill: "$accent", placeholder: true, context: "Primary CTA button. Uses $accent, $accentHover. 44px height, 16px horizontal padding. Hover increases contrast (lighter accent in dark; darker accent in light). Focus ring uses $focusRing at 2px.", metadata: { type: "interactive", testId: "button-primary", aria: { role: "button" } } })
 Insert(btn, { type: "text", name: "Label", content: "Button", fontFamily: "$fontBody", fontWeight: "$fontWeightMedium", fill: "$bg" })
-Update(btn, { placeholder: false })
+Get(btn, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([btn])
 ```
 
-The label color `$bg` is chosen for contrast against `$accent`. Build Button_Secondary, Button_Ghost, and Button_Destructive in the same way, one chunk each, with a screenshot after each. `$fontWeightMedium` is a string variable (`"500"`) declared with the other weights in step 7.
+The label color `$bg` is chosen for contrast against `$accent`. Build Button_Secondary, Button_Ghost, and Button_Destructive in the same way, one chunk each, with a screenshot after each and `metadata` in each creating call. Each component keeps `placeholder: true` until its own problem read and screenshot are clean; the next chunk's call clears it first (`Update(btn, { placeholder: false })` after rebinding `btn`). `$fontWeightMedium` is a string variable (`"500"`) declared with the other weights in step 7.
 
 Note: every fill, colour, and font reference is a `$token`, not a literal hex or string.
 
-## Step 10: Verify with one screenshot
+## Step 10: Verify in both modes
 
-Take one screenshot of the starter components in both modes. Confirm:
-
-- The chosen style cues are visible (flat surfaces, tight letter-spacing, layered shadows).
-- The palette renders correctly in both modes.
-- Contrast holds.
-- Components don't use any literal hex (the agent did its job).
+The starter components get one screenshot per `mode` value. A page has no `theme`, and a `theme` set on a component itself could carry into every instance of it, so the check runs on a review row of instances. The call that inserts the row places it with `FindEmptySpace`:
 
 ```js
-libraryRootId="ID_OF_LIBRARY_ROOT"
-TakeScreenshot([libraryRootId])
-Update(libraryRootId, { theme: { mode: "dark" } })
-TakeScreenshot([libraryRootId])
+pageId="page"
+const starters = [["ButtonPrimary", "ID_OF_BUTTON_PRIMARY", "interactive"], ["ButtonSecondary", "ID_OF_BUTTON_SECONDARY", "interactive"], ["ButtonGhost", "ID_OF_BUTTON_GHOST", "interactive"], ["ButtonDestructive", "ID_OF_BUTTON_DESTRUCTIVE", "interactive"], ["Input", "ID_OF_INPUT", "interactive"], ["Card", "ID_OF_CARD", "static"], ["Badge", "ID_OF_BADGE", "display"]]
+pos=FindEmptySpace(pageId, { width: 1200, height: 240, padding: 80 })
+review=Insert(pos.parentId, { type: "frame", name: "StarterComponents_Review", x: pos.x, y: pos.y, layout: "horizontal", alignItems: "center", gap: 24, padding: 24, fill: "$bg", placeholder: true, context: "Review row: one instance of each starter component, for the mode check. Not for consumers." })
+for (const [name, ref, type] of starters) Insert(review, { type: "ref", ref, name: "Review_" + name, metadata: { type, testId: "review-" + name.toLowerCase() } })
+Get(review, (n, c) => c.problems && Print(n.name, c.problems), { resolveInstances: true })
+Update(review, { theme: { mode: "dark" } })
+TakeScreenshot([review])
 ```
+
+When no problems are printed and the dark screenshot holds, restore `light`, the default, screenshot again, and clear the marker:
+
+```js
+review="ID_OF_REVIEW"
+Update(review, { theme: { mode: "light" }, placeholder: false })
+TakeScreenshot([review])
+```
+
+Confirm, in both modes:
+
+- The chosen style cues are visible (flat surfaces, tight letter-spacing, layered shadows).
+- The palette renders correctly.
+- Contrast holds.
+- Components don't use any literal hex (the agent did its job).
 
 If the screenshots match the chosen style, hand back to the user with a one-paragraph summary:
 

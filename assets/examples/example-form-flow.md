@@ -8,7 +8,7 @@ Assume: the pen.dev desktop app is running with an empty active `.pen`, and the 
 
 ---
 
-> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+> Snippets that continue earlier work rebind ids and coordinates at their top (`home="ID_OF_HOME"`, `pos={ x: 0, y: 0 }`); replace each placeholder with the real value ([why](../../SKILL.md#writing-execute-code)).
 
 ## Step 1: Discover the runtime
 
@@ -43,24 +43,16 @@ Components: `Input`, `ButtonPrimary`, `ButtonSecondary`, `LinkText`, `Checkbox`.
 
 The user opens or creates the file in the app; the server has no tool for that. The library is already attached, so there is no import step. The tokens already declare light and dark values, so the `mode` axis exists; nothing is written to the document root.
 
-## Step 4.7: Place the three frames
+## Step 4.7: Placement
 
-Three frames at 1440px need ~4400px of horizontal canvas. Pick anchor coordinates:
-
-```js
-pageId="page"
-pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80, direction: "right" })
-Print(pos)
-```
-
-Returns `{ x, y }`. Note the numbers; each later call rebinds them as `pos={ x: ..., y: ... }`. The other two frames go at `(pos.x + 1520, pos.y)` and `(pos.x + 3040, pos.y)`: 1440px each with an 80px gutter between, so the engineer can scrub the sequence left-to-right.
+Three frames at 1440px need about 4400px of horizontal canvas. There is no separate search call: each call that inserts a screen runs `FindEmptySpace` with the screen's size and inserts into the returned `parentId`. Step 1 searches the page; Step 2 is anchored on Step 1 and Step 3 on Step 2, with `direction: "right"` and an 80px gutter, so the engineer can scrub the sequence left-to-right.
 
 ## Step 5a: First `execute` call (Step 1: email + password)
 
 ```js
 pageId="page"
-pos={ x: 0, y: 0 }
-screen1=Insert(pageId, { type: "frame", name: "Signup_Step1_Email", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
+pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })
+screen1=Insert(pos.parentId, { type: "frame", name: "Signup_Step1_Email", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
 stepper=Insert(screen1, { type: "frame", name: "Stepper", layout: "horizontal", gap: "$space-2", padding: "$space-4", alignItems: "center", width: "fit_content" })
 step1Dot=Insert(stepper, { type: "ellipse", name: "Step1Dot", width: 8, height: 8, fill: "$primary" })
 step1Bar=Insert(stepper, { type: "rectangle", name: "Step1Bar", width: 32, height: 2, fill: "$primary" })
@@ -70,12 +62,12 @@ step3Dot=Insert(stepper, { type: "ellipse", name: "Step3Dot", width: 8, height: 
 card=Insert(screen1, { type: "frame", name: "AuthCard", layout: "vertical", gap: "$space-4", padding: "$space-8", width: 400, cornerRadius: "$radiusLg", fill: "$surfaceMuted", stroke: "$border", strokeWidth: 1 })
 title=Insert(card, { type: "text", name: "Title", content: "Create your account", fontSize: "$text2xl", fontWeight: "700", fill: "$textPrimary" })
 sub=Insert(card, { type: "text", name: "Subtitle", content: "Step 1 of 3: your details.", fontSize: "$textBase", fill: "$textMuted" })
-email=Insert(card, { type: "ref", ref: "Input", descendants: { label: { content: "Email" }, input: { content: "alex@startup.io" }, error: { content: "That email is already registered. Try signing in instead." } }, theme: { state: "error" } })
-pwd=Insert(card, { type: "ref", ref: "Input", descendants: { label: { content: "Password" }, input: { content: "8+ characters" }, helperText: { content: "Mix letters, numbers, and a symbol." } } })
+email=Insert(card, { type: "ref", ref: "Input", descendants: { label: { content: "Email" }, input: { content: "alex@startup.io" }, error: { content: "That email is already registered. Try signing in instead." } }, theme: { state: "error" }, metadata: { type: "interactive", testId: "signup-email-input", validation: { required: true, errorCopy: { format: "Enter an email like name@example.com.", mismatch: "That email is already registered. Try signing in instead." } } } })
+pwd=Insert(card, { type: "ref", ref: "Input", descendants: { label: { content: "Password" }, input: { content: "8+ characters" }, helperText: { content: "Mix letters, numbers, and a symbol." } }, metadata: { type: "interactive", testId: "signup-password-input", validation: { required: true, pattern: ".{8,}", errorCopy: { format: "Use 8 or more characters." } } } })
 tos=Insert(card, { type: "frame", name: "ToS", layout: "horizontal", gap: "$space-2", alignItems: "start" })
-tosCheckbox=Insert(tos, { type: "ref", ref: "Checkbox", descendants: { label: { content: "I agree to the Terms and Privacy Policy." } } })
-continueBtn=Insert(card, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Continue" } } })
-signinLink=Insert(card, { type: "ref", ref: "LinkText", descendants: { label: { content: "Already have an account? Sign in" } } })
+tosCheckbox=Insert(tos, { type: "ref", ref: "Checkbox", descendants: { label: { content: "I agree to the Terms and Privacy Policy." } }, metadata: { type: "interactive", testId: "signup-tos-checkbox", validation: { required: true, errorCopy: { required: "Accept the terms to continue." } } } })
+continueBtn=Insert(card, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Continue" } }, metadata: { type: "interactive", testId: "signup-continue-button", analytics: { event: "signup.step1_submit" } } })
+signinLink=Insert(card, { type: "ref", ref: "LinkText", descendants: { label: { content: "Already have an account? Sign in" } }, metadata: { type: "interactive", testId: "signup-signin-link" } })
 ```
 
 15 nodes. The `Input` overrides assume the library's input exposes its text as `content` on a child keyed `input`; read the real component first (`Print(Get("Input", { depth: 4 }))`). An override that includes `type` would replace the child instead of merging, so never pass `type` in a descendant entry you only mean to tweak.
@@ -88,7 +80,7 @@ Get(screen1, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([screen1])
 ```
 
-The visitor prints only clipped nodes; no output means no layout problems.
+The visitor prints only clipped nodes; no output means no layout problems. Step 1 keeps its marker until this check is clean; the next call clears it first.
 
 Narrate:
 
@@ -104,9 +96,10 @@ Update(stepper, { width: "fit_content" })
 ## Step 5b: Second `execute` call (Step 2: verify code)
 
 ```js
-pageId="page"
-pos={ x: 0, y: 0 }
-screen2=Insert(pageId, { type: "frame", name: "Signup_Step2_Verify", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x + 1520, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
+screen1="ID_OF_SCREEN1"
+Update(screen1, { placeholder: false })
+pos=FindEmptySpace(screen1, { width: 1440, height: 900, direction: "right", padding: 80 })
+screen2=Insert(pos.parentId, { type: "frame", name: "Signup_Step2_Verify", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
 stepper2=Insert(screen2, { type: "frame", name: "Stepper", layout: "horizontal", gap: "$space-2", padding: "$space-4", alignItems: "center", width: "fit_content" })
 s2dot1=Insert(stepper2, { type: "ellipse", name: "Step1Dot", width: 8, height: 8, fill: "$primary" })
 s2bar1=Insert(stepper2, { type: "rectangle", name: "Step1Bar", width: 32, height: 2, fill: "$primary" })
@@ -117,20 +110,16 @@ card2=Insert(screen2, { type: "frame", name: "AuthCard", layout: "vertical", gap
 title2=Insert(card2, { type: "text", name: "Title", content: "Check your email", fontSize: "$text2xl", fontWeight: "700", fill: "$textPrimary" })
 sub2=Insert(card2, { type: "text", name: "Subtitle", content: "We sent a 6-digit code to alex@startup.io.", fontSize: "$textBase", fill: "$textMuted" })
 codeRow=Insert(card2, { type: "frame", name: "CodeRow", layout: "horizontal", gap: "$space-2", justifyContent: "center" })
-d1=Insert(codeRow, { type: "frame", name: "Digit1", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1 })
-d2=Insert(codeRow, { type: "frame", name: "Digit2", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1 })
-d3=Insert(codeRow, { type: "frame", name: "Digit3", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1 })
-d4=Insert(codeRow, { type: "frame", name: "Digit4", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1 })
-d5=Insert(codeRow, { type: "frame", name: "Digit5", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1 })
-d6=Insert(codeRow, { type: "frame", name: "Digit6", width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1 })
-verify=Insert(card2, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Verify email" } } })
-resend=Insert(card2, { type: "ref", ref: "LinkText", descendants: { label: { content: "Resend code" } } })
+for (let i = 1; i <= 6; i++) Insert(codeRow, { type: "frame", name: "Digit" + i, width: 48, height: 56, cornerRadius: "$radiusMd", stroke: "$border", strokeWidth: 1, metadata: { type: "interactive", testId: "verify-code-digit-" + i, aria: { label: "Digit " + i + " of 6" } } })
+verify=Insert(card2, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Verify email" } }, metadata: { type: "interactive", testId: "verify-submit-button", analytics: { event: "signup.verify_submit" } } })
+resend=Insert(card2, { type: "ref", ref: "LinkText", descendants: { label: { content: "Resend code" } }, metadata: { type: "interactive", testId: "verify-resend-link", analytics: { event: "signup.code_resend" } } })
 ```
 
 19 nodes. The 6-digit code input is custom: the library doesn't have a `CodeInput` yet. Surface this at the end as a library candidate.
 
 ```js
 screen2="ID_OF_SCREEN2"
+Get(screen2, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([screen2])
 ```
 
@@ -138,25 +127,29 @@ Narrate:
 
 > *"Step 2 on canvas. The email address ('alex@startup.io') appears in the subtitle, making the verification step concrete and personal. Non-obvious decision: the user's specific email in the subtitle, not the generic 'Check your inbox'. Users who check multiple accounts on the same device need to know which inbox to look at. The code cells are 48×56px, taller than wide, so they read as digit slots not general inputs."*
 
+No problems printed, so the next call clears Step 2's marker before it builds Step 3.
+
 ## Step 5c: Third `execute` call (Step 3: welcome)
 
 The confirmation page is structurally different. No card wrapper, larger icon, single action.
 
 ```js
-pageId="page"
-pos={ x: 0, y: 0 }
-screen3=Insert(pageId, { type: "frame", name: "Signup_Step3_Welcome", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x + 3040, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
+screen2="ID_OF_SCREEN2"
+Update(screen2, { placeholder: false })
+pos=FindEmptySpace(screen2, { width: 1440, height: 900, direction: "right", padding: 80 })
+screen3=Insert(pos.parentId, { type: "frame", name: "Signup_Step3_Welcome", layout: "vertical", justifyContent: "center", alignItems: "center", x: pos.x, y: pos.y, width: 1440, height: 900, padding: "$space-8", fill: "$surface", clip: true, placeholder: true })
 welcomeBlock=Insert(screen3, { type: "frame", name: "WelcomeBlock", layout: "vertical", justifyContent: "center", alignItems: "center", gap: "$space-5", padding: "$space-8", width: 480, fill: "transparent" })
 checkIcon=Insert(welcomeBlock, { type: "icon", name: "CheckIcon", library: "lucide", icon: "circle-check", width: 64, height: 64, fill: "$success" })
 welcomeTitle=Insert(welcomeBlock, { type: "text", name: "Title", content: "You're in.", textGrowth: "fixed-width", width: "fill_container", fontSize: "$text3xl", fontWeight: "700", textAlign: "center", fill: "$textPrimary" })
 welcomeSub=Insert(welcomeBlock, { type: "text", name: "Subtitle", content: "We've set up your workspace. Head over and create your first project.", textGrowth: "fixed-width", width: "fill_container", fontSize: "$textBase", textAlign: "center", fill: "$textMuted" })
-goCta=Insert(welcomeBlock, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Go to dashboard" } } })
+goCta=Insert(welcomeBlock, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Go to dashboard" } }, metadata: { type: "interactive", testId: "welcome-dashboard-button", analytics: { event: "signup.complete_cta" } } })
 ```
 
 6 nodes.
 
 ```js
 screen3="ID_OF_SCREEN3"
+Get(screen3, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([screen3])
 ```
 
@@ -164,18 +157,33 @@ Narrate:
 
 > *"Step 3 on canvas. Three non-obvious decisions. First: no card wrapper on WelcomeBlock. A card shape would make this read as another form step; the bare vertical layout says the form is over. Second: the icon is `$success` (green), not `$primary` (brand colour). `$primary` is an interactive affordance colour; using it on a static confirmation icon makes it read like a button. `$success` marks achieved state. Third: title is `$text3xl` not `$text2xl`. The welcome moment earns a larger heading — form steps use utility scale, the resolution moment uses slightly more."*
 
-## Step 7: Final visual sign-off
-
-Three pages, three screenshots in one call:
+No problems printed, so Step 3 is done too:
 
 ```js
-screen1="ID_OF_SCREEN1"
-screen2="ID_OF_SCREEN2"
 screen3="ID_OF_SCREEN3"
-TakeScreenshot([screen1, screen2, screen3])
+Update(screen3, { placeholder: false })
 ```
 
-Verify per page:
+## Step 7: Final visual sign-off
+
+Each page gets one screenshot per `mode` value. The first call reads the problems of all three pages with instances resolved, switches them to `dark`, and screenshots them; the second restores `light`, the default, and screenshots them again:
+
+```js
+const frames=["ID_OF_SCREEN1", "ID_OF_SCREEN2", "ID_OF_SCREEN3"]
+for (const id of frames) {
+  Get(id, (n, c) => c.problems && Print(n.name, c.problems), { resolveInstances: true })
+  Update(id, { theme: { mode: "dark" } })
+}
+TakeScreenshot(frames)
+```
+
+```js
+const frames=["ID_OF_SCREEN1", "ID_OF_SCREEN2", "ID_OF_SCREEN3"]
+for (const id of frames) Update(id, { theme: { mode: "light" } })
+TakeScreenshot(frames)
+```
+
+Verify per page, in both modes (in dark, also that the error red, `$success`, and the `$border` code cells keep their contrast against `$surfaceMuted` and `$surface`); fix a failure before the report:
 
 - **Page 1.** Dot stepper renders with 1-of-3 highlighted. Email field shows error-state styling with inline message. Password field has helper text. Continue button correct. ToS checkbox legible.
 - **Page 2.** Stepper shows 2-of-3 complete. Email address visible in subtitle. Six code cells at 48×56px with consistent borders.
@@ -190,7 +198,7 @@ Two notes for the user:
 
 ## Final report to user
 
-> *"Done. Three sibling pages at 1440×900 placed side by side: `Signup_Step1_Email`, `Signup_Step2_Verify`, and `Signup_Step3_Welcome`. `Signup_Step1_Email` is an auth card with email in error state, password, ToS checkbox, Continue CTA, and a dot stepper showing 1-of-3. `Signup_Step2_Verify` is a verification card with 6 code cells and a Resend link. `Signup_Step3_Welcome` breaks the card pattern: icon, 'You're in.', subtitle, single CTA. No card wrapper on `Signup_Step3_Welcome`; that structural break signals completion. All bound to token variables and mode axis. `CodeInput` and validation timing are flagged for follow-up."*
+> *"Done. Three sibling pages at 1440×900 placed side by side: `Signup_Step1_Email`, `Signup_Step2_Verify`, and `Signup_Step3_Welcome`. `Signup_Step1_Email` is an auth card with email in error state, password, ToS checkbox, Continue CTA, and a dot stepper showing 1-of-3. `Signup_Step2_Verify` is a verification card with 6 code cells and a Resend link. `Signup_Step3_Welcome` breaks the card pattern: icon, 'You're in.', subtitle, single CTA. No card wrapper on `Signup_Step3_Welcome`; that structural break signals completion. All bound to token variables, and each page checked in light and dark. `CodeInput` and validation timing are flagged for follow-up."*
 
 ---
 

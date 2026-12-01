@@ -2,7 +2,7 @@
 
 The goal is fidelity: the code shows what the file draws, in the project's own tokens and components, and every gap is reported instead of patched over.
 
-In a project that already has tokens, these rules override two rules of Pen's code guides: design variables do not become new tokens under the same names, and arbitrary values (a Tailwind `[13px]` class, an inline hex) are not used. Otherwise the runtime guide wins on tool syntax, and these rules win on what may be built and what must be reported.
+These rules override three rules of Pen's code guides. In a project that already has tokens, design variables do not become new tokens under the same names, and arbitrary values (a Tailwind `[13px]` class, an inline hex) are not used. And a build does not mirror code changes back into the design, as `code-website.md` § Iterating does for a change asked in chat: the design stays the source the code is checked against. When the user asks to keep the site and the design in sync, mirroring a change into the design is a design task under `SKILL.md`. Otherwise the runtime guide wins on tool syntax, and these rules win on what may be built and what must be reported.
 
 ## 0. Read Pen's runtime guide
 
@@ -10,7 +10,7 @@ For a website or web app, `read_skill({ path: "code-website.md" })`. For anythin
 
 ## 1. Read the design at its source
 
-- A code build never edits the design and never mirrors code changes back into the file. The only nodes it may add are the `browser` previews of step 4.
+- A code build never edits the design. The only nodes it may add are the `browser` previews of step 4.
 - Fix the scope first: the frames the user named, or the selection that `get_app_state` reports. With neither, take the top-level screen frames of the active page, as `code-website.md` does: in a file with regions, those in `SourceOfTruth`; never the `Cover`, a reusable component, or a frame in `Exploration` or `Archive`. Name each frame in scope in the report.
 - For each frame in scope, read:
   - its structure and resolved bounds with a `Get` visitor (`c.bounds`), including its width, and per element its size, padding, gap, radius, type, and raw fills;
@@ -48,7 +48,7 @@ For a website or web app, `read_skill({ path: "code-website.md" })`. For anythin
 ## 4. Compare the render with the export
 
 - Render the page at each frame's width, take a screenshot, and compare it with that frame's exported PNG element by element: position, size, spacing, type, colour, radius, icons, and copy.
-- In the desktop app, the `browser` preview nodes from `code-website.md` can do this (from 2.0.0 that guide places them at the root of the screen's page, in the `parentId` that `FindEmptySpace(screenId, ...)` returns); elsewhere, use the project's browser tooling. A preview's `url` may be relative to the `.pen` document (`./dist/index.html` for a static build next to it): the app resolves it against the document's folder (desktop 1.2.24 and later).
+- In the desktop app, the `browser` preview nodes from `code-website.md` can do this; elsewhere, use the project's browser tooling. A preview's `url` may be relative to the `.pen` document (`./dist/index.html` for a static build next to it).
 - With no browser available, say that the comparison is unverified.
 
 ## 5. Report

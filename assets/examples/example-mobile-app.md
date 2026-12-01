@@ -16,7 +16,7 @@ This example exercises:
 
 ---
 
-> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+> Snippets that continue earlier work rebind ids and coordinates at their top (`home="ID_OF_HOME"`, `pos={ x: 0, y: 0 }`); replace each placeholder with the real value ([why](../../SKILL.md#writing-execute-code)).
 
 ## Step 1. Discover the runtime
 
@@ -53,28 +53,20 @@ Library has `IconButton`, `ButtonPrimary`, `Input`, `TabBarItem`, `Toast`. No `S
 
 The user opens or creates the file in the app, and has attached `design/system.lib.pen` in the Libraries tab. Neither is possible through `execute`, and there is no import step to run.
 
-## Step 4.7. Place the three frames
+## Step 4.7. Placement
 
-Three iPhone-sized frames need ~3 × 390 + gutters of horizontal canvas. Pick anchors:
-
-```js
-pageId="page"
-pos=FindEmptySpace(pageId, { width: 390, height: 844, padding: 60, direction: "right" })
-Print(pos)
-```
-
-Returns `{ x, y }`. Note the numbers; later calls rebind them (`pos={ x: ..., y: ... }`). The other frames will sit at `(pos.x + 450, pos.y)` and `(pos.x + 900, pos.y)`. That's 390 wide each plus 60px gutters between, since they represent sequential states an engineer can scrub.
+Three iPhone-sized frames need about 3 × 390 plus gutters of horizontal canvas. There is no separate search call: each call that inserts a frame runs `FindEmptySpace` with that frame's size and inserts into the returned `parentId`. Home searches the page; Compose is anchored on Home and Confirm on Compose, both with `direction: "right"` and an 80px gutter, so the three sequential states sit in a row an engineer can scrub.
 
 ## Step 5a. First `execute` call (Home screen)
 
 ```js
 pageId="page"
-pos={ x: 0, y: 0 }
-home=Insert(pageId, { type: "frame", name: "Mobile / Home / Default / iPhone15", layout: "vertical", x: pos.x, y: pos.y, width: 390, height: 844, fill: "$surface", context: "iPhone 15 viewport. Safe areas: top inset 47px (status bar + Dynamic Island), bottom inset 34px (home indicator). Status bar is system-rendered; we leave space for it." })
+pos=FindEmptySpace(pageId, { width: 390, height: 844, padding: 80 })
+home=Insert(pos.parentId, { type: "frame", name: "Mobile / Home / Default / iPhone15", layout: "vertical", x: pos.x, y: pos.y, width: 390, height: 844, fill: "$surface", placeholder: true, context: "iPhone 15 viewport. Safe areas: top inset 47px (status bar + Dynamic Island), bottom inset 34px (home indicator). Status bar is system-rendered; we leave space for it." })
 statusSpacer=Insert(home, { type: "frame", name: "StatusSpacer", height: 47, width: "fill_container" })
-header=Insert(home, { type: "frame", name: "Header", layout: "horizontal", justifyContent: "space-between", alignItems: "center", padding: "$space-4", width: "fill_container" })
+header=Insert(home, { type: "frame", name: "Header", layout: "horizontal", justifyContent: "space_between", alignItems: "center", padding: "$space-4", width: "fill_container" })
 hTitle=Insert(header, { type: "text", content: "Home", fontSize: "$textXl", fontWeight: "700", fill: "$textPrimary" })
-hSearch=Insert(header, { type: "ref", ref: "IconButton", descendants: { icon: { icon: "search" } }, context: "Selection haptic on tap. Pushes Search tab." })
+hSearch=Insert(header, { type: "ref", ref: "IconButton", descendants: { icon: { icon: "search" } }, context: "Selection haptic on tap. Pushes Search tab.", metadata: { type: "interactive", testId: "home-search-button", aria: { label: "Search" } } })
 feed=Insert(home, { type: "frame", name: "Feed", layout: "vertical", gap: "$space-3", padding: "$space-4", width: "fill_container", height: "fill_container" })
 post1=Insert(feed, { type: "frame", name: "Post1", layout: "vertical", gap: "$space-2", padding: "$space-4", cornerRadius: "$radiusLg", fill: "$surfaceMuted", width: "fill_container" })
 p1Title=Insert(post1, { type: "text", content: "Mira shipped a new field guide", fontSize: "$textBase", fontWeight: "600", fill: "$textPrimary" })
@@ -82,11 +74,11 @@ p1Body=Insert(post1, { type: "text", content: "Three weeks of edits, finally out
 post2=Insert(feed, { type: "frame", name: "Post2", layout: "vertical", gap: "$space-2", padding: "$space-4", cornerRadius: "$radiusLg", fill: "$surfaceMuted", width: "fill_container" })
 p2Title=Insert(post2, { type: "text", content: "Reminder: standup at 10", fontSize: "$textBase", fontWeight: "600", fill: "$textPrimary" })
 p2Body=Insert(post2, { type: "text", content: "Bring the prototype on your phone, not your laptop.", fontSize: "$textSm", fill: "$textMuted" })
-tabBar=Insert(home, { type: "frame", name: "TabBar", layout: "horizontal", justifyContent: "space-around", alignItems: "center", padding: ["$space-3", "$space-3", 34, "$space-3"], width: "fill_container", fill: "$surface", stroke: "$border", strokeWidth: { top: 1 }, context: "Bottom inset 34px for home indicator. Selection haptic on tab change." })
-tabHome=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { icon: "house" }, label: { content: "Home" } }, theme: { state: "active" } })
-tabSearch=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { icon: "search" }, label: { content: "Search" } } })
-tabNotif=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { icon: "bell" }, label: { content: "Notifications" } } })
-tabProfile=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { icon: "user" }, label: { content: "Profile" } } })
+tabBar=Insert(home, { type: "frame", name: "TabBar", layout: "horizontal", justifyContent: "space_around", alignItems: "center", padding: ["$space-3", "$space-3", 34, "$space-3"], width: "fill_container", fill: "$surface", stroke: "$border", strokeWidth: { top: 1 }, context: "Bottom inset 34px for home indicator. Selection haptic on tab change." })
+tabHome=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { icon: "house" }, label: { content: "Home" } }, theme: { state: "active" }, metadata: { type: "interactive", testId: "tab-home", aria: { role: "tab" }, analytics: { event: "nav.tab_select", props: { tab: "home" } } } })
+tabSearch=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { icon: "search" }, label: { content: "Search" } }, metadata: { type: "interactive", testId: "tab-search", aria: { role: "tab" }, analytics: { event: "nav.tab_select", props: { tab: "search" } } } })
+tabNotif=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { icon: "bell" }, label: { content: "Notifications" } }, metadata: { type: "interactive", testId: "tab-notifications", aria: { role: "tab" }, analytics: { event: "nav.tab_select", props: { tab: "notifications" } } } })
+tabProfile=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon: { icon: "user" }, label: { content: "Profile" } }, metadata: { type: "interactive", testId: "tab-profile", aria: { role: "tab" }, analytics: { event: "nav.tab_select", props: { tab: "profile" } } } })
 ```
 
 17 nodes. Note:
@@ -101,35 +93,35 @@ tabProfile=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon:
 ```js
 home="ID_OF_HOME"
 Get(home, (n, c) => Print(c.depth, n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 3 })
-Update(home, { placeholder: false })
 TakeScreenshot([home])
 ```
 
-Check: status spacer at top (47px), header centered with title left and search right, feed fills the middle, tab bar pinned to the bottom with 34px clearance below the icons. No content rendering under the home indicator. Tab labels visible. Per `references/mobile-patterns.md` § Tab bars, that's the contract.
+Check: status spacer at top (47px), header centered with title left and search right, feed fills the middle, tab bar pinned to the bottom with 34px clearance below the icons. No content rendering under the home indicator. Tab labels visible. Per `references/mobile-patterns.md` § Tab bars, that's the contract. With no problems printed, Home is done: the next call clears its marker before it builds anything else.
 
 ## Step 5b. Second `execute` call (Compose sheet at half detent, keyboard up)
 
 The Compose flow uses a full sheet rather than a peek sheet, since the user is writing content and submitting. That fits the modal-shape decision in `references/mobile-patterns.md` § Bottom sheets vs modals. Default detent is `half`; the user can drag to `full` for long-form. Edge-swipe dismisses.
 
 ```js
-pageId="page"
-pos={ x: 0, y: 0 }
-compose=Insert(pageId, { type: "frame", name: "Mobile / Compose / 01 / Sheet / Default / iPhone15", layout: "vertical", x: pos.x + 450, y: pos.y, width: 390, height: 844, fill: "$scrim", context: "Compose full-sheet at half detent (~50% viewport height). Keyboard is up (336px). Edge-swipe down dismisses with autosaved draft." })
-backdrop=Insert(compose, { type: "frame", name: "BackdropTap", width: "fill_container", height: 86, context: "Tap to dismiss. Edge-swipe also dismisses." })
+home="ID_OF_HOME"
+Update(home, { placeholder: false })
+pos=FindEmptySpace(home, { width: 390, height: 844, direction: "right", padding: 80 })
+compose=Insert(pos.parentId, { type: "frame", name: "Mobile / Compose / 01 / Sheet / Default / iPhone15", layout: "vertical", x: pos.x, y: pos.y, width: 390, height: 844, fill: "$scrim", placeholder: true, context: "Compose full-sheet at half detent (~50% viewport height). Keyboard is up (336px). Edge-swipe down dismisses with autosaved draft." })
+backdrop=Insert(compose, { type: "frame", name: "BackdropTap", width: "fill_container", height: 86, context: "Tap to dismiss. Edge-swipe also dismisses.", metadata: { type: "interactive", testId: "compose-backdrop", aria: { label: "Close composer" } } })
 sheet=Insert(compose, { type: "frame", name: "Sheet", layout: "vertical", width: "fill_container", height: 422, cornerRadius: ["$radiusXl", "$radiusXl", 0, 0], fill: "$surface", context: "Half detent. Drag handle indicates draggability to full detent." })
 grabber=Insert(sheet, { type: "frame", name: "Grabber", width: 36, height: 5, cornerRadius: 2.5, fill: "$border", context: "Centered drag handle." })
-sheetHeader=Insert(sheet, { type: "frame", name: "SheetHeader", layout: "horizontal", justifyContent: "space-between", alignItems: "center", padding: "$space-4", width: "fill_container" })
-cancel=Insert(sheetHeader, { type: "ref", ref: "LinkText", descendants: { label: { content: "Cancel" } }, context: "Dismisses sheet. Confirms discard if draft is non-empty." })
+sheetHeader=Insert(sheet, { type: "frame", name: "SheetHeader", layout: "horizontal", justifyContent: "space_between", alignItems: "center", padding: "$space-4", width: "fill_container" })
+cancel=Insert(sheetHeader, { type: "ref", ref: "LinkText", descendants: { label: { content: "Cancel" } }, context: "Dismisses sheet. Confirms discard if draft is non-empty.", metadata: { type: "interactive", testId: "compose-cancel" } })
 sheetTitle=Insert(sheetHeader, { type: "text", content: "New post", fontSize: "$textBase", fontWeight: "600", fill: "$textPrimary" })
-submit=Insert(sheetHeader, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Post" } }, context: "Disabled until content is non-empty. Success haptic on submit. Error haptic on failure. Stays accessible above the keyboard." })
+submit=Insert(sheetHeader, { type: "ref", ref: "ButtonPrimary", descendants: { label: { content: "Post" } }, context: "Disabled until content is non-empty. Success haptic on submit. Error haptic on failure. Stays accessible above the keyboard.", metadata: { type: "interactive", testId: "compose-submit", analytics: { event: "post.submit" } } })
 body=Insert(sheet, { type: "frame", name: "Body", layout: "vertical", gap: "$space-3", padding: "$space-4", width: "fill_container", height: "fill_container" })
-textArea=Insert(body, { type: "ref", ref: "Input", descendants: { input: { content: "Just got back from the river ride. The new bridge path is" } }, theme: { state: "focus" }, context: "Autosaves draft locally on every keystroke. Restored on next sheet open." })
+textArea=Insert(body, { type: "ref", ref: "Input", descendants: { input: { content: "Just got back from the river ride. The new bridge path is" } }, theme: { state: "focus" }, context: "Autosaves draft locally on every keystroke. Restored on next sheet open.", metadata: { type: "interactive", testId: "compose-body-input", aria: { label: "Post text" }, validation: { required: true, errorCopy: { required: "Write something before you post." } } } })
 tagRow=Insert(body, { type: "frame", name: "TagRow", layout: "horizontal", gap: "$space-2", width: "fill_container" })
-tagBtn=Insert(tagRow, { type: "ref", ref: "IconButton", descendants: { icon: { icon: "tag" } }, context: "Opens tag picker." })
-attachBtn=Insert(tagRow, { type: "ref", ref: "IconButton", descendants: { icon: { icon: "image" } }, context: "Opens iOS image picker. Triggers permission prompt on first use." })
+tagBtn=Insert(tagRow, { type: "ref", ref: "IconButton", descendants: { icon: { icon: "tag" } }, context: "Opens tag picker.", metadata: { type: "interactive", testId: "compose-tag-button", aria: { label: "Add tags" } } })
+attachBtn=Insert(tagRow, { type: "ref", ref: "IconButton", descendants: { icon: { icon: "image" } }, context: "Opens iOS image picker. Triggers permission prompt on first use.", metadata: { type: "interactive", testId: "compose-attach-button", aria: { label: "Attach image" } } })
 keyboard=Insert(compose, { type: "frame", name: "Keyboard", width: "fill_container", height: 336, fill: "$surfaceMuted", context: "iOS system keyboard placeholder. Accessory bar with 'Done' to dismiss sits at its top edge." })
 accessory=Insert(keyboard, { type: "frame", name: "AccessoryBar", layout: "horizontal", justifyContent: "end", padding: "$space-3", width: "fill_container" })
-done=Insert(accessory, { type: "ref", ref: "LinkText", descendants: { label: { content: "Done" } }, context: "Dismisses keyboard, sheet stays at half detent." })
+done=Insert(accessory, { type: "ref", ref: "LinkText", descendants: { label: { content: "Done" } }, context: "Dismisses keyboard, sheet stays at half detent.", metadata: { type: "interactive", testId: "keyboard-done" } })
 ```
 
 16 nodes. Note:
@@ -144,7 +136,6 @@ done=Insert(accessory, { type: "ref", ref: "LinkText", descendants: { label: { c
 ```js
 compose="ID_OF_COMPOSE"
 Get(compose, (n, c) => Print(c.depth, n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 3 })
-Update(compose, { placeholder: false })
 TakeScreenshot([compose])
 ```
 
@@ -157,19 +148,19 @@ body="ID_OF_BODY"
 Update(body, { height: "fill_container" })
 ```
 
-The flex layout now distributes the remaining sheet height to the body, keeping the input visible.
+The flex layout now distributes the remaining sheet height to the body, keeping the input visible. Compose keeps its marker until a clean check; the next call clears it first.
 
 ## Step 5c. Third `execute` call (post-submit confirm)
 
 The success state per `references/states.md` is: sheet dismisses, toast appears over the home feed, success haptic fires. Frame 03 captures that moment.
 
 ```js
-pageId="page"
-pos={ x: 0, y: 0 }
 home="ID_OF_HOME"
-confirm=Copy(home, pageId, { name: "Mobile / Compose / 02 / Confirm / Default / iPhone15", x: pos.x + 900, y: pos.y, placeholder: true, context: "Post-submit. Sheet has dismissed. Toast confirms. Success haptic fires on appearance." })
-toast=Insert(confirm, { type: "ref", ref: "Toast", name: "PostedToast", layoutPosition: "absolute", x: 16, y: 60, width: 358, theme: { state: "success" }, descendants: { icon: { icon: "circle-check" }, label: { content: "Posted." } }, context: "Success haptic on appearance. Auto-dismiss after 2s. Tappable to dismiss early." })
-Update(confirm, { placeholder: false })
+compose="ID_OF_COMPOSE"
+Update(compose, { placeholder: false })
+pos=FindEmptySpace(compose, { width: 390, height: 844, direction: "right", padding: 80 })
+confirm=Copy(home, pos.parentId, { name: "Mobile / Compose / 02 / Confirm / Default / iPhone15", x: pos.x, y: pos.y, placeholder: true, context: "Post-submit. Sheet has dismissed. Toast confirms. Success haptic fires on appearance." })
+toast=Insert(confirm, { type: "ref", ref: "Toast", name: "PostedToast", layoutPosition: "absolute", x: 16, y: 60, width: 358, theme: { state: "success" }, descendants: { icon: { icon: "circle-check" }, label: { content: "Posted." } }, context: "Success haptic on appearance. Auto-dismiss after 2s. Tappable to dismiss early.", metadata: { type: "interactive", testId: "posted-toast", aria: { role: "status" } } })
 ```
 
 A copy plus one insert. The toast lands just below the status bar, full-bleed minus 16px gutters. Copy is one word: *"Posted."* Specific past-tense confirmation, no exclamation, no clichés.
@@ -182,26 +173,36 @@ Get(confirm, (n, c) => Print(c.depth, n.name, c.bounds.x, c.bounds.y, c.bounds.w
 TakeScreenshot([confirm])
 ```
 
-Check: home content underneath, toast at `y: 60` (clears the 47px status spacer with 13px breathing room). Toast width 358 (390 - 32 gutters).
+Check: home content underneath, toast at `y: 60` (clears the 47px status spacer with 13px breathing room). Toast width 358 (390 - 32 gutters). With no problems printed, clear Confirm's marker:
+
+```js
+confirm="ID_OF_CONFIRM"
+Update(confirm, { placeholder: false })
+```
 
 ## Step 7. Final visual sign-off
 
-Three screens, three screenshots in one call. Each is scoped to its own screen frame so the rest of the page stays out of the capture:
+Each screen gets one screenshot per `mode` value, scoped to its own frame so the rest of the page stays out of the capture. The first call switches all three to `dark`; the second restores `light`, the default, and screenshots them again:
 
 ```js
-home="ID_OF_HOME"
-compose="ID_OF_COMPOSE"
-confirm="ID_OF_CONFIRM"
-TakeScreenshot([home, compose, confirm])
+const frames=["ID_OF_HOME", "ID_OF_COMPOSE", "ID_OF_CONFIRM"]
+for (const id of frames) Update(id, { theme: { mode: "dark" } })
+TakeScreenshot(frames)
 ```
 
-Verify per screen:
+```js
+const frames=["ID_OF_HOME", "ID_OF_COMPOSE", "ID_OF_CONFIRM"]
+for (const id of frames) Update(id, { theme: { mode: "light" } })
+TakeScreenshot(frames)
+```
+
+Verify per screen, in both modes:
 
 - **Home.** Status area clear. Header reads cleanly. Feed posts render with consistent spacing. Tab bar is visible above the home indicator with all four labels showing. Active tab highlighted in `$accent`.
 - **Compose.** Sheet at half detent, grabber centered, keyboard occupying the bottom 336px with the accessory bar visible. Focused text area with sample content sits above the keyboard. Submit button reachable in the header.
 - **Confirm.** Toast renders near the top with `$success` styling and the *"Posted."* label. Home content visible underneath.
 
-Three screenshots total, one per screen.
+Six screenshots: each screen in each mode. In dark, also check that `$scrim` still dims the feed behind the sheet and that the toast's `$success` styling keeps its contrast. A failure in either mode is fixed before the report.
 
 ## Step 8. Surface candidates and notes
 
@@ -213,7 +214,7 @@ Three notes for the user:
 
 ## Final report to user
 
-> *"Done. Three sibling frames at iPhone 15 dimensions, placed in empty canvas. `Mobile / Home / Default / iPhone15` shows the feed with a 4-tab bottom bar respecting the home indicator. `Mobile / Compose / 01 / Sheet / Default / iPhone15` shows the Compose full-sheet at the half detent with the keyboard up, submit reachable in the header, and a focused text area carrying sample content. `Mobile / Compose / 02 / Confirm / Default / iPhone15` shows the success toast over the home feed. Safe areas respected throughout (47px top, 34px bottom). Haptics documented in `context`. Verified structurally with a `Get` bounds read per page, then one screenshot per page as it was built. See the notes below for follow-ups on the `Sheet` library candidate and the unfinished submit states."*
+> *"Done. Three sibling frames at iPhone 15 dimensions, placed in empty canvas. `Mobile / Home / Default / iPhone15` shows the feed with a 4-tab bottom bar respecting the home indicator. `Mobile / Compose / 01 / Sheet / Default / iPhone15` shows the Compose full-sheet at the half detent with the keyboard up, submit reachable in the header, and a focused text area carrying sample content. `Mobile / Compose / 02 / Confirm / Default / iPhone15` shows the success toast over the home feed. Safe areas respected throughout (47px top, 34px bottom). Haptics documented in `context`. Verified structurally with a `Get` bounds read per page, one screenshot per page as it was built, then each page in light and dark. See the notes below for follow-ups on the `Sheet` library candidate and the unfinished submit states."*
 
 ## What this example demonstrates
 
@@ -228,4 +229,4 @@ Three notes for the user:
 - [`references/states.md`](../../references/states.md) for the loading, success, failure, and empty-state matrix.
 - [`references/industry-patterns.md`](../../references/industry-patterns.md) § Mobile pressure test for splash, permissions, offline, and push notifications.
 - [`references/file-architecture.md`](../../references/file-architecture.md) § Hierarchical naming for the `Mobile / Compose / 01 / Sheet / Default / iPhone15` shape.
-- `design-system/mobile.md` (in your project) and [`assets/design-system/navigation.md`](../design-system/navigation.md) for the project's mobile and tab-bar commitments.
+- `design-system/mobile.md` and `design-system/navigation.md` (in your project) for the project's mobile and tab-bar commitments.

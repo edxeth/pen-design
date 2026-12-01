@@ -2,11 +2,13 @@
 
 Concrete Pen build instructions for every chart type agents build in product dashboards. Each section has three parts:
 
-1. **Anatomy**: the exact node tree, pixel values, and property rules.
-2. **Worked ops**: an `execute` excerpt you can copy and adapt. Each excerpt is plain `execute` code: keep ids in variables, never set `id`, and end a finished chunk with `TakeScreenshot`.
-3. **What generic looks like**: the exact ops that produce slop output, and why they fail.
+1. **Anatomy**: the node tree, pixel values, and property rules.
+2. **Worked ops**: an `execute` excerpt you can adapt. Rebind ids at its top as `SKILL.md` says, never set `id`, and end a finished chunk with `TakeScreenshot`.
+3. **What generic looks like**: the ops that produce slop output, and why they fail.
 
-Read this alongside `data-viz.md` (which tells you *which* chart to pick) and [`execute-cheatsheet.md`](execute-cheatsheet.md) (which covers the property vocabulary and layout traps). When `data-viz.md` says "use a line chart", come here to know what a polished line chart looks like in Pen coordinates.
+Read this alongside `data-viz.md` (which tells you *which* chart to pick) and Pen's `read_skill({ path: "guide/charts.md" })`. When `data-viz.md` says "use a line chart", come here to know what a polished line chart looks like in Pen coordinates.
+
+**Two schema rules shape every tree below.** `fill_container` needs a parent with a `layout`, so plot areas are flex frames, not `layout: "none"`. A layer that must overlap the plot (grid lines, a line path, an area fill) is a `layoutPosition: "absolute"` child at `x: 0, y: 0`, sized in pixels to the plot's resolved bounds, which a `Get` visitor reads in the same call (`c.bounds`). Insert every in-flow sibling first (bars, axis-label rows), then read the bounds, then build the absolute layers: a sibling inserted later takes space from the plot, and the fixed layer no longer matches it. When the plot's size changes later (new labels, a resized card), rebuild those layers. Positions and sizes are numbers, never percentages.
 
 ---
 
@@ -17,7 +19,7 @@ The frame everything lives inside. Get this wrong and every chart inside it look
 ### Anatomy
 
 ```
-DashboardPage (frame, 1440 x 900, layout: none)
+DashboardPage (frame, 1440 x 900, layout: horizontal)
 ├── Sidebar (frame, 220 x fill_container, layout: vertical)
 │   ├── SidebarHeader (frame, fill_container x 56, layout: horizontal)
 │   │   ├── Logo (frame or icon, 24 x 24)
@@ -54,11 +56,12 @@ DashboardPage (frame, 1440 x 900, layout: none)
 
 ```
 pageId="page"
-screen=Insert(pageId, {
+pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })
+screen=Insert(pos.parentId, {
   type: "frame", name: "DashboardPage",
   context: "Main dashboard view. 1440-wide desktop layout.",
-  layout: "horizontal", width: 1440, height: 900,
-  fill: "$surfaceBase"
+  layout: "horizontal", width: 1440, height: 900, x: pos.x, y: pos.y,
+  fill: "$surfaceBase", clip: true, placeholder: true
 })
 sidebar=Insert(screen, {
   type: "frame", name: "Sidebar",
@@ -119,27 +122,31 @@ BarChartCard (frame, fill_container x 280, layout: vertical, gap: 0,
 │               justifyContent: space_between, alignItems: center, padding: [16, 16, 12, 16])
 │   ├── ChartTitle (text, $textBase, $textPrimary, fontWeight: "600")
 │   └── ChartPeriod (text, $textSm, $textMuted)
-├── ChartBody (frame, fill_container x fill_container, layout: none, padding: [0, 16, 16, 16])
+├── ChartBody (frame, fill_container x fill_container, layout: horizontal, gap: 8, padding: [0, 16])
 │   ├── YAxisLabels (frame, 32 x fill_container, layout: vertical, justifyContent: space_between,
 │   │               alignItems: end)
-│   │   └── YLabel × 5 (text, $textXs, $textMuted, content: "30M", "20M", "10M", "0")
-│   ├── GridLines (frame, fill_container x fill_container, layout: none)
-│   │   └── GridLine × 4 (frame, fill_container x 1, fill: "$borderMuted")
-│   │       // positioned at 25%, 50%, 75%, 100% of chart height via y values
+│   │   └── YLabel × 4 (text, $textXs, $textMuted, content: "30M", "20M", "10M", "0")
 │   └── BarsArea (frame, fill_container x fill_container, layout: horizontal,
-│                 alignItems: end, justifyContent: space_between, gap: 8)
-│       └── BarGroup × N (frame, fill_container x fill_container, layout: vertical,
-│                          alignItems: center, gap: 4)
-│           ├── Bar (frame, fill_container x <explicit px>, fill: "$chart-1", cornerRadius: [2,2,0,0])
-│           └── XLabel (text, $textXs, $textMuted, content: "Apr 28")
+│                 alignItems: end, gap: 8)
+│       ├── GridLayer (frame, layoutPosition: absolute, x: 0, y: 0, width and height in px
+│       │             from BarsArea's bounds, layout: vertical, justifyContent: space_between)
+│       │   └── GridLine × 4 (frame, fill_container x 1, fill: "$borderMuted")
+│       │       // built after every in-flow row, then moved to index 0 so it renders behind the bars
+│       └── Bar × N (frame, fill_container x <explicit px>, fill: "$chart-1", cornerRadius: [2,2,0,0])
+└── XAxisLabels (frame, fill_container x fit_content, layout: horizontal, gap: 8,
+                 padding: [8, 16, 16, 56])
+    └── XLabel × N (text, textGrowth: fixed-width, width: fill_container, textAlign: center,
+                    $textXs, $textMuted, content: "Apr 28")
+        // same count and gap as the bars, so layout aligns each label under its bar;
+        // the 56px left padding is 16 + the 32px axis + the 8px gap
 ```
 
 ### Critical measurements
 
 | Element | Value | Notes |
 |---------|-------|-------|
-| Bar width | `fill_container` inside BarGroup | The BarGroup uses `fill_container` in the horizontal parent; bar fills that group. |
-| Bar gap | `gap: 8` on BarsArea, or use `justifyContent: space_between` | Gap should read as ~30–40% of bar width visually. |
+| Bar width | `fill_container` in BarsArea | Equal widths from layout; never hand-placed. |
+| Bar gap | `gap: 8` on BarsArea and XAxisLabels | Gap should read as ~30–40% of bar width visually. |
 | Bar corner radius | `[2, 2, 0, 0]` | Top corners only. Full cornerRadius makes bars look like pills. |
 | Y-axis label width | 32 px | Fixed. Labels right-aligned. |
 | Grid lines | `$borderMuted`, 1 px height, `fill_container` width | Horizontal only. Never vertical. |
@@ -170,32 +177,39 @@ chartPeriod=Insert(chartHeader, {
 })
 chartBody=Insert(chartCard, {
   type: "frame", name: "ChartBody",
-  layout: "none",
-  width: "fill_container", height: "fill_container",
-  padding: [0, 16, 16, 48]   // 48px left padding for y-axis labels
+  layout: "horizontal", gap: 8, padding: [0, 16],
+  width: "fill_container", height: "fill_container"
 })
+yAxis=Insert(chartBody, {
+  type: "frame", name: "YAxisLabels",
+  layout: "vertical", justifyContent: "space_between", alignItems: "end",
+  width: 32, height: "fill_container"
+})
+for (const v of ["30M", "20M", "10M", "0"]) Insert(yAxis, { type: "text", name: "YLabel", content: v, fontSize: "$textXs", fill: "$textMuted" })
 barsArea=Insert(chartBody, {
   type: "frame", name: "BarsArea",
-  layout: "horizontal", alignItems: "end", justifyContent: "space_between",
-  gap: 8,
+  layout: "horizontal", alignItems: "end", gap: 8,
   width: "fill_container", height: "fill_container"
 })
-// Repeat for each bar — vary height to represent data
-bar1=Insert(barsArea, {
-  type: "frame", name: "BarGroup_Apr28",
-  layout: "vertical", alignItems: "center", gap: 4,
-  width: "fill_container", height: "fill_container"
+const days = [["Apr 28", 120], ["Apr 29", 96], ["Apr 30", 140], ["May 1", 88], ["May 2", 152], ["May 3", 110], ["May 4", 168]]
+for (const [day, h] of days) Insert(barsArea, { type: "frame", name: "Bar_" + day.replace(" ", ""), width: "fill_container", height: h, fill: "$chart-1", cornerRadius: [2, 2, 0, 0] })
+xLabels=Insert(chartCard, {
+  type: "frame", name: "XAxisLabels",
+  layout: "horizontal", gap: 8, padding: [8, 16, 16, 56],
+  width: "fill_container"
 })
-barFill1=Insert(bar1, {
-  type: "frame", name: "Bar",
-  width: "fill_container", height: 120,   // px proportional to data value
-  fill: "$chart-1", cornerRadius: [2, 2, 0, 0]
+for (const [day] of days) Insert(xLabels, { type: "text", name: "XLabel", content: day, textGrowth: "fixed-width", width: "fill_container", textAlign: "center", fontSize: "$textXs", fill: "$textMuted" })
+const b = Get(barsArea, (n, c) => n.id === barsArea ? c.bounds : undefined)[0]
+grid=Insert(barsArea, {
+  type: "frame", name: "GridLayer", layoutPosition: "absolute", x: 0, y: 0,
+  width: b.width, height: b.height, layout: "vertical", justifyContent: "space_between"
 })
-xLabel1=Insert(bar1, {
-  type: "text", name: "XLabel", content: "Apr 28",
-  fontSize: "$textXs", fill: "$textMuted"
-})
+for (let i = 0; i < 4; i++) Insert(grid, { type: "frame", name: "GridLine", width: "fill_container", height: 1, fill: "$borderMuted" })
+Move(grid, barsArea, 0)
+TakeScreenshot([chartCard])
 ```
+
+Bar heights are pixels proportional to the data value: `(value / max) × plot height`.
 
 ### What generic looks like
 
@@ -216,7 +230,7 @@ barFill=Insert(..., { cornerRadius: 8 })  // bars become pills
 // Makes the chart look like a solid rectangle
 ```
 
-**Highlight-latest move:** the most recent bar gets `fill: "$chart-1"` at full opacity. Prior bars get `opacity: 0.5`. This signals "this is the current period" without a separate legend — not all bars the same colour.
+**Highlight-latest move:** the most recent bar gets `fill: "$chart-1"` at full opacity. Prior bars get `opacity: 0.5` on the bar node. This signals "this is the current period" without a separate legend — not all bars the same colour.
 
 ---
 
@@ -232,9 +246,9 @@ Same as vertical bar but rotated:
 BarsArea (layout: vertical, justifyContent: space_between, gap: 6)
 └── BarRow × N (layout: horizontal, alignItems: center, gap: 8,
                 width: fill_container, height: 24)
-    ├── RowLabel (text, $textXs, $textMuted, width: 80, textAlign: right)
-    ├── BarTrack (frame, fill_container x 8, fill: "$surfaceMuted", cornerRadius: 4)
-    │   └── BarFill (frame, <% width> x 8, fill: "$chart-1", cornerRadius: 4)
+    ├── RowLabel (text, textGrowth: fixed-width, width: 80, textAlign: right, $textXs, $textMuted)
+    ├── BarTrack (frame, fill_container x 8, layout: horizontal, fill: "$surfaceMuted", cornerRadius: 4)
+    │   └── BarFill (frame, <px: (value / max) × track width> x 8, fill: "$chart-1", cornerRadius: 4)
     └── ValueLabel (text, $textXs, $textMuted, content: "847K")
 ```
 
@@ -243,7 +257,7 @@ BarsArea (layout: vertical, justifyContent: space_between, gap: 6)
 | Element | Value | Notes |
 |---------|-------|-------|
 | Bar track height | 8 px | Thin bars read as data. Thick bars (24+ px) look like buttons. |
-| Bar fill width | explicit px based on data proportion | Calculate: `(value / max) * trackWidth`. Never `fill_container`. |
+| Bar fill width | explicit px based on data proportion | Calculate: `(value / max) * trackWidth`, reading the track width from its bounds. Never `fill_container`. |
 | Label width | 80–120 px | Fixed; right-aligned. Adjust if labels are longer. |
 | Row height | 24 px | Gives breathing room between bars. |
 | Gap between rows | 6 px | Tighter = more data-dense. |
@@ -263,24 +277,26 @@ BarsArea (layout: vertical, justifyContent: space_between, gap: 6)
 
 ### Anatomy
 
-Layout cannot position individual data points, so line charts are the hardest chart to build in Pen. Prefer a bar chart when the data allows it. When a line is required, draw it as a `path` node with an explicit `geometry` and `viewBox` (the viewBox region stretches to fill the node box, so you keep raw data coordinates and control placement with `x`/`y`/`width`/`height`), or approximate it with small frames joined by thin rotated frames for a static mockup. Do not float absolutely positioned labels over the chart: they will not align. Put axis labels in layout rows.
+Layout cannot position individual data points, so line charts are the hardest chart to build in Pen. Prefer a bar chart when the data allows it. When a line is required, draw it as a `path` node with `geometry` in data coordinates and a `viewBox` that spans the data range: the viewBox stretches to fill the node box, so the path lines up with the plot as long as the node has the plot's size. Put axis labels in layout rows, never as absolutely positioned labels over the chart.
 
 ```
 LineChartCard (frame, fill_container x 280, layout: vertical,
                fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8)
 ├── ChartHeader (same as bar chart)
-├── ChartCanvas (frame, fill_container x fill_container, layout: none, padding: [16, 16, 32, 48])
-│   ├── GridLines (frame, fill_container x fill_container, layout: none)
-│   │   └── GridLine × 4 (frame, fill_container x 1, y: proportional, fill: "$borderMuted")
-│   ├── LinePath (path or line node representing the data line)
-│   │   // Stroke: 2px, color: "$chart-1", no fill
-│   ├── (Optional) AreaFill (frame below the line — see Area chart section)
-│   ├── DataPoints (icon circles or small frames at each data point)
-│   │   // Only when highlighting specific events, not on every point
-│   ├── XAxis (frame, fill_container x 1, y: bottom, fill: "$border")
-│   └── XLabels (frame, fill_container x fit_content, layout: horizontal,
-│                justifyContent: space_between, padding: [4, 0, 0, 0])
-│       └── XLabel × N (text, $textXs, $textMuted)
+├── ChartCanvas (frame, fill_container x fill_container, layout: vertical, padding: [16, 16, 0, 48])
+│   └── PlotArea (frame, fill_container x fill_container, layout: vertical,
+│                 justifyContent: space_between)
+│       ├── GridLine × 3 (frame, fill_container x 1, fill: "$borderMuted")
+│       ├── XAxis (frame, fill_container x 1, fill: "$border")   // the baseline, last in the column
+│       ├── (Optional) AreaFill (path, absolute; see Area chart)
+│       ├── LinePath (path, layoutPosition: absolute, x: 0, y: 0, width and height in px
+│       │             from PlotArea's bounds, viewBox: data range, stroke: "$chart-1",
+│       │             strokeWidth: 2, no fill)
+│       └── (Optional) EventMarkers (path with the same box and viewBox, small circles
+│                                    at the highlighted points only)
+└── XLabels (frame, fill_container x fit_content, layout: horizontal,
+             justifyContent: space_between, padding: [4, 16, 16, 48])
+    └── XLabel × N (text, $textXs, $textMuted)
 ```
 
 ### Critical measurements
@@ -290,36 +306,42 @@ LineChartCard (frame, fill_container x 280, layout: vertical,
 | Line stroke | 2 px | 1.5 px in small multiples or sparklines. Never thinner than 1.5. |
 | Grid line stroke | 1 px | `$borderMuted`. Horizontal only. 4–6 lines maximum. |
 | Data point marker | 4–6 px circle | Only at event callouts, never on every point. |
-| Chart padding | 16 top, 48 left (y-axis space), 16 right, 32 bottom (x-labels) | Adjust left padding for y-axis label width. |
+| Chart padding | 16 top, 48 left (y-axis space), 16 right; x-labels in their own row below | Adjust left padding for y-axis label width. |
 | Multiple series cap | 4 series maximum | Label directly at line ends, not with a legend. |
 
-### Worked ops (line approximation with dots)
+### Worked ops
 
 ```
 canvas=Insert(chartCard, {
   type: "frame", name: "ChartCanvas",
-  layout: "none",
-  width: "fill_container", height: "fill_container",
-  padding: [16, 16, 32, 48]
+  layout: "vertical", padding: [16, 16, 0, 48],
+  width: "fill_container", height: "fill_container"
 })
-// Grid lines — horizontal, evenly spaced
-grid1=Insert(canvas, { type: "frame", name: "Grid1", width: "fill_container", height: 1,
-                  fill: "$borderMuted", y: 0 })
-grid2=Insert(canvas, { type: "frame", name: "Grid2", width: "fill_container", height: 1,
-                  fill: "$borderMuted", y: 55 })
-grid3=Insert(canvas, { type: "frame", name: "Grid3", width: "fill_container", height: 1,
-                  fill: "$borderMuted", y: 110 })
-grid4=Insert(canvas, { type: "frame", name: "Grid4", width: "fill_container", height: 1,
-                  fill: "$borderMuted", y: 165 })
-// X-axis labels
-xLabels=Insert(canvas, {
+plot=Insert(canvas, {
+  type: "frame", name: "PlotArea",
+  layout: "vertical", justifyContent: "space_between",
+  width: "fill_container", height: "fill_container"
+})
+for (let i = 0; i < 3; i++) Insert(plot, { type: "frame", name: "GridLine", width: "fill_container", height: 1, fill: "$borderMuted" })
+Insert(plot, { type: "frame", name: "XAxis", width: "fill_container", height: 1, fill: "$border" })
+xLabels=Insert(chartCard, {
   type: "frame", name: "XLabels",
   layout: "horizontal", justifyContent: "space_between",
-  width: "fill_container", height: "fit_content",
-  y: 200   // bottom of canvas
+  padding: [4, 16, 16, 48], width: "fill_container"
 })
-// Add individual x-labels as text nodes inside xLabels
+for (const m of ["Jan", "Mar", "May", "Jul"]) Insert(xLabels, { type: "text", name: "XLabel", content: m, fontSize: "$textXs", fill: "$textMuted" })
+const b = Get(plot, (n, c) => n.id === plot ? c.bounds : undefined)[0]
+const values = [42, 48, 45, 60, 58, 71, 66, 80]           // data, 0–100 scale
+const d = values.map((v, i) => (i ? "L" : "M") + i * 10 + " " + (100 - v)).join(" ")
+Insert(plot, {
+  type: "path", name: "LinePath", layoutPosition: "absolute", x: 0, y: 0,
+  width: b.width, height: b.height, geometry: d, viewBox: [0, 0, (values.length - 1) * 10, 100],
+  stroke: "$chart-1", strokeWidth: 2, strokeLinejoin: "round"
+})
+TakeScreenshot([chartCard])
 ```
+
+The viewBox's y runs down, so the path uses `100 - value`. Keep the y-axis range, the viewBox height, and the y-axis labels on the same scale.
 
 ### What generic looks like
 
@@ -340,24 +362,23 @@ xLabels=Insert(canvas, {
 
 ## Area chart
 
-An area chart is a line chart where the region below the line is filled. Build as a line chart (above) with one additional fill frame.
+An area chart is a line chart where the region below the line is filled. Build as a line chart (above) with one additional fill path.
 
 ### The fill layer
 
 ```
-// Below the LinePath, insert:
-AreaFill (frame, fill_container x <height from line to x-axis>, layout: none)
-// Fill: semi-transparent version of $chart-1
-// Opacity: 0.08–0.12 (light mode); 0.15–0.20 (dark mode)
-// Position: y aligns with the line's lowest point; height reaches x-axis
-// cornerRadius: 0 (it touches the axis baseline)
+// After the in-flow rows and the bounds read, before the LinePath (so it renders behind it), insert into PlotArea:
+AreaFill (path, layoutPosition: absolute, x: 0, y: 0, same width, height, and viewBox as LinePath)
+// geometry: the line's points, then down to the baseline and back: d + " L<lastX> 100 L0 100 Z"
+// fill: "$chart-1"; opacity on the node: 0.08–0.12 (light mode), 0.15–0.20 (dark mode)
+// no stroke; the LinePath above draws the edge
 ```
 
 ### Critical rules
 
 - Zero baseline is mandatory. An area chart where the bottom of the fill doesn't reach zero misrepresents the data.
-- When two series overlap, the front series must be semi-transparent so the one behind shows through. Use opacity on the frame, not on the fill colour.
-- Stacked area (where series stack on top of each other) requires all series except the bottom one to use a chart library. In Pen mockups, approximate with two frame fills.
+- When two series overlap, the front series must be semi-transparent so the one behind shows through. Use `opacity` on the path node.
+- Stacked area (where series stack on top of each other) requires all series except the bottom one to use a chart library. In Pen mockups, draw each band as its own closed path in the shared viewBox.
 - Do not use an area chart when the trend is the message and the area adds no information. A plain line is cleaner.
 
 ### What generic looks like
@@ -388,13 +409,15 @@ DonutCard (frame, fill_container x 200, layout: vertical, gap: 8,
            fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8,
            padding: [16, 16])
 ├── ChartTitle (text, $textBase, $textPrimary, fontWeight: "600")
-├── DonutWrapper (frame, 120 x 120, layout: none)
-│   ├── DonutTrack (ellipse, 120 x 120, fill: "$surfaceMuted", innerRadius: 0.73)
-│   ├── DonutSegment × N (ellipse, 120 x 120, fill: "$chart-N", innerRadius: 0.73,
+├── DonutWrapper (frame, 120 x 120, layout: horizontal, justifyContent: center, alignItems: center)
+│   ├── DonutTrack (ellipse, 120 x 120, layoutPosition: absolute, x: 0, y: 0,
+│   │               fill: "$surfaceMuted", innerRadius: 0.73)
+│   ├── DonutSegment × N (ellipse, 120 x 120, layoutPosition: absolute, x: 0, y: 0,
+│   │                     fill: "$chart-N", innerRadius: 0.73,
 │   │                     startAngle: <running total>, sweepAngle: <share of 360>)
 │   │   // Segments stack on the same box; each starts where the previous one ended
-│   └── CentreValue (text, $text2xl, $textPrimary, fontWeight: "700", centered)
-│       // The single most important number. Only one number in the centre.
+│   └── CentreValue (text, $text2xl, $textPrimary, fontWeight: "700")
+│       // In the layout flow, so the wrapper centres it. Only one number in the centre.
 └── Legend (frame, fill_container x fit_content, layout: vertical, gap: 6)
     └── LegendItem × N (layout: horizontal, gap: 8, alignItems: center)
         ├── Swatch (frame, 8 x 8, cornerRadius: 2, fill: "$chart-N")
@@ -442,19 +465,20 @@ BulletCard (frame, fill_container x fit_content, layout: vertical, gap: 8,
             fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8,
             padding: [12, 16])
 ├── BulletLabel (text, $textSm, $textMuted, content: "P95 Latency")
-├── BulletChart (frame, fill_container x 20, layout: none)
-│   ├── RangePoor (frame, <30% of fill_container> x 20, fill: "$chartSeq-200", cornerRadius: [4,0,0,4])
-│   │   // The "poor" performance band — leftmost, lightest shade
-│   ├── RangeSatisfactory (frame, <next 30%> x 20, fill: "$chartSeq-400", x: 30%)
-│   │   // Mid range — medium shade, same hue
-│   ├── RangeGood (frame, <remaining 40%> x 20, fill: "$chartSeq-600", x: 60%)
-│   │   // Good range — darkest shade of the same hue
-│   ├── ActualBar (frame, <value%> x 12, fill: "$textPrimary", y: 4, cornerRadius: 2)
+├── BulletChart (frame, W x 20, layout: none)   // W: a fixed track width in px, e.g. 280
+│   ├── Ranges (frame, W x 20, x: 0, y: 0, layout: horizontal, cornerRadius: 4, clip: true)
+│   │   ├── RangePoor (frame, 0.3 × W x 20, fill: "$chartSeq-200")
+│   │   │   // The "poor" performance band — leftmost, lightest shade
+│   │   ├── RangeSatisfactory (frame, 0.3 × W x 20, fill: "$chartSeq-400")
+│   │   │   // Mid range — medium shade, same hue
+│   │   └── RangeGood (frame, 0.4 × W x 20, fill: "$chartSeq-600")
+│   │       // Good range — darkest shade of the same hue
+│   ├── ActualBar (frame, (actual / max) × W x 12, x: 0, y: 4, fill: "$textPrimary", cornerRadius: 2)
 │   │   // The actual value — foreground bar, centred vertically in the track
 │   │   // Darker, more prominent than the background ranges
-│   └── TargetMarker (frame, 2 x 20, fill: "$textPrimary", x: <target%>)
+│   └── TargetMarker (frame, 2 x 20, x: (target / max) × W, y: 0, fill: "$textPrimary")
 │       // Vertical line at the target value. Same colour as ActualBar.
-│       // Width: 2px. Height: full track height (20px).
+│       // Every size and position is a computed pixel number.
 └── BulletValues (frame, fill_container x fit_content, layout: horizontal,
                  justifyContent: space_between)
     ├── ActualValue (text, $textSm, $textPrimary, fontWeight: "600", content: "142ms")
@@ -499,7 +523,7 @@ HeatmapCard (frame, fill_container x fit_content, layout: vertical, gap: 8,
 ├── ChartTitle (text)
 ├── HeatmapGrid (frame, fill_container x fit_content, layout: vertical, gap: 2)
 │   └── HeatmapRow × N (frame, fill_container x fit_content, layout: horizontal, gap: 2)
-│       ├── RowLabel (text, $textXs, $textMuted, width: 48, textAlign: right)
+│       ├── RowLabel (text, textGrowth: fixed-width, width: 48, textAlign: right, $textXs, $textMuted)
 │       └── HeatmapCell × M (frame, 20 x 20, cornerRadius: 2, fill: "$chartSeq-<N>")
 │           // Cell fill comes from the sequential palette based on value intensity
 │           // No text inside cells unless the grid is large enough to read it (cell ≥ 28px)
@@ -546,32 +570,37 @@ CalendarGrid (frame, fill_container x fit_content, layout: horizontal, gap: 2,
 
 ## Data table
 
-Tables are charts too. They need the same care.
+Tables are charts too. They need the same care. Use the project's Table component when it has one; otherwise follow Pen's `guide/table.md` hierarchy (table, row, cell frame, content), which this anatomy applies.
 
 ### Anatomy
 
 ```
-TableCard (frame, fill_container x fit_content, layout: vertical, gap: 0,
+TableCard (frame, fill_container x fit_content, layout: vertical, gap: 0, clip: true,
            fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8)
-├── TableHeader (frame, fill_container x 36, layout: horizontal, alignItems: center,
-│               fill: "$surfaceMuted", padding: [0, 16])
-│   └── ColumnHeader × N (text, $textXs, $textMuted, fontWeight: "600", fill: "$textSecondary",
-│                          textTransform: uppercase, letterSpacing: 0.5)
+├── HeaderRow (frame, fill_container x 36, layout: horizontal, fill: "$surfaceMuted", padding: [0, 16])
+│   └── HeaderCell × N (frame, <column width> x fill_container, layout: horizontal, alignItems: center)
+│       └── ColumnHeader (text, $textXs, fontWeight: "600", fill: "$textSecondary",
+│                         letterSpacing: 0.5, content typed in capitals: "STATUS")
 │       // Column widths: declare explicitly (not fill_container on all)
 │       // Text columns: fill_container. Number columns: fixed (64–80 px). Status: 80–100 px.
 ├── TableDivider (frame, fill_container x 1, fill: "$border")
 └── TableBody (frame, fill_container x fit_content, layout: vertical)
-    └── TableRow × N (frame, fill_container x 44, layout: horizontal,
-                      alignItems: center, padding: [0, 16])
-        // Alternating row fill: every other row gets fill: "$surfaceMuted" at opacity 0.4
+    └── DataRow × N (frame, fill_container x 44, layout: horizontal, padding: [0, 16])
+        // Alternating row fill: every other row gets fill: "$surfaceMuted" with opacity 0.4 on the row
         // Or: no alternating fill, rely on row hover state + 1px dividers
-        ├── Cell_Text (text, $textSm, $textPrimary, width: fill_container)
-        ├── Cell_Mono (text, $textSm, $fontMono, $textPrimary, textAlign: right, width: 80)
-        │   // Numbers: monospaced font, right-aligned, never left-aligned
-        └── Cell_Badge (frame, fit_content x 20, layout: horizontal, padding: [0, 6],
-                        cornerRadius: 10, fill: "$success-100")
-            └── BadgeText (text, $textXs, fontWeight: "500", fill: "$success-700")
+        ├── TextCell (frame, fill_container x fill_container, layout: horizontal, alignItems: center)
+        │   └── CellText (text, $textSm, $textPrimary)
+        ├── NumberCell (frame, 80 x fill_container, layout: horizontal, alignItems: center,
+        │   │           justifyContent: end)
+        │   └── CellNumber (text, $textSm, $fontMono, $textPrimary)
+        │       // Numbers: monospaced font, right-aligned by the cell, never left-aligned
+        └── StatusCell (frame, 96 x fill_container, layout: horizontal, alignItems: center)
+            └── Badge (frame, fit_content x 20, layout: horizontal, alignItems: center, padding: [0, 6],
+                       cornerRadius: 10, fill: "$success-100")
+                └── BadgeText (text, $textXs, fontWeight: "500", fill: "$success-700")
 ```
+
+The schema has no text transform: type uppercase labels in capitals. Header cells use the same widths as the data cells below them.
 
 ### Critical rules
 
@@ -595,23 +624,35 @@ TableCard (frame, fill_container x fit_content, layout: vertical, gap: 0,
 
 ---
 
-## Sparkline (recap)
+## Sparkline
 
-Full anatomy is in [`execute-cheatsheet.md`](execute-cheatsheet.md). Summary:
+A sparkline is not a bar chart. Its bars are 3 to 4 px wide with explicit heights. `fill_container` bars become 40 to 60 px slabs that read as a loading skeleton.
 
-- Parent: `layout: "horizontal"`, `alignItems: "end"`, `gap: 2`, explicit `width` and `height` in px.
-- Each bar: `width: 3` (never `fill_container`), explicit height in px, `fill: "$accent"`, `cornerRadius: 1`.
-- Vary heights across bars. Do not use equal heights.
+```js
+sparkId=Insert(kpiCardId, { type: "frame", name: "Sparkline", context: "Last 10 days. Bar height encodes relative volume.", layout: "horizontal", alignItems: "end", gap: 2, width: 60, height: 32 })
+for (const h of [8, 12, 10, 20, 16, 24, 18, 28, 22, 32]) Insert(sparkId, { type: "frame", name: "Bar", width: 3, height: h, cornerRadius: 1, fill: "$accent" })
+```
+
+- Vary the heights to show a trend. Equal heights read as a progress bar.
 - No axes, no labels, no tooltip on the sparkline itself.
 
 ```
 // WRONG (the most common agent failure):
 bar=Insert(sparklineArea, { width: "fill_container", height: "fill_container" })
 // Result: one bar filling the entire sparkline area. Looks like a loading bar.
-
-// RIGHT:
-bar=Insert(sparklineArea, { width: 3, height: 18, fill: "$accent", cornerRadius: 1 })
 ```
+
+## KPI card with a hairline border
+
+```js
+cardId=Insert(rowId, { type: "frame", name: "KPICard_TotalCalls", context: "Total API calls for the selected period. Click opens the Requests view.", metadata: { type: "interactive", testId: "kpi-total-calls" }, layout: "vertical", gap: 8, padding: [16, 16, 12, 16], width: "fill_container", fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8 })
+Insert(cardId, { type: "text", name: "MetricLabel", content: "Total API calls", fontSize: 13, fill: "$text-muted" })
+valueRowId=Insert(cardId, { type: "frame", name: "ValueRow", layout: "horizontal", alignItems: "center", justifyContent: "space_between", width: "fill_container" })
+Insert(valueRowId, { type: "text", name: "MetricValue", content: "24.7M", fontSize: 28, fontWeight: "600", fill: "$text-primary" })
+Insert(valueRowId, { type: "text", name: "DeltaBadge", content: "+18%", fontSize: 12, fill: "$success" })
+```
+
+On data-dense product surfaces the hairline border is the elevation signal. Add a shadow only when the direction calls for it.
 
 ---
 

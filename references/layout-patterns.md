@@ -96,7 +96,7 @@ Don't mix architectures. A sitemap with a giant 'Subscribe to our newsletter' fo
 | **Three-column (nav / list / detail)** | Email, messaging, asset browsers. The user picks an item from the middle column; the right column shows it. | Apple Mail, Things, Linear's issue view. |
 | **Command-driven** | Power-user products where ⌘+K is the primary navigation. The chrome stays minimal because the keyboard does the work. | Linear, Raycast, Arc. |
 
-For multi-product platforms, the sidebar may need a workspace switcher or a product switcher at the top. Document the chosen pattern in the project's `assets/design-system/navigation.md` (Phase 4).
+For multi-product platforms, the sidebar may need a workspace switcher or a product switcher at the top. Document the chosen pattern in the project's `design-system/navigation.md` when the project has that folder.
 
 ## Settings pages
 
@@ -172,6 +172,6 @@ These read as layout-blind designs and should be fixed in passing:
 - [`flows.md`](flows.md): how the user moves between pages within these layouts (modal vs page, back-stack, deep links).
 - [`microcopy.md`](microcopy.md): the words that fill these layouts.
 - `design-system/patterns.md` (in your project): the project's chosen layouts, lifted from this menu.
-- [`assets/design-system/navigation.md`](../assets/design-system/navigation.md): the project's chosen navigation pattern (Phase 4).
+- The project's `design-system/navigation.md`, when it exists: the chosen navigation pattern. [`assets/design-system/navigation.md`](../assets/design-system/navigation.md) is only a template a user may copy.
 - [`assets/examples/example-marketing-page.md`](../assets/examples/example-marketing-page.md): worked example of a non-three-card-grid marketing page (Phase 4).
 - [`assets/examples/example-dashboard.md`](../assets/examples/example-dashboard.md): worked example of a dashboard with proper hierarchy (Phase 4).

@@ -8,7 +8,7 @@ Assume: the pen.dev desktop app is running with an empty, active `.pen` document
 
 ---
 
-> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+> Snippets that continue earlier work rebind ids and coordinates at their top (`home="ID_OF_HOME"`, `pos={ x: 0, y: 0 }`); replace each placeholder with the real value ([why](../../SKILL.md#writing-execute-code)).
 
 ## Step 1: Discover the runtime
 
@@ -95,8 +95,8 @@ Screenshot the form with `TakeScreenshot([form])`. Narrate:
 
 ```js
 form="ID_OF_FORM"
-email=Insert(form, { type: "ref", ref: "Input", name: "EmailField", descendants: { label: { content: "Email" }, input: { content: "you@example.com" } } })
-pwd=Insert(form, { type: "ref", ref: "Input", name: "PasswordField", descendants: { label: { content: "Password" }, input: { content: "••••••••" } } })
+email=Insert(form, { type: "ref", ref: "Input", name: "EmailField", descendants: { label: { content: "Email" }, input: { content: "you@example.com" } }, metadata: { type: "interactive", testId: "signin-email-input", validation: { required: true, errorCopy: { required: "Enter your email.", format: "Enter an email like name@example.com." } } } })
+pwd=Insert(form, { type: "ref", ref: "Input", name: "PasswordField", descendants: { label: { content: "Password" }, input: { content: "••••••••" } }, metadata: { type: "interactive", testId: "signin-password-input", validation: { required: true, errorCopy: { required: "Enter your password." } } } })
 ```
 
 The descendant keys (`label`, `input`) and the property that holds a placeholder depend on the real component: read it with `Print(Get("Input", { depth: 4 }))` first. Screenshot the form. Narrate:
@@ -107,8 +107,8 @@ The descendant keys (`label`, `input`) and the property that holds a placeholder
 
 ```js
 form="ID_OF_FORM"
-submit=Insert(form, { type: "ref", ref: "ButtonPrimary", name: "SubmitButton", descendants: { label: { content: "Sign in" } } })
-forgot=Insert(form, { type: "ref", ref: "LinkText", name: "ForgotPasswordLink", descendants: { label: { content: "Forgot password?" } } })
+submit=Insert(form, { type: "ref", ref: "ButtonPrimary", name: "SubmitButton", descendants: { label: { content: "Sign in" } }, metadata: { type: "interactive", testId: "signin-submit-button", analytics: { event: "auth.signin_attempt", props: { method: "password" } } } })
+forgot=Insert(form, { type: "ref", ref: "LinkText", name: "ForgotPasswordLink", descendants: { label: { content: "Forgot password?" } }, metadata: { type: "interactive", testId: "signin-forgot-password-link" } })
 ```
 
 Screenshot the form. Narrate:
@@ -135,6 +135,8 @@ Five accessibility checks:
 - **Contrast.** `$text` on `$surfaceMuted` passes 4.5:1 in light mode. Switch to dark mode and screenshot:
 
   ```js
+  screen="ID_OF_SCREEN"
+  Get(screen, (n, c) => c.problems && Print(n.name, c.problems), { resolveInstances: true })
   Update(screen, { theme: { mode: "dark" } })
   TakeScreenshot([screen])
   ```
@@ -146,11 +148,17 @@ Five accessibility checks:
 - **Semantic names.** `LoginPage`, `Form` correct; `email`, `pwd`, `submit`, `forgot` are bindings. Verify no default `Frame` names survived.
 - **Focus states.** Inherited from `Input` and `ButtonPrimary`.
 
-Pass. Switch back to light mode: `Update(screen, { theme: { mode: "light" } })`.
+Pass. Switch back to light mode, the default, screenshot it, and clear the placeholder, now that the frame's checks show no problems:
+
+```js
+screen="ID_OF_SCREEN"
+Update(screen, { theme: { mode: "light" }, placeholder: false })
+TakeScreenshot([screen])
+```
 
 ## Final report to user
 
-> *"Done. `LoginPage` at 1440×900, 360px form card centred with `Input` instances for email and password, `ButtonPrimary` for submit, `LinkText` for the forgot-password link. Hairline border, no shadow, `$text2xl` title scale. Six build chunks with a screenshot after each, plus a dark-mode screenshot at the final pass. Existing tokens and the attached library reused; every colour resolves through your tokens."*
+> *"Done. `LoginPage` at 1440×900, 360px form card centred with `Input` instances for email and password, `ButtonPrimary` for submit, `LinkText` for the forgot-password link. Hairline border, no shadow, `$text2xl` title scale. Six build chunks with a screenshot after each, plus a dark-mode and a restored light-mode screenshot at the final pass. Every input, the button, and the link carry `metadata` with a `testId`. Existing tokens and the attached library reused; every colour resolves through your tokens."*
 
 ---
 

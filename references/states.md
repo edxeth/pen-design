@@ -13,7 +13,7 @@ How to design every state a real product needs. Most AI-generated UIs ship the d
 - You're auditing an existing design that ships only default states.
 - You're planning verification and want to know which state is the worst-case to screenshot.
 
-If you're laying out a new dashboard or marketing page from scratch, you don't need this file yet — load it once you reach the state-coverage step of step 6 verification.
+Load it at workflow step 4, when you plan the state matrix, and again for the state gate of step 6.
 
 ## Component states — the matrix
 
@@ -29,7 +29,7 @@ Every reusable component must declare these states before it's library-ready. Th
 | **Loading** | Buttons that submit, async controls, search inputs | Replace label with spinner; **keep the original width** so layout doesn't jump. Spinner uses `$textPrimary` on the component's surface. |
 | **Error / Invalid** | Form inputs, validation-bearing controls | Border `$danger`, icon paired with the value (`circle-alert` or `circle-x` from the icon library), helper text in `$danger` below. Never red alone. |
 | **Success** | Form inputs after async confirmation, toggle confirmation | Border `$success`, icon (`circle-check`), helper text in `$success`. Decay to default after ~2s for transient confirmations; persistent for committed state. |
-| **Skeleton** | Anything that fetches before render | Muted-fill placeholder shape (`$surfaceMuted`), 1.4s shimmer per `motion.md`. Match the dimensions of the loaded content. |
+| **Skeleton** | Anything that fetches before render | Muted-fill placeholder shape (`$surfaceMuted`), 1.4s shimmer ([`motion-design.md`](motion-design.md)). Match the dimensions of the loaded content. |
 | **In-component empty** | Lists / pickers / dropdowns inside a component (e.g. an autocomplete with no matches) | Single line of muted text inside the component bounds. *Different* from a screen-level empty — see § Empty state taxonomy below. |
 | **Partial-failure** | Compound components rendering N items where some failed | The successful items render normally; the failed ones render a small inline error affordance (icon + retry) in their slot. |
 
@@ -39,7 +39,7 @@ For inputs specifically, also draw the **filled** state (with placeholder conten
 
 Two conventions, pick one per project and stay consistent:
 
-**A `state` axis on a `variants` node.** The runtime's structure for sizes, states, and tones (desktop 1.2.24 and later): one `variants` node declares the axes, each state is a variant component inside it, and an instance picks its state with `variant` and switches with `Update`. Syntax and an example: [`execute-cheatsheet.md`](execute-cheatsheet.md#variants).
+**A `state` axis on a `variants` node.** The runtime's structure for sizes, states, and tones: one `variants` node declares the axes, each state is a variant component inside it, and an instance picks its state with `variant` and switches with `Update`. Syntax and an example: [`execute-cheatsheet.md`](execute-cheatsheet.md#variants).
 
 ```
 Button (variants, reusable: { state: [default, hover, focus, pressed, disabled, loading, error] })
@@ -53,7 +53,7 @@ Button (variants, reusable: { state: [default, hover, focus, pressed, disabled, 
 Insert(formId, { type: "ref", ref: buttonId, name: "SaveButton", variant: { state: "disabled" } })
 ```
 
-Files from builds before 1.2.24 draw states as sibling `reusable: true` frames instead (`Button_Hover` beside `Button_Default`). Keep that convention in such a file unless the user asks to migrate it.
+Older files draw states as sibling `reusable: true` frames instead (`Button_Hover` beside `Button_Default`). Keep that convention in such a file unless the user asks to migrate it.
 
 **`state` theme axis.** The `state` axis registers automatically once you declare state-conditional variable values via `SetVariables`. No explicit axis-declaration step is needed. Bind state-conditional values on the component:
 
@@ -104,7 +104,7 @@ Four loading shapes. Picking the wrong one is the most common loading mistake.
 | Shape | When | Notes |
 |-------|------|-------|
 | **None** | The action completes in < 100ms. | The right answer surprisingly often. Don't add a spinner that flashes for 80ms — feels broken. |
-| **Skeleton** | Initial load of a known-shape area (a list, a dashboard tile, a card). | Best for perceived performance. The placeholder approximates the loaded content's dimensions so layout doesn't jump. See `motion.md` § skeleton shimmer. |
+| **Skeleton** | Initial load of a known-shape area (a list, a dashboard tile, a card). | Best for perceived performance. The placeholder approximates the loaded content's dimensions so layout doesn't jump. Shimmer timing: [`motion-design.md`](motion-design.md). |
 | **Spinner** | Inline action that has no known shape (a submit button, an unknown-length async). | Single 1s rotation in the component's surface color. Don't wrap a skeleton around a spinner. |
 | **Progress** | Long operation with measurable progress (upload, install, export). | A bar with a numeric % when known; an indeterminate bar when not. Indeterminate progress and a spinner do the same job — don't ship both. |
 
@@ -207,10 +207,10 @@ Per the screenshot loop in SKILL.md, screenshots are expensive. When you do reac
 
 - For a form, screenshot the **error** variant (focused-with-error edge case if the design has one).
 - For a list, screenshot the **empty** state (first-use lockup, since it has the most surface).
-- For an error page, screenshot the **page** itself, not the doc root.
+- For an error page, screenshot the error frame itself, not the whole page.
 - For a button library, screenshot the **disabled** variant — contrast issues live there.
 
-If a state is built from variables and the design is theme-aware, the variable system guarantees mode parity — don't burn a second screenshot in the alternate mode unless something visibly mode-conditional is present.
+The worst state adds to the mode gate of SKILL.md step 6; it does not replace it. Variables do not guarantee mode parity: a themed value can pass contrast in one mode and fail in the other, so screenshot the worst state in every theme value.
 
 ## Anti-patterns
 

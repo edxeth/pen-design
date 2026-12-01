@@ -107,7 +107,7 @@ Before declaring a design done, run the 60-second gate. SKILL.md workflow step 6
 
 1. **Could a non-designer recognise this as the brand's voice or industry?**
    - A fintech design should read as fintech to someone who's never used the product. The same goes for developer tools: someone who's never used Linear should still recognise it as a developer's home turf.
-   - Test: show the design to someone outside the team for 5 seconds. Ask 'what kind of product is this?'. If they can't tell, the brand voice is missing.
+   - Test: from the screenshot alone, list what a first-time viewer notices in 5 seconds. If the product category is not on that list, the brand voice is missing.
 
 2. **Where does the eye go first, second, third? Does that match priority?**
    - Squint at the design. The visual hierarchy collapses to its essential shapes. The thing that survives the squint should be the thing the user is meant to do first.
@@ -140,9 +140,9 @@ Document the translation choices in the design's `context` so the next agent rea
 
 ## Three-iteration limit before asking the user
 
-Per `SKILL.md` § Screenshot loop, the agent gets three iterations on a design before stopping to ask the user. The limit catches two failure modes: grinding endlessly on the same design, and pestering the user after every single attempt.
+Per `SKILL.md` § Screenshot loop, three iterations on one issue that do not converge end with a question to the user. The issue can be a spacing bug, a hierarchy problem, or a whole direction the user keeps rejecting; the count is per issue. The limit catches two failure modes: grinding endlessly, and pestering the user after every single attempt.
 
-How the count works:
+How the count works for a direction the user rejects:
 
 - **Iteration 1.** First pass. User sees it; gives feedback or doesn't.
 - **Iteration 2.** Apply feedback or apply self-critique. Ship.

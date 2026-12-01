@@ -102,7 +102,7 @@ A complete product or brand palette typically defines these roles. Not every des
 
 ### Text roles
 - **`text`**: primary body text. ≥4.5:1 against the surface it sits on.
-- **`textMuted`**: secondary text, captions, metadata. ≥3:1 against the surface.
+- **`textMuted`**: secondary text, captions, metadata. ≥4.5:1 against the surface at body sizes; 3:1 only for large text as `SKILL.md` defines it (24px and up, or 18.66px and up when bold).
 - **`textOnInverse`**: text on `bgInverse`.
 - **`textOnAccent`**: text on the accent colour (often white or off-white).
 
@@ -154,13 +154,13 @@ Every colour variable in a `.pen` document carries both light and dark values fr
 ### Gentler contrasts where it doesn't matter
 High contrast everywhere produces visual noise. Every element fighting for the same attention level reads as the surface having no opinion about which element is primary.
 
-Reserve high contrast for the focal points (primary CTA, primary heading, the one number the user is here to read). Let secondary elements use gentler contrast (3:1 to 4:1) so they read as supporting rather than competing.
+Reserve high contrast for the focal points (primary CTA, primary heading, the one number the user is here to read). Let secondary elements use gentler contrast, within the accessibility floors, so they read as supporting rather than competing.
 
 - **Body text:** ≥4.5:1 against its surface (WCAG AA floor).
-- **Secondary text and labels:** 3:1 to 4.5:1 is fine; below 3:1 starts failing accessibility.
+- **Secondary text and labels:** 4.5:1 at normal sizes, 3:1 for large text; gentler means closer to the floor, never below it.
 - **Borders and dividers:** 1.5:1 to 3:1 against the surface; high-contrast borders are loud.
 - **Decorative icons:** 2:1 to 3:1 is often enough; high-contrast decoration competes with the content it supports.
-- **Disabled state:** 2:1 contrast against the surface; disabled text should read as quietly-not-available, not as missing.
+- **Disabled state:** 3:1 against the surface, this skill's floor ([`accessibility.md`](accessibility.md) § Contrast); disabled text should read as quietly-not-available, not as missing.
 
 The squint test ([layout.md](layout.md)) reveals whether contrast is doing hierarchy work or competing. If everything reads as the same priority when squinting, the contrast is over-applied.
 
@@ -190,7 +190,7 @@ If the brand's direction explicitly names one of these, follow it. The rule is "
 Run these checks before declaring the design done. The full accessibility protocol lives in [accessibility.md](accessibility.md); the colour-specific checks are:
 
 1. **Body text contrast.** ≥4.5:1 against its surface (WCAG AA). Check under both light and dark modes; a token that passes in one mode often fails in the other.
-2. **Large text contrast.** ≥3:1 for text ≥24px (or ≥18.5px bold).
+2. **Large text contrast.** ≥3:1 for large text: 24px and up, or 18.66px and up when bold (`SKILL.md` § Accessibility).
 3. **UI component contrast.** ≥3:1 for borders, icons, and other non-text interactive elements against adjacent colours.
 4. **Accent on surface.** ≥3:1 for the accent against the surface it sits on (so CTAs remain perceivable).
 5. **Text on accent.** ≥4.5:1 for text on accent-coloured backgrounds (so CTA labels stay readable).
@@ -217,13 +217,13 @@ SetVariables({
 Note the accent shifts slightly in dark mode (lighter, slightly less saturated) per the dark-mode rules above.
 
 ### The theme axis
-For documents with light + dark variants, the `mode` axis registers automatically the first time you pass themed values to `SetVariables` (see above). There is no separate axis declaration and nothing to write to the document root. Individual frames can then render in a specific mode via:
+Themed values register the `mode` axis. A frame renders in one mode via:
 
 ```js
 Update(pageFrameId, { theme: { mode: "dark" } })
 ```
 
-This lets you screenshot the same design under both modes from the same `.pen` file.
+Screenshot each mode and run the contrast checks on both: SKILL.md step 6 requires both to pass. Tokens often pass one and fail the other.
 
 ### Audit existing files
 For files that pre-date the discipline rules, use a `Get` visitor to list raw hex values still in use:
@@ -234,5 +234,3 @@ Get(screenId, n => typeof n.fill === "string" && n.fill[0] === "#" && Print(n.id
 
 Any printed hex string (not starting with `$`) is a bug. Bind each to the right variable in the same pass where the hex maps to a known token, for example `Get(screenId, n => n.fill === "#3E9D55" && Update(n.id, { fill: "$accent" }))`. Repeat for `stroke` and for text nodes.
 
-### Verifying contrast under both modes
-After laying out a surface, screenshot it twice with `TakeScreenshot`: once with `theme.mode: "light"`, once with `theme.mode: "dark"` (set with `Update` on the page frame). Run the WCAG AA contrast check on both. Tokens often pass one and fail the other; both must pass before the design is done.

@@ -8,7 +8,7 @@ This example shows the agent picking the right chart per data shape, applying a 
 
 ---
 
-> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+> Snippets that continue earlier work rebind ids and coordinates at their top (`home="ID_OF_HOME"`, `pos={ x: 0, y: 0 }`); replace each placeholder with the real value ([why](../../SKILL.md#writing-execute-code)).
 
 ## Step 1: Read context
 
@@ -55,6 +55,9 @@ $chart5: #F0E442 (Yellow)
 $chart6: #0072B2 (Blue)
 $chart7: #D55E00 (Vermilion)
 $chart8: #CC79A7 (Reddish Purple)
+$heat1 … $heat6: #440154, #414487, #2A788E, #22A884, #7AD151, #FDE725 (Viridis, low to high)
+$heatLabelOnDark: #FFFFFF (cell value on $heat1 to $heat3)
+$heatLabelOnLight: #000000 (cell value on $heat4 to $heat6)
 ```
 
 And calls `SetVariables` to mirror them into the `.pen` file's `variables` (after `Print(GetVariables())` shows the names are free):
@@ -68,11 +71,19 @@ SetVariables({
   chart5: { type: "color", value: "#F0E442" },
   chart6: { type: "color", value: "#0072B2" },
   chart7: { type: "color", value: "#D55E00" },
-  chart8: { type: "color", value: "#CC79A7" }
+  chart8: { type: "color", value: "#CC79A7" },
+  heat1: { type: "color", value: "#440154" },
+  heat2: { type: "color", value: "#414487" },
+  heat3: { type: "color", value: "#2A788E" },
+  heat4: { type: "color", value: "#22A884" },
+  heat5: { type: "color", value: "#7AD151" },
+  heat6: { type: "color", value: "#FDE725" },
+  heatLabelOnDark: { type: "color", value: "#FFFFFF" },
+  heatLabelOnLight: { type: "color", value: "#000000" }
 })
 ```
 
-The Okabe-Ito hues are mode-independent, so they carry one value. Place the dashboard with `pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })` (it is the first line of the dashboard snippet below). Note the coordinates for later calls.
+The Okabe-Ito hues and the Viridis steps encode data, so they stay the same in both modes and carry one value each; so do the two cell-label colours, which are chosen against the cell they sit on, not against the page (white on the three dark steps, black on the three light ones, each above 4.5:1). Every heatmap fill and label then binds one of these variables, never raw hex. The dashboard snippet below places its frame with `FindEmptySpace` in the same call that inserts it.
 
 ## Step 4: Plan the dashboard layout
 
@@ -122,13 +133,15 @@ TakeScreenshot([barTile])
 
 ```js
 rowHeatmapTable="ID_OF_ROW_HEATMAP_TABLE"
-heatTile=Insert(rowHeatmapTable, { type: "frame", name: "ChartTile_ChurnCohort", layout: "vertical", gap: 12, padding: 24, width: "fill_container", fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8, context: "Cohort heatmap. Y axis: cohort (signup month). X axis: months since signup. Cell value: % of cohort still active. Viridis sequential scale, dark = low retention. Each cell also carries the percentage as text so colour is never the only signal." })
+heatTile=Insert(rowHeatmapTable, { type: "frame", name: "ChartTile_ChurnCohort", layout: "vertical", gap: 12, padding: 24, width: "fill_container", fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8, context: "Cohort heatmap. Y axis: cohort (signup month). X axis: months since signup. Cell value: % of cohort still active. Viridis sequential scale ($heat1 to $heat6), dark = low retention. Each cell also carries the percentage as text so colour is never the only signal." })
 Insert(heatTile, { type: "text", name: "ChartTitle", content: "Churn cohort", fontWeight: "600", fontSize: 16, fill: "$textPrimary" })
-const viridis = ["#440154", "#414487", "#2A788E", "#22A884", "#7AD151", "#FDE725"]
 for (const cohort of ["Jan", "Feb", "Mar", "Apr", "May"]) {
   heatRow=Insert(heatTile, { type: "frame", name: "Cohort_" + cohort, layout: "horizontal", gap: 4, alignItems: "center" })
   Insert(heatRow, { type: "text", name: "CohortLabel", content: cohort, textGrowth: "fixed-width", width: 40, fontSize: 12, fill: "$textSecondary" })
-  viridis.forEach((color, i) => { cell=Insert(heatRow, { type: "frame", name: "Cell", layout: "horizontal", alignItems: "center", justifyContent: "center", width: 48, height: 28, fill: color }); Insert(cell, { type: "text", name: "CellValue", content: String(100 - i * 14) + "%", fontSize: 11, fill: i < 3 ? "#FFFFFF" : "#000000" }) })
+  for (let i = 0; i < 6; i++) {
+    cell=Insert(heatRow, { type: "frame", name: "Cell", layout: "horizontal", alignItems: "center", justifyContent: "center", width: 48, height: 28, fill: "$heat" + (6 - i) })
+    Insert(cell, { type: "text", name: "CellValue", content: String(100 - i * 14) + "%", fontSize: 11, fill: i < 3 ? "$heatLabelOnLight" : "$heatLabelOnDark" })
+  }
 }
 TakeScreenshot([heatTile])
 ```
@@ -138,8 +151,8 @@ TakeScreenshot([heatTile])
 ```js
 dashboard="ID_OF_DASHBOARD"
 rowHeatmapTable="ID_OF_ROW_HEATMAP_TABLE"
-tableTile=Insert(rowHeatmapTable, { type: "ref", ref: "TableTile", name: "TableTile_TopCustomers", width: "fill_container", context: "Top 10 customers by MRR. Columns: Customer, MRR, Tenure, Status. Sort by MRR descending by default. Tabular numerics on MRR column. Status pairs colour with a text label. Virtualised after 50 rows." })
-Update(dashboard, { placeholder: false })
+tableTile=Insert(rowHeatmapTable, { type: "ref", ref: "TableTile", name: "TableTile_TopCustomers", width: "fill_container", context: "Top 10 customers by MRR. Columns: Customer, MRR, Tenure, Status. Sort by MRR descending by default. Tabular numerics on MRR column. Status pairs colour with a text label. Virtualised after 50 rows.", metadata: { type: "interactive", testId: "top-customers-table", aria: { role: "grid" }, analytics: { event: "dashboard.table_sort" } } })
+Get(dashboard, (n, c) => c.problems && Print(n.name, c.problems), { resolveInstances: true })
 TakeScreenshot([dashboard])
 ```
 
@@ -168,14 +181,23 @@ Document each pairing in the relevant component's `context`.
 Per `references/data-viz.md` § Loading states for charts:
 
 - Skeleton with axis hints during chart load (better than a spinner; tells the user the shape).
-- Empty state per chart (per `assets/design-system/empty-states.md` § Search results style: name what's empty, suggest refinements).
+- Empty state per chart (per `references/states.md` § Empty state taxonomy: name what's empty, suggest refinements).
 
-## Step 12: Verify with one screenshot
+## Step 12: Verify in both modes
+
+Step 8 screenshotted the finished dashboard in `light`, the default `mode`, and its problem read was clean. Switch it to `dark` and screenshot it:
 
 ```js
 dashboard="ID_OF_DASHBOARD"
-TakeScreenshot([dashboard])
 Update(dashboard, { theme: { mode: "dark" } })
+TakeScreenshot([dashboard])
+```
+
+When the dark screenshot holds (the Viridis cells and their labels look the same as in light, and `$chart1` black still reads as a series against the dark `$surface`; if it does not, swap that series to another Okabe-Ito hue), restore `light`, screenshot it, and clear the marker, since the frame's checks are now done:
+
+```js
+dashboard="ID_OF_DASHBOARD"
+Update(dashboard, { theme: { mode: "light" }, placeholder: false })
 TakeScreenshot([dashboard])
 ```
 
@@ -183,7 +205,7 @@ Confirm:
 - All charts use Okabe-Ito or Viridis (colour-blind-safe).
 - No pie charts, no 3D, no dual y-axes.
 - Y-axis starts at zero on bar chart.
-- Heatmap uses sequential Viridis (correct for ordered data).
+- Heatmap uses sequential Viridis (correct for ordered data), bound to `$heat1` to `$heat6`, with no raw hex on any cell or label.
 - State coding pairs colour with shape.
 - Loading skeletons match chart shapes.
 

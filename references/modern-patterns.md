@@ -351,7 +351,7 @@ Patterns the model reaches for unprompted that read as already-aged:
 - **Animated chevrons saying *"Scroll to explore"*.** Already an AI tell in [distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells); restated for emphasis.
 - **AI-typewriter effect on every AI response.** Discussed above; it's an AI tell, not an enhancement.
 - **Gradient-on-everything.** Brand gradient on the hero, brand gradient on buttons, brand gradient on borders, brand gradient on text. Pick one place; let the rest be flat.
-- **Background-blur-everywhere as "depth".** Real depth comes from proper elevation tokens (see `elevation.md`). Background blur is a *finishing* tool, not a foundational one.
+- **Background-blur-everywhere as "depth".** Real depth comes from proper elevation tokens ([`layout.md`](layout.md#elevation-and-corner-radius)). Background blur is a *finishing* tool, not a foundational one.
 
 ## See also
 

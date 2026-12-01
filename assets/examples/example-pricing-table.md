@@ -8,7 +8,7 @@ This example shows the agent designing a three-tier pricing table with the highl
 
 ---
 
-> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+> Snippets that continue earlier work rebind ids and coordinates at their top (`home="ID_OF_HOME"`, `pos={ x: 0, y: 0 }`); replace each placeholder with the real value ([why](../../SKILL.md#writing-execute-code)).
 
 ## Step 1: Read context
 
@@ -60,7 +60,7 @@ Plain card, no highlight. Use `Card_Pricing` with default treatment.
 
 ```js
 row="ID_OF_ROW"
-free=Insert(row, { type: "ref", ref: "Card_Pricing", name: "Tier_Free", descendants: { Tier: { content: "Free" }, Price: { content: "$0" }, Period: { content: "forever" }, Description: { content: "For trying things out." }, CtaLabel: { content: "Start free" } } })
+free=Insert(row, { type: "ref", ref: "Card_Pricing", name: "Tier_Free", descendants: { Tier: { content: "Free" }, Price: { content: "$0" }, Period: { content: "forever" }, Description: { content: "For trying things out." }, CtaLabel: { content: "Start free" } }, metadata: { type: "interactive", testId: "pricing-free-cta", analytics: { event: "pricing.cta_click", props: { tier: "free" } } } })
 freeFeatures=Replace(free + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
 for (const f of ["Up to 3 projects", "Unlimited members", "Community support", "1 GB storage"]) Insert(freeFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
 TakeScreenshot([free])
@@ -73,7 +73,7 @@ Per `references/layout-patterns.md` § Pricing tables: the highlighted tier carr
 ```js
 row="ID_OF_ROW"
 cardHL="ID_OF_CARD_PRICING_HIGHLIGHTED"
-pro=Insert(row, { type: "ref", ref: cardHL, name: "Tier_Pro" })
+pro=Insert(row, { type: "ref", ref: cardHL, name: "Tier_Pro", metadata: { type: "interactive", testId: "pricing-pro-cta", analytics: { event: "pricing.cta_click", props: { tier: "pro" } } } })
 proFeatures=Replace(pro + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
 for (const f of ["Everything in Free", "Unlimited projects", "Priority support", "100 GB storage", "Custom roles & permissions", "Audit log"]) Insert(proFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
 TakeScreenshot([pro])
@@ -83,11 +83,19 @@ The Pro instance needs `Card_Pricing_Highlighted` to exist first (`cardHL` above
 
 ```js
 pageId="page"
-pos={ x: 0, y: 0 }
-cardHL=Insert(pageId, { type: "frame", name: "Card_Pricing_Highlighted", reusable: true, x: pos.x, y: pos.y - 700, layout: "vertical", gap: 16, padding: 32, width: 360, cornerRadius: 12, fill: "$surface", stroke: "$accent", strokeWidth: 2, effect: [{ type: "shadow", shadowType: "outer", offset: { x: 0, y: 1 }, blur: 2, color: "#0000000A" }, { type: "shadow", shadowType: "outer", offset: { x: 0, y: 8 }, blur: 24, color: "#00000014" }], placeholder: true, context: "Highlighted pricing card. Coloured border ($accent, 2px). Layered shadow (ambient + direct, two layers minimum per references/layout.md § Elevation and corner radius). 'Most popular' badge at the top of the card. Hover lift is a handoff note (no motion in the file). Status: ready." })
+pos=FindEmptySpace(pageId, { width: 360, height: 900, padding: 80 })
+cardHL=Insert(pos.parentId, { type: "frame", name: "Card_Pricing_Highlighted", reusable: true, x: pos.x, y: pos.y, layout: "vertical", gap: 16, padding: 32, width: 360, cornerRadius: 12, fill: "$surface", stroke: "$accent", strokeWidth: 2, effect: [{ type: "shadow", shadowType: "outer", offset: { x: 0, y: 1 }, blur: 2, color: "#0000000A" }, { type: "shadow", shadowType: "outer", offset: { x: 0, y: 8 }, blur: 24, color: "#00000014" }], placeholder: true, context: "Highlighted pricing card. Coloured border ($accent, 2px). Layered shadow (ambient + direct, two layers minimum per references/layout.md § Elevation and corner radius). 'Most popular' badge at the top of the card. Hover lift is a handoff note (no motion in the file). Status: ready." })
 badge=Insert(cardHL, { type: "frame", name: "PopularBadge", layout: "horizontal", padding: [4, 12], cornerRadius: 999, fill: "$accent" })
 Insert(badge, { type: "text", name: "BadgeLabel", content: "Most popular", fontSize: 12, fontWeight: "500", fill: "$bg" })
 Insert(cardHL, { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container", slot: [] })
+Get(cardHL, (n, c) => c.problems && Print(n.name, c.problems))
+TakeScreenshot([cardHL])
+```
+
+With no problems printed and the screenshot showing the border and badge, the component is done; clear its marker before the Pro call uses it:
+
+```js
+cardHL="ID_OF_CARD_PRICING_HIGHLIGHTED"
 Update(cardHL, { placeholder: false })
 ```
 
@@ -100,10 +108,9 @@ Plain card, similar to Free but with more features.
 ```js
 screen="ID_OF_SCREEN"
 row="ID_OF_ROW"
-team=Insert(row, { type: "ref", ref: "Card_Pricing", name: "Tier_Team", descendants: { Tier: { content: "Team" }, Price: { content: "$24" }, Period: { content: "per user / month" }, Description: { content: "For teams that need scale." }, CtaLabel: { content: "Contact sales" } } })
+team=Insert(row, { type: "ref", ref: "Card_Pricing", name: "Tier_Team", descendants: { Tier: { content: "Team" }, Price: { content: "$24" }, Period: { content: "per user / month" }, Description: { content: "For teams that need scale." }, CtaLabel: { content: "Contact sales" } }, metadata: { type: "interactive", testId: "pricing-team-cta", analytics: { event: "pricing.cta_click", props: { tier: "team" } } } })
 teamFeatures=Replace(team + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
 for (const f of ["Everything in Pro", "SSO + SCIM", "SLA 99.9%", "Dedicated CSM", "Custom contract", "1 TB storage"]) Insert(teamFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
-Update(screen, { placeholder: false })
 TakeScreenshot([screen])
 ```
 
@@ -133,7 +140,7 @@ Per `references/data-viz.md` § Pairing colour with shape: don't rely on colour 
 
 Many SaaS pricing pages include a billing-period toggle. If the project ships one:
 
-- Toggle above the three cards: 'Monthly | Yearly (Save 20%)'.
+- Toggle above the three cards: 'Monthly | Yearly (Save 20%)', created with `metadata` such as `{ type: "interactive", testId: "pricing-billing-period", aria: { role: "radiogroup" } }`.
 - Active state: filled background using `$accent`.
 - Yearly prices show with monthly equivalent and the savings.
 - Toggle state in URL (`?billing=yearly`) per `references/flows.md` § Deep links & shareable URLs.
@@ -144,16 +151,26 @@ The three cards stack vertically on mobile (≤ 768px). The highlighted Pro card
 
 The badge stays in place; the layered shadow renders the same.
 
-## Step 11: Verify with one screenshot
+## Step 11: Verify in both modes
+
+The pricing frame gets one screenshot per `mode` value. First the problem read and `dark`:
 
 ```js
 screen="ID_OF_SCREEN"
-TakeScreenshot([screen])
+Get(screen, (n, c) => c.problems && Print(n.name, c.problems), { resolveInstances: true })
 Update(screen, { theme: { mode: "dark" } })
 TakeScreenshot([screen])
 ```
 
-Confirm:
+With no problems printed and the dark screenshot clean, restore `light`, the default, screenshot it, and clear the marker, since the frame's checks are done:
+
+```js
+screen="ID_OF_SCREEN"
+Update(screen, { theme: { mode: "light" }, placeholder: false })
+TakeScreenshot([screen])
+```
+
+Confirm, in both modes:
 - Pro tier has both the coloured border and the badge (the chosen pair).
 - Layered shadow visible (two layers; the depth reads as cared-for).
 - Two-role colour: only `$surface` and `$accent` used; no third hue competing.

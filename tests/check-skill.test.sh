@@ -246,6 +246,35 @@ EOF
 run_checker
 expect_fail "layoutIncludeStroke is reported (not in the published schema 2.26)" 'uses property "layoutIncludeStroke" which the pen schema does not define'
 
+# Schema enums: justifyContent and alignItems take only the values pen-schema.md lists.
+new_case layout-enum-hyphen
+write_doc doc.md <<'EOF'
+```js
+Insert("ID", { type: "frame", name: "Header", layout: "horizontal", justifyContent: "space-between", alignItems: "stretch" });
+```
+EOF
+run_checker
+expect_fail "a justifyContent value outside the schema enum is reported" 'justifyContent "space-between" which the pen schema does not allow'
+expect_fail "an alignItems value outside the schema enum is reported" 'alignItems "stretch" which the pen schema does not allow'
+
+new_case layout-enum-valid
+write_doc doc.md <<'EOF'
+```js
+Insert("ID", { type: "frame", name: "Header", layout: "horizontal", justifyContent: "space_between", alignItems: "center" });
+```
+EOF
+run_checker
+expect_ok "justifyContent and alignItems values from the schema enums are accepted"
+
+new_case enum-not-a-string
+write_doc doc.md <<'EOF'
+```js
+Insert("ID", { type: "frame", name: "Row", alignItems: true });
+```
+EOF
+run_checker
+expect_fail "a justifyContent or alignItems value that is not a string is reported" 'sets alignItems "true" which the pen schema does not allow'
+
 # Desktop 2.0.0: FindEmptySpace(nodeId, input); the one-argument form is the older API.
 new_case find-empty-space-without-node
 write_doc doc.md <<'EOF'

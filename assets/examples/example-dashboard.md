@@ -8,7 +8,7 @@ This example shows the agent discovering the runtime and reading project context
 
 ---
 
-> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+> Snippets that continue earlier work rebind ids and coordinates at their top (`home="ID_OF_HOME"`, `pos={ x: 0, y: 0 }`); replace each placeholder with the real value ([why](../../SKILL.md#writing-execute-code)).
 
 ## Step 1: Read context
 
@@ -42,19 +42,13 @@ Layout shortcut for dashboards (per `references/data-viz.md` § Dashboard tile s
 
 ## Step 3: Find canvas space and create the outer frame
 
+`FindEmptySpace` searches the page you pass and returns a position and the `parentId` to insert into. The call that inserts the frame runs it with the frame's size and uses that result at once, so nothing can fill the spot in between.
+
 ```js
 pageId="page"
 pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })
-Print(pos)
-```
-
-`FindEmptySpace` searches the page you pass and returns a position. Note the numbers; later calls rebind them (`pos={ x: ..., y: ... }`). Use it for the new top-level frame.
-
-```js
-pageId="page"
-pos={ x: 0, y: 0 }
-dash=Insert(pageId, { type: "frame", name: "Dashboard", x: pos.x, y: pos.y, width: 1440, height: 900, layout: "horizontal", fill: "$bg", clip: true, placeholder: true, context: "Main dashboard route. Sidebar nav (left, 240px) + main content (right). KPI row at top, chart tile mid-page, recent-activity table at the bottom." })
-sidebar=Insert(dash, { type: "ref", ref: "Sidebar", name: "Sidebar", height: "fill_container" })
+dash=Insert(pos.parentId, { type: "frame", name: "Dashboard", x: pos.x, y: pos.y, width: 1440, height: 900, layout: "horizontal", fill: "$bg", clip: true, placeholder: true, context: "Main dashboard route. Sidebar nav (left, 240px) + main content (right). KPI row at top, chart tile mid-page, recent-activity table at the bottom." })
+sidebar=Insert(dash, { type: "ref", ref: "Sidebar", name: "Sidebar", height: "fill_container", metadata: { type: "interactive", testId: "app-sidebar", aria: { role: "navigation", label: "Main" } } })
 main=Insert(dash, { type: "frame", name: "Main", layout: "vertical", padding: 32, gap: 24, width: "fill_container", height: "fill_container" })
 TakeScreenshot([dash])
 ```
@@ -109,7 +103,7 @@ Use a `TableTile` component. Sortable headers, virtualised rows for long lists p
 
 ```js
 main="ID_OF_MAIN"
-table=Insert(main, { type: "ref", ref: "TableTile", name: "ActivityTable", width: "fill_container", context: "Recent activity, last 50 events. Columns: User, Action, Resource, Time. Sort by Time descending by default. Virtualised after 50 rows. Empty state when no activity." })
+table=Insert(main, { type: "ref", ref: "TableTile", name: "ActivityTable", width: "fill_container", context: "Recent activity, last 50 events. Columns: User, Action, Resource, Time. Sort by Time descending by default. Virtualised after 50 rows. Empty state when no activity.", metadata: { type: "interactive", testId: "activity-table", aria: { role: "grid" }, analytics: { event: "dashboard.activity_sort" } } })
 TakeScreenshot([table])
 ```
 
@@ -121,20 +115,29 @@ Per `references/states.md` § Component states matrix and § Loading taxonomy:
 - KPI card skeleton (placeholder values + sparkline skeleton).
 - Chart tile skeleton (axis hints + placeholder line).
 - Activity table skeleton (5 rows of placeholder cells).
-- Empty state per tile (per `assets/design-system/empty-states.md`).
+- Empty state per tile (per `references/states.md` § Empty state taxonomy).
 - Error state per tile (inline retry; rest of the dashboard renders normally per `references/states.md` § Partial-failure).
 
-## Step 8: Verify with one screenshot
+## Step 8: Verify in both modes
+
+The dashboard gets one screenshot per `mode` value. First the problem read and `dark`:
 
 ```js
 dash="ID_OF_DASH"
-Update(dash, { placeholder: false })
-TakeScreenshot([dash])
+Get(dash, (n, c) => c.problems && Print(n.name, c.problems), { resolveInstances: true })
 Update(dash, { theme: { mode: "dark" } })
 TakeScreenshot([dash])
 ```
 
-Confirm:
+With no problems printed and the dark screenshot clean, restore `light`, the default, screenshot it, and clear the marker, since the frame's checks are done:
+
+```js
+dash="ID_OF_DASH"
+Update(dash, { theme: { mode: "light" }, placeholder: false })
+TakeScreenshot([dash])
+```
+
+Confirm, in both modes:
 - KPI numbers tabular-aligned.
 - Chart axis labels readable.
 - Delta colour pairs with arrow shape.

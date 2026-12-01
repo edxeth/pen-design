@@ -8,7 +8,7 @@ The brief carries a constraint inside the request: avoid the SaaS defaults. The 
 
 ---
 
-> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+> Snippets that continue earlier work rebind ids and coordinates at their top (`home="ID_OF_HOME"`, `pos={ x: 0, y: 0 }`); replace each placeholder with the real value ([why](../../SKILL.md#writing-execute-code)).
 
 ## Step 1: read context
 
@@ -38,7 +38,7 @@ Per `references/file-architecture.md` § Section frames as canvas regions, each 
 - `Marketing_CTA_Closing`
 - `Marketing_Footer`
 
-Six frames stacked vertically at the canvas origin. Each snippet calls `FindEmptySpace` with the previous section as its first argument and `direction: "bottom"`, and inserts into the `parentId` it returns (the page), so every section lands below its predecessor with a 120-pixel gutter.
+Six frames stacked vertically. The hero searches the page for room; each later snippet calls `FindEmptySpace` with the previous section as its first argument and `direction: "bottom"`, and inserts into the `parentId` it returns (the page), so every section lands below its predecessor with a 120-pixel gutter. Each section keeps `placeholder: true` until its own problem read and screenshot are clean; the next section's call clears it first, so no section waits for the rest of the page.
 
 ## Step 4: build the hero (asymmetric)
 
@@ -53,10 +53,10 @@ Insert(heroCopy, { type: "text", name: "Eyebrow", fontFamily: "$fontMono", fontS
 Insert(heroCopy, { type: "text", name: "Title", fontFamily: "$fontDisplay", fontSize: 64, fontWeight: "$fontWeightBold", letterSpacing: -0.02, content: "Cut your build time by 40%.", fill: "$textPrimary" })
 Insert(heroCopy, { type: "text", name: "Sub", fontSize: 18, content: "We cache every step, parallelise across machines, and never rebuild what hasn't changed.", textGrowth: "fixed-width", width: "fill_container", fill: "$textSecondary" })
 heroActions=Insert(heroCopy, { type: "frame", name: "HeroActions", layout: "horizontal", alignItems: "center", gap: 16 })
-startyourfreetrial=Insert(heroActions, { type: "ref", ref: "Button_Primary", descendants: { label: { content: "Start your free trial" } }, name: "Start your free trial" })
-seehowitworks=Insert(heroActions, { type: "ref", ref: "Link_Text", descendants: { label: { content: "See how it works" } }, name: "See how it works" })
+startyourfreetrial=Insert(heroActions, { type: "ref", ref: "Button_Primary", descendants: { label: { content: "Start your free trial" } }, name: "Start your free trial", metadata: { type: "interactive", testId: "hero-start-trial", analytics: { event: "marketing.cta_click", props: { location: "hero" } } } })
+seehowitworks=Insert(heroActions, { type: "ref", ref: "Link_Text", descendants: { label: { content: "See how it works" } }, name: "See how it works", metadata: { type: "interactive", testId: "hero-how-it-works", analytics: { event: "marketing.how_it_works" } } })
 heroIllustration=Insert(marketingHero, { type: "frame", name: "HeroIllustration", width: 560, height: 480, fill: "$surfaceElevated", cornerRadius: 16 })
-Update(marketingHero, { placeholder: false })
+Get(marketingHero, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([marketingHero])
 ```
 
@@ -73,7 +73,8 @@ Pick **Bento** for visual impact. The headline feature gets the largest tile; su
 
 ```js
 marketingHero="ID_OF_MARKETING_HERO"
-pos=FindEmptySpace(marketingHero, { width: 1440, height: 800, direction: "bottom", padding: 120 })
+Update(marketingHero, { placeholder: false })
+pos=FindEmptySpace(marketingHero, { width: 1440, height: 1100, direction: "bottom", padding: 120 })
 marketingFeatures=Insert(pos.parentId, { type: "frame", name: "Marketing_Features", layout: "vertical", gap: 48, width: 1440, padding: [120, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
 Insert(marketingFeatures, { type: "text", name: "SectionTitle", fontSize: 48, fontWeight: "$fontWeightBold", content: "Everything your CI lacks.", fill: "$textPrimary" })
 bentoGrid=Insert(marketingFeatures, { type: "frame", name: "BentoGrid", layout: "vertical", gap: 24, width: 1200 })
@@ -85,7 +86,7 @@ Insert(bentoSide, { type: "frame", name: "Tile_Parallel", width: 396, height: 19
 bentoBottom=Insert(bentoGrid, { type: "frame", name: "BentoBottom", layout: "horizontal", gap: 24 })
 Insert(bentoBottom, { type: "frame", name: "Tile_Insights", width: 588, height: 240, padding: 32, fill: "$surface", cornerRadius: 20, stroke: "$border", strokeWidth: 1 })
 Insert(bentoBottom, { type: "frame", name: "Tile_Selfhost", width: 588, height: 240, padding: 32, fill: "$surface", cornerRadius: 20, stroke: "$border", strokeWidth: 1 })
-Update(marketingFeatures, { placeholder: false })
+Get(marketingFeatures, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([marketingFeatures])
 ```
 
@@ -97,6 +98,7 @@ Three-tier (Free / Pro / Team) with **Pro** highlighted, per `references/layout-
 
 ```js
 marketingFeatures="ID_OF_MARKETING_FEATURES"
+Update(marketingFeatures, { placeholder: false })
 pos=FindEmptySpace(marketingFeatures, { width: 1440, height: 800, direction: "bottom", padding: 120 })
 marketingPricing=Insert(pos.parentId, { type: "frame", name: "Marketing_Pricing", layout: "vertical", alignItems: "center", gap: 48, width: 1440, padding: [120, 120], fill: "$surface", placeholder: true, clip: true, x: pos.x, y: pos.y })
 Insert(marketingPricing, { type: "text", name: "SectionTitle", fontSize: 48, fontWeight: "$fontWeightBold", content: "Pricing that scales with your team.", textGrowth: "fixed-width", width: "fill_container", fill: "$textPrimary" })
@@ -106,7 +108,7 @@ tierPro=Insert(pricingRow, { type: "frame", name: "Tier_Pro", width: 360, paddin
 popularBadge=Insert(tierPro, { type: "frame", name: "PopularBadge", layout: "horizontal", alignItems: "center", padding: [4, 12], fill: "$accent", cornerRadius: 999 })
 Insert(popularBadge, { type: "text", fontSize: 12, fontWeight: "$fontWeightMedium", name: "MostPopular", content: "Most popular", fill: "$bg" })
 tierTeam=Insert(pricingRow, { type: "frame", name: "Tier_Team", width: 360, padding: 32, fill: "$bg", cornerRadius: 16, stroke: "$border", strokeWidth: 1 })
-Update(marketingPricing, { placeholder: false })
+Get(marketingPricing, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([marketingPricing])
 ```
 
@@ -118,6 +120,7 @@ Don't auto-rotate. An auto-rotating carousel hides 80% of the content behind a t
 
 ```js
 marketingPricing="ID_OF_MARKETING_PRICING"
+Update(marketingPricing, { placeholder: false })
 pos=FindEmptySpace(marketingPricing, { width: 1440, height: 800, direction: "bottom", padding: 120 })
 marketingTestimonials=Insert(pos.parentId, { type: "frame", name: "Marketing_Testimonials", layout: "vertical", gap: 48, width: 1440, padding: [120, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
 Insert(marketingTestimonials, { type: "text", name: "SectionTitle", fontSize: 48, fontWeight: "$fontWeightBold", content: "Teams that ship faster with us.", textGrowth: "fixed-width", width: "fill_container", fill: "$textPrimary" })
@@ -126,7 +129,7 @@ for (const row of [[1, 2], [3, 4]]) {
   quoteRow=Insert(quoteGrid, { type: "frame", name: "QuoteRow", layout: "horizontal", gap: 24 })
   for (const i of row) Insert(quoteRow, { type: "frame", name: "Quote_" + i, width: 588, padding: 32, fill: "$surface", cornerRadius: 16, stroke: "$border", strokeWidth: 1 })
 }
-Update(marketingTestimonials, { placeholder: false })
+Get(marketingTestimonials, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([marketingTestimonials])
 ```
 
@@ -138,13 +141,14 @@ A second CTA at the bottom of the page restates the offer for users who scrolled
 
 ```js
 marketingTestimonials="ID_OF_MARKETING_TESTIMONIALS"
+Update(marketingTestimonials, { placeholder: false })
 pos=FindEmptySpace(marketingTestimonials, { width: 1440, height: 800, direction: "bottom", padding: 120 })
 marketingCTAClosing=Insert(pos.parentId, { type: "frame", name: "Marketing_CTA_Closing", layout: "vertical", alignItems: "center", gap: 24, width: 1440, padding: [120, 120], fill: "$surfaceElevated", placeholder: true, clip: true, x: pos.x, y: pos.y })
 Insert(marketingCTAClosing, { type: "text", fontSize: 56, fontWeight: "$fontWeightBold", name: "ReadyToShip", content: "Ready to ship faster?", fill: "$textPrimary" })
 closingActions=Insert(marketingCTAClosing, { type: "frame", name: "ClosingActions", layout: "horizontal", alignItems: "center", gap: 16 })
-tryForgefreefor14days=Insert(closingActions, { type: "ref", ref: "Button_Primary", descendants: { label: { content: "Try Forge free for 14 days" } }, name: "Try Forge free for 14 days" })
-contactsales=Insert(closingActions, { type: "ref", ref: "Link_Text", descendants: { label: { content: "Contact sales" } }, name: "Contact sales" })
-Update(marketingCTAClosing, { placeholder: false })
+tryForgefreefor14days=Insert(closingActions, { type: "ref", ref: "Button_Primary", descendants: { label: { content: "Try Forge free for 14 days" } }, name: "Try Forge free for 14 days", metadata: { type: "interactive", testId: "closing-start-trial", analytics: { event: "marketing.cta_click", props: { location: "closing" } } } })
+contactsales=Insert(closingActions, { type: "ref", ref: "Link_Text", descendants: { label: { content: "Contact sales" } }, name: "Contact sales", metadata: { type: "interactive", testId: "closing-contact-sales", analytics: { event: "marketing.contact_sales" } } })
+Get(marketingCTAClosing, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([marketingCTAClosing])
 ```
 
@@ -154,6 +158,7 @@ Per `references/layout-patterns.md` § Footer architectures, pick one shape and 
 
 ```js
 marketingCTAClosing="ID_OF_MARKETING_CTACLOSING"
+Update(marketingCTAClosing, { placeholder: false })
 pos=FindEmptySpace(marketingCTAClosing, { width: 1440, height: 800, direction: "bottom", padding: 120 })
 marketingFooter=Insert(pos.parentId, { type: "frame", name: "Marketing_Footer", layout: "vertical", gap: 48, width: 1440, padding: [80, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
 sitemap=Insert(marketingFooter, { type: "frame", name: "Sitemap", layout: "horizontal", justifyContent: "space_between", gap: 64 })
@@ -163,11 +168,16 @@ colResources=Insert(sitemap, { type: "frame", name: "Col_Resources", layout: "ve
 colLegal=Insert(sitemap, { type: "frame", name: "Col_Legal", layout: "vertical", gap: 12 })
 footerDivider=Insert(marketingFooter, { type: "rectangle", name: "FooterDivider", width: 1200, height: 1, fill: "$border" })
 Insert(marketingFooter, { type: "text", fontSize: 14, name: "2026ForgeLabs", content: "© 2026 Forge Labs. All rights reserved.", textGrowth: "fixed-width", width: "fill_container", fill: "$textMuted" })
-Update(marketingFooter, { placeholder: false })
+Get(marketingFooter, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([marketingFooter])
 ```
 
-Each column gets 4-6 links populated through children of `Col_Product`, `Col_Company`, etc. Skipped here for brevity; the pattern is one column heading text node plus link text nodes.
+Each column gets 4-6 links populated through children of `Col_Product`, `Col_Company`, etc. Skipped here for brevity; the pattern is one column heading text node plus link text nodes, each link created with `metadata` such as `{ type: "interactive", testId: "footer-link-changelog" }`. With a clean read and screenshot, the footer is done:
+
+```js
+marketingFooter="ID_OF_MARKETING_FOOTER"
+Update(marketingFooter, { placeholder: false })
+```
 
 ## Step 10: microcopy pass
 
@@ -183,19 +193,21 @@ The CTAs themselves get the same treatment per `references/microcopy.md` § Butt
 
 ## Step 11: verify
 
-One screenshot per section (six in total, since each section is its own top-level frame). Each section was already screenshotted when it was built; this final call checks them together.
+Each section is its own top-level frame, so each gets one screenshot per `mode` value. Each was already screenshotted in light when it was built; the final pass switches all six to `dark` and screenshots them, then restores `light`, the default, and screenshots them together.
 
 ```js
-marketingHero="ID_OF_MARKETING_HERO"
-marketingFeatures="ID_OF_MARKETING_FEATURES"
-marketingPricing="ID_OF_MARKETING_PRICING"
-marketingTestimonials="ID_OF_MARKETING_TESTIMONIALS"
-marketingCTAClosing="ID_OF_MARKETING_CTACLOSING"
-marketingFooter="ID_OF_MARKETING_FOOTER"
-TakeScreenshot([marketingHero, marketingFeatures, marketingPricing, marketingTestimonials, marketingCTAClosing, marketingFooter])
+const frames=["ID_OF_MARKETING_HERO", "ID_OF_MARKETING_FEATURES", "ID_OF_MARKETING_PRICING", "ID_OF_MARKETING_TESTIMONIALS", "ID_OF_MARKETING_CTACLOSING", "ID_OF_MARKETING_FOOTER"]
+for (const id of frames) Update(id, { theme: { mode: "dark" } })
+TakeScreenshot(frames)
 ```
 
-Confirm:
+```js
+const frames=["ID_OF_MARKETING_HERO", "ID_OF_MARKETING_FEATURES", "ID_OF_MARKETING_PRICING", "ID_OF_MARKETING_TESTIMONIALS", "ID_OF_MARKETING_CTACLOSING", "ID_OF_MARKETING_FOOTER"]
+for (const id of frames) Update(id, { theme: { mode: "light" } })
+TakeScreenshot(frames)
+```
+
+Confirm, in both modes:
 
 - Asymmetric hero reads as a deliberate composition. The illustration sits right; the copy column anchors left.
 - The features section is a bento grid. No three-card grid anywhere.
@@ -203,12 +215,13 @@ Confirm:
 - Testimonials are static, four tiles in a 2x2 grid, keyboard-accessible.
 - The footer is a 4-column sitemap with no newsletter form fighting it.
 - Every section headline is verb-led and specific.
+- In dark, the `$accent` eyebrow and the badge text (`$bg` on `$accent`) keep their contrast, and the alternating `$bg`/`$surface` section fills still separate.
 
 If anything's off, fix structurally and re-screenshot only the affected section.
 
 ## Final report to user
 
-> *"Done. Marketing page with six sibling sections: `Marketing_Hero`, an asymmetric hero (off-centre title, primary CTA + 'See how it works' link); `Marketing_Features`, a bento grid (one headline tile + four supporting tiles); `Marketing_Pricing`, three tiers (`Tier_Pro` highlighted with accent border + 'Most popular' badge); `Marketing_Testimonials`, a 2x2 static grid; `Marketing_CTA_Closing`, the closing CTA with restated offer; and `Marketing_Footer`, a 4-column sitemap footer. No three-card feature grid; no auto-rotating carousel. Microcopy is verb-led: 'Cut your build time by 40%' in the hero, 'Try Forge free for 14 days' in the closing CTA. All bound to your tokens.md variables."*
+> *"Done. Marketing page with six sibling sections: `Marketing_Hero`, an asymmetric hero (off-centre title, primary CTA + 'See how it works' link); `Marketing_Features`, a bento grid (one headline tile + four supporting tiles); `Marketing_Pricing`, three tiers (`Tier_Pro` highlighted with accent border + 'Most popular' badge); `Marketing_Testimonials`, a 2x2 static grid; `Marketing_CTA_Closing`, the closing CTA with restated offer; and `Marketing_Footer`, a 4-column sitemap footer. No three-card feature grid; no auto-rotating carousel. Microcopy is verb-led: 'Cut your build time by 40%' in the hero, 'Try Forge free for 14 days' in the closing CTA. All bound to your tokens.md variables, and each section checked in light and dark."*
 
 ## What this example demonstrates
 

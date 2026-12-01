@@ -8,7 +8,7 @@ This example shows the agent designing a multi-step onboarding flow with progres
 
 ---
 
-> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+> Snippets that continue earlier work rebind ids and coordinates at their top (`home="ID_OF_HOME"`, `pos={ x: 0, y: 0 }`); replace each placeholder with the real value ([why](../../SKILL.md#writing-execute-code)).
 
 ## Step 1: Read context
 
@@ -46,35 +46,31 @@ Sibling top-level frames per step + state.
 
 ## Step 3: Find canvas space and create the wizard wrapper
 
-```js
-pageId="page"
-pos=FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })
-Print(pos)
-```
-
-Build the wizard shell once as a helper in the snippet: progress indicator, content frame, and footer (Back / Continue / Skip). Each onboarding step calls it and receives the step's frame and content frame, so the three steps stay structurally identical. If the library ships a wizard component, instantiate that instead. Note the returned ids (`step1Content`, and so on) from the response; later calls rebind them as literals to insert into them.
+Build the wizard shell once as a helper in the snippet: progress indicator, content frame, and footer (Back / Continue / Skip). Each onboarding step calls it. The helper places each frame with `FindEmptySpace` in the call that inserts it: the first step searches the page, each later step is anchored on the step before it with `direction: "right"`, and the frame goes into the returned `parentId`. It returns the step's frame and content frame, so the three steps stay structurally identical. If the library ships a wizard component, instantiate that instead. Note the returned ids (`step1Content`, and so on) from the response; later calls rebind them as literals to insert into them.
 
 ```js
 pageId="page"
-pos={ x: 0, y: 0 }
-const shell = (name, step, ctx, x) => {
-  const frame=Insert(pageId, { type: "frame", name, x, y: pos.y, width: 1440, height: 900, layout: "vertical", alignItems: "center", justifyContent: "center", gap: 32, padding: 64, fill: "$bg", clip: true, placeholder: true, context: ctx })
+let previous = null
+const shell = (name, step, ctx) => {
+  const pos = previous ? FindEmptySpace(previous, { width: 1440, height: 900, direction: "right", padding: 80 }) : FindEmptySpace(pageId, { width: 1440, height: 900, padding: 80 })
+  const frame=Insert(pos.parentId, { type: "frame", name, x: pos.x, y: pos.y, width: 1440, height: 900, layout: "vertical", alignItems: "center", justifyContent: "center", gap: 32, padding: 64, fill: "$bg", clip: true, placeholder: true, context: ctx })
   const stepper=Insert(frame, { type: "frame", name: "Stepper", layout: "horizontal", gap: 8, alignItems: "center" })
   for (const i of [1, 2, 3]) Insert(stepper, { type: "ellipse", name: "Step" + i + "Dot", width: 10, height: 10, fill: i <= step ? "$accent" : "$border" })
   const content=Insert(frame, { type: "frame", name: "Content", layout: "vertical", gap: 24, width: 560 })
   const footer=Insert(frame, { type: "frame", name: "Footer", layout: "horizontal", gap: 16, alignItems: "center", justifyContent: "space_between", width: 560 })
-  Insert(footer, { type: "ref", ref: "ButtonGhost", name: "Back", enabled: step > 1, descendants: { label: { content: "Back" } } })
-  Insert(footer, { type: "ref", ref: "LinkText", name: "Skip", descendants: { label: { content: "Skip" } } })
-  Insert(footer, { type: "ref", ref: "ButtonPrimary", name: "Continue", descendants: { label: { content: "Continue" } } })
+  Insert(footer, { type: "ref", ref: "ButtonGhost", name: "Back", enabled: step > 1, descendants: { label: { content: "Back" } }, metadata: { type: "interactive", testId: "onboarding-step" + step + "-back" } })
+  Insert(footer, { type: "ref", ref: "LinkText", name: "Skip", descendants: { label: { content: "Skip" } }, metadata: { type: "interactive", testId: "onboarding-step" + step + "-skip", analytics: { event: "onboarding.skip", props: { step } } } })
+  Insert(footer, { type: "ref", ref: "ButtonPrimary", name: "Continue", descendants: { label: { content: "Continue" } }, metadata: { type: "interactive", testId: "onboarding-step" + step + "-continue", analytics: { event: "onboarding.step_complete", props: { step } } } })
+  previous = frame
   return { frame, content }
 }
-s1=shell("Onboarding_01_WorkspaceName", 1, "Onboarding step 1 of 3. Workspace name input. Skippable. Progress indicator: stepper, 1/3 active. Footer: Back disabled (first step), Continue primary, Skip text-link.", pos.x)
+s1=shell("Onboarding_01_WorkspaceName", 1, "Onboarding step 1 of 3. Workspace name input. Skippable. Progress indicator: stepper, 1/3 active. Footer: Back disabled (first step), Continue primary, Skip text-link.")
 step1Frame=s1.frame
 step1Content=s1.content
-s2=shell("Onboarding_02_Role", 2, "Onboarding step 2 of 3. Role choice. Skippable. Stepper 2/3 active. Footer: Back, Continue primary, Skip text-link.", pos.x + 1520)
+s2=shell("Onboarding_02_Role", 2, "Onboarding step 2 of 3. Role choice. Skippable. Stepper 2/3 active. Footer: Back, Continue primary, Skip text-link.")
 step2Frame=s2.frame
 step2Content=s2.content
-s3=shell("Onboarding_03_SampleData", 3, "Onboarding step 3 of 3. Sample data or blank workspace. Skippable. Stepper 3/3 active.", pos.x + 3040)
+s3=shell("Onboarding_03_SampleData", 3, "Onboarding step 3 of 3. Sample data or blank workspace. Skippable. Stepper 3/3 active.")
 step3Frame=s3.frame
 step3Content=s3.content
 TakeScreenshot([step1Frame])
@@ -100,12 +96,14 @@ step1Content="ID_OF_STEP1_CONTENT"
 step1Form=Insert(step1Content, { type: "frame", name: "Step1_Form", layout: "vertical", gap: 16, width: "fill_container" })
 Insert(step1Form, { type: "text", name: "StepTitle", content: "What's your workspace called?", fontFamily: "$fontDisplay", fontWeight: "700", fontSize: 32, fill: "$textPrimary" })
 Insert(step1Form, { type: "text", name: "StepSubtitle", content: "This is the name your team will see.", textGrowth: "fixed-width", width: "fill_container", fill: "$textSecondary" })
-workspaceName=Insert(step1Form, { type: "ref", ref: "Field", name: "WorkspaceNameField", descendants: { label: { content: "Workspace name" }, helper: { content: "You can change this later in settings." } }, context: "Auto-focused on screen entry. Autosaves on blur to local storage. Required to continue unless skipped." })
-Update(step1Frame, { placeholder: false })
+workspaceName=Insert(step1Form, { type: "ref", ref: "Field", name: "WorkspaceNameField", descendants: { label: { content: "Workspace name" }, helper: { content: "You can change this later in settings." } }, context: "Auto-focused on screen entry. Autosaves on blur to local storage. Required to continue unless skipped.", metadata: { type: "interactive", testId: "onboarding-workspace-name", validation: { required: true, pattern: "^.{1,50}$", errorCopy: { required: "Name your workspace, or skip this step.", format: "Use 50 characters or fewer." } } } })
+Get(step1Frame, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([step1Frame])
 ```
 
-Validation per `assets/design-system/forms.md` § Validation timing: on-blur for sync constraints (length ≥ 1, max 50 chars). On Continue: validate, focus first error if any, advance if clean.
+Validation per `references/forms.md` § Validation timing: on-blur for sync constraints (length ≥ 1, max 50 chars). On Continue: validate, focus first error if any, advance if clean.
+
+Each step frame keeps `placeholder: true` until its own problem read and screenshot are clean; the next step's call clears it first, so no frame waits for the others.
 
 ## Step 6: Build step 2 (role)
 
@@ -114,13 +112,15 @@ Choose from a list of roles (Admin, Editor, Viewer, etc.). Use radio buttons or 
 For ≤ 4 roles, use tile grid (each role as a card with icon + label + description). For 5+, use a list.
 
 ```js
+step1Frame="ID_OF_STEP1_FRAME"
 step2Frame="ID_OF_STEP2_FRAME"
 step2Content="ID_OF_STEP2_CONTENT"
+Update(step1Frame, { placeholder: false })
 step2RoleGrid=Insert(step2Content, { type: "frame", name: "Step2_RoleGrid", layout: "horizontal", gap: 16, width: "fill_container" })
 for (const [icon, label, description] of [["shield-check", "Admin", "Full access to settings, members, billing."], ["pencil", "Editor", "Create and edit content."], ["eye", "Viewer", "Read-only access."]]) {
-  Insert(step2RoleGrid, { type: "ref", ref: "RoleTile", name: "Role_" + label, width: "fill_container", descendants: { icon: { icon }, label: { content: label }, description: { content: description } }, context: "Single select. Selected state uses $accent border and $accentMuted background." })
+  Insert(step2RoleGrid, { type: "ref", ref: "RoleTile", name: "Role_" + label, width: "fill_container", descendants: { icon: { icon }, label: { content: label }, description: { content: description } }, context: "Single select. Selected state uses $accent border and $accentMuted background.", metadata: { type: "interactive", testId: "onboarding-role-" + label.toLowerCase(), aria: { role: "radio" }, analytics: { event: "onboarding.role_select", props: { role: label } } } })
 }
-Update(step2Frame, { placeholder: false })
+Get(step2Frame, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([step2Frame])
 ```
 
@@ -131,20 +131,22 @@ Selection state on `RoleTile`: `$accent` border + `$accentMuted` background.
 Two-option choice: 'Start with sample data' or 'Start blank'.
 
 ```js
+step2Frame="ID_OF_STEP2_FRAME"
 step3Frame="ID_OF_STEP3_FRAME"
 step3Content="ID_OF_STEP3_CONTENT"
+Update(step2Frame, { placeholder: false })
 step3Choice=Insert(step3Content, { type: "frame", name: "Step3_SampleDataChoice", layout: "horizontal", gap: 16, width: "fill_container" })
-Insert(step3Choice, { type: "ref", ref: "OptionCard", name: "Option_SampleData", width: "fill_container", descendants: { icon: { icon: "sparkles" }, label: { content: "Start with sample data" }, description: { content: "Pre-populated workspace with realistic example projects. Replace anytime." }, badge: { content: "Recommended for first-time users" } } })
-Insert(step3Choice, { type: "ref", ref: "OptionCard", name: "Option_Blank", width: "fill_container", descendants: { icon: { icon: "layout-grid" }, label: { content: "Start blank" }, description: { content: "Empty workspace. Create your first project right away." } } })
-Update(step3Frame, { placeholder: false })
+Insert(step3Choice, { type: "ref", ref: "OptionCard", name: "Option_SampleData", width: "fill_container", descendants: { icon: { icon: "sparkles" }, label: { content: "Start with sample data" }, description: { content: "Pre-populated workspace with realistic example projects. Replace anytime." }, badge: { content: "Recommended for first-time users" } }, metadata: { type: "interactive", testId: "onboarding-option-sample", aria: { role: "radio" }, analytics: { event: "onboarding.data_choice", props: { choice: "sample" } } } })
+Insert(step3Choice, { type: "ref", ref: "OptionCard", name: "Option_Blank", width: "fill_container", descendants: { icon: { icon: "layout-grid" }, label: { content: "Start blank" }, description: { content: "Empty workspace. Create your first project right away." } }, metadata: { type: "interactive", testId: "onboarding-option-blank", aria: { role: "radio" }, analytics: { event: "onboarding.data_choice", props: { choice: "blank" } } } })
+Get(step3Frame, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([step3Frame])
 ```
 
-Per `assets/design-system/onboarding.md` § With sample data vs blank slate: most products benefit from offering both. Sample data leans toward Recommended for first-time users.
+Per `references/onboard.md` § Sample data and seeded content: most products benefit from offering both. Sample data leans toward Recommended for first-time users.
 
 ## Step 8: Skip and back affordances
 
-Per `assets/design-system/onboarding.md` § Skip and exit affordances:
+Per the project's `design-system/onboarding.md`, when it has one (otherwise `references/flows.md`):
 
 - **Back**: disabled on step 1; enabled from step 2 onwards. Clicking Back returns to the previous step with values preserved.
 - **Skip**: text link 'Skip' bottom-right of the footer. Available on every step except where skipping breaks the flow (e.g. workspace name might be required).
@@ -152,7 +154,7 @@ Per `assets/design-system/onboarding.md` § Skip and exit affordances:
 
 ## Step 9: Persist progress
 
-Per `assets/design-system/onboarding.md` § Save-progress on exit: silently persist progress; resume on next launch. Don't ask 'Save your progress?' on exit.
+Per the project's `design-system/onboarding.md`, when it has one: silently persist progress; resume on next launch. Don't ask 'Save your progress?' on exit.
 
 The design's `context` documents the persistence: *'Workspace name auto-saves on blur to local storage. Progress restored if user closes and reopens.'*
 
@@ -162,14 +164,23 @@ If the project ships a welcome screen before step 1: full-screen takeover or cen
 
 ```js
 step1Frame="ID_OF_STEP1_FRAME"
+step3Frame="ID_OF_STEP3_FRAME"
+Update(step3Frame, { placeholder: false })
 pos=FindEmptySpace(step1Frame, { width: 1440, height: 900, direction: "left", padding: 80 })
 welcome=Insert(pos.parentId, { type: "frame", name: "Onboarding_Welcome", x: pos.x, y: pos.y, width: 1440, height: 900, layout: "vertical", alignItems: "center", justifyContent: "center", gap: 24, padding: 64, fill: "$bg", clip: true, placeholder: true, context: "Welcome screen. Brand voice. Single primary action 'Get started'. Optional 'I'll do this later' text link routes to empty state of the primary surface." })
 Insert(welcome, { type: "text", name: "WelcomeTitle", content: "Welcome to Forge", fontFamily: "$fontDisplay", fontWeight: "700", fontSize: 40, fill: "$textPrimary" })
 Insert(welcome, { type: "text", name: "WelcomeSubtitle", content: "Three quick steps to set up your workspace.", fill: "$textSecondary" })
-Insert(welcome, { type: "ref", ref: "ButtonPrimary", name: "GetStarted", descendants: { label: { content: "Get started" } } })
-Insert(welcome, { type: "ref", ref: "LinkText", name: "DoThisLater", descendants: { label: { content: "I'll do this later" } } })
-Update(welcome, { placeholder: false })
+Insert(welcome, { type: "ref", ref: "ButtonPrimary", name: "GetStarted", descendants: { label: { content: "Get started" } }, metadata: { type: "interactive", testId: "onboarding-get-started", analytics: { event: "onboarding.start" } } })
+Insert(welcome, { type: "ref", ref: "LinkText", name: "DoThisLater", descendants: { label: { content: "I'll do this later" } }, metadata: { type: "interactive", testId: "onboarding-later", analytics: { event: "onboarding.defer" } } })
+Get(welcome, (n, c) => c.problems && Print(n.name, c.problems))
 TakeScreenshot([welcome])
+```
+
+The call first clears step 3's marker, whose checks passed. With a clean read and screenshot here, Welcome is done too:
+
+```js
+welcome="ID_OF_WELCOME"
+Update(welcome, { placeholder: false })
 ```
 
 ## Step 11: States to design
@@ -186,29 +197,39 @@ Per `references/states.md` § Onboarding states:
 
 ## Step 12: Verify with screenshots
 
+Every delivered frame gets one screenshot per `mode` value: switch all four to `dark` and screenshot them, then restore `light`, the default, and screenshot them again.
+
 ```js
-step1Frame="ID_OF_STEP1_FRAME"
-step2Frame="ID_OF_STEP2_FRAME"
-step3Frame="ID_OF_STEP3_FRAME"
-TakeScreenshot([step1Frame, step2Frame, step3Frame])
+const frames=["ID_OF_WELCOME", "ID_OF_STEP1_FRAME", "ID_OF_STEP2_FRAME", "ID_OF_STEP3_FRAME"]
+for (const id of frames) Update(id, { theme: { mode: "dark" } })
+TakeScreenshot(frames)
 ```
 
-Confirm:
+```js
+const frames=["ID_OF_WELCOME", "ID_OF_STEP1_FRAME", "ID_OF_STEP2_FRAME", "ID_OF_STEP3_FRAME"]
+for (const id of frames) Update(id, { theme: { mode: "light" } })
+TakeScreenshot(frames)
+```
+
+Confirm, in both modes:
 - Stepper shows current / completed / upcoming distinctly.
 - Each step's primary input is auto-focused.
 - Continue button is the only primary action per step.
 - Skip link visible but secondary.
 - Back disabled on step 1; enabled later.
 - Validation errors show inline; focus moves to first error on submit.
+- In dark, the upcoming `$border` dots still read against `$bg` (3:1 for UI parts), and the selected tile's `$accentMuted` fill keeps its label legible.
 
-Walk through the flow as a new user. Note any friction (per `assets/design-system/onboarding.md` § Verification checklist).
+A failure in either mode is fixed before the flow is reported done.
+
+Walk through the flow as a new user. Note any friction (per `references/onboard.md` § Verify against first-time-user eyes).
 
 ## See also
 
 - `references/flows.md` § Onboarding flows, § Multi-step forms / wizards.
 - `references/states.md` § Onboarding states.
 - `references/microcopy.md` § Empty state copy (also applies to onboarding prompts).
-- `assets/design-system/onboarding.md`: project's onboarding commitments.
-- `assets/design-system/forms.md`: validation timing, error display.
+- The project's `design-system/onboarding.md`: its onboarding commitments, when it has one.
+- `references/forms.md`: validation timing, error display.
 - `design-system/voice.md`: tone for welcome, encouragement, skip copy.
 - `assets/examples/example-form-flow.md`: multi-step signup with email verification (overlaps onboarding pattern).

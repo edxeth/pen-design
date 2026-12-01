@@ -148,8 +148,8 @@ Web and mobile use different mental models — designs that ignore the differenc
 **Web (browser router).**
 
 - Back button = navigate to previous URL. Forward = next URL. The browser keeps the stack.
-- A `pushState` adds to the stack; `replaceState` swaps the current entry. The choice matters for sharing — modals should use `replaceState` (they shouldn't show up in history); page navigations should use `pushState`.
-- Refresh restores the current URL's state; anything not encoded in the URL is lost. So: filters, selected tab, sort order *should be* in the URL. Modal-open / dirty-form-state *should not be*.
+- A `pushState` adds to the stack; `replaceState` swaps the current entry. Page navigations push. An addressable modal (its content has its own URL, such as a photo viewer) pushes too, so Back closes it ([`interactions.md`](interactions.md) § URL as state). A transient dialog (a confirm, a quick form) adds no entry, so Back acts as it would on the page beneath.
+- Refresh restores the current URL's state; anything not encoded in the URL is lost. So: filters, selected tab, sort order *should be* in the URL. A transient dialog's open state and dirty form state *should not be*. An addressable modal is the exception: it is restored from its URL on refresh or a shared link.
 
 **Mobile (native nav stack).**
 
@@ -160,7 +160,7 @@ Web and mobile use different mental models — designs that ignore the differenc
 **Design implications:**
 
 - **Don't intercept the back action.** A custom "Are you sure?" modal on every back press is hostile. Reserve back-confirmation for forms with significant unsaved work, and even then — preserve and restore is usually better than confirm.
-- **Modal opens shouldn't break back.** On web, opening a modal should not push history (so back closes the modal, not the page). Use `replaceState` when the modal opens; `replaceState` again when it closes.
+- **Decide Back per modal.** If Back must close the modal, the modal needs its own history entry (push on open, go back on close); if not, it adds none and Back leaves the page. Record the choice in the modal's `context`.
 - **Wizards use the back button to step backward.** A 4-step wizard has 4 entries in browser history. Browser back goes to the previous step, not all the way out of the wizard.
 - **Mobile: preserve scroll position on back.** When the user backs out of a detail page to a list, the list should be scrolled where they left it, with the row they were viewing still in view.
 
@@ -278,7 +278,7 @@ A page's URL is a piece of the design. Decide what state belongs in it.
 
 **Doesn't belong in the URL:**
 
-- Modal-open state (modals are interruption, not destination).
+- The open state of a transient dialog (a confirm, a picker): interruption, not destination. An addressable modal keeps its URL, as above.
 - Form dirty state.
 - Hover / popover open state.
 - Scroll position (let the browser handle it natively).

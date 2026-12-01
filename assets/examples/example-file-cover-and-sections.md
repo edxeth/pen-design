@@ -8,13 +8,13 @@ This example shows the agent setting up a fresh `.pen` per the file-architecture
 
 ---
 
-> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+> Snippets that continue earlier work rebind ids and coordinates at their top (`home="ID_OF_HOME"`, `pos={ x: 0, y: 0 }`); replace each placeholder with the real value ([why](../../SKILL.md#writing-execute-code)).
 
 ## Step 1: Read context
 
 Run the runtime entry protocol: list the tools, call `get_app_state()`, then `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`. Say which file you are editing. Code blocks in this walkthrough are `execute` snippets; each call also carries the document's `uri`.
 
-The agent reads `assets/design-system/file-architecture.md` (project's file-architecture commitments), `visual-style.md`, and `tokens.md`. Loads `references/file-architecture.md` (the canonical Cover frame, section regions, hierarchical naming reference).
+The agent reads the project's `design-system/file-architecture.md` (its file-architecture commitments), `visual-style.md`, and `tokens.md`. Loads `references/file-architecture.md` (the canonical Cover frame, section regions, hierarchical naming reference).
 
 ## Step 2: Find canvas origin
 
@@ -54,9 +54,10 @@ Insert(scope, { type: "text", name: "InCustomerfacingDashboard", content: "In: c
 links=Insert(cover, { type: "frame", name: "Links" })
 Insert(links, { type: "text", name: "Links", content: "Links", fill: "$textSecondary" })
 Insert(links, { type: "text", name: "BriefLinkLinear", content: "Brief: <link>. Linear: <link>. Prototype: <link>. Design system: design-system.lib.pen.", textGrowth: "fixed-width", width: "fill_container", fill: "$textPrimary" })
-Update(cover, { placeholder: false })
 TakeScreenshot([cover])
 ```
+
+The Cover keeps `placeholder: true` until its screenshot shows every field; the next call clears it before anything else is built.
 
 The Cover takes about 30 seconds to scan; without it, no one (human or AI) can answer 'is this safe to build from?' in under 30 seconds.
 
@@ -67,90 +68,110 @@ Per `references/file-architecture.md` § Section regions: each `.pen` organises 
 | Section | Canvas region | Purpose |
 |---|---|---|
 | Cover | (0, 0) | File operating manual |
-| Source of Truth | Row 1 (right of Cover or below) | Build-ready, approved frames |
+| Source of Truth | Row 1, below the Cover | Build-ready, approved frames |
 | Build Ready | Row 2 | Current iteration in flight |
 | UX States | Row 3 | State matrices (loading, empty, error per surface) |
 | Responsive | Row 4 | Per-breakpoint variants |
-| Exploration | Far-right region | Drafts, rejected directions |
-| Archive | Bottom region | Superseded designs |
+| Exploration | Row 5 | Drafts, rejected directions |
+| Archive | Row 6, the bottom | Superseded designs |
 
-The agent creates section header frames as visual anchors so the canvas reads intuitively. These aren't required per the schema; they're convention so the next agent recognises which region is which.
+Each region is a row. A header frame (400 × 1000) starts the row and names it; the region's frames sit to its right, one after another, so a 900-tall screen fits beside its header. The headers aren't required by the schema; they're convention so the next agent recognises which region is which, and they are the anchors that `FindEmptySpace` places the region's frames against.
+
+The call clears the Cover's marker, then places each header below the previous one (the first below the Cover) in the call that inserts it:
 
 ```js
 pageId="page"
-const regions = [["SourceOfTruth", "Source of Truth", 700, "Build-ready, approved frames live here. Code generation reads from this region only."], ["BuildReady", "Build Ready", 2000, "Current iteration in flight; about to be promoted to Source of Truth."], ["UXStates", "UX States", 3300, "State matrices and fault-state screens."], ["Responsive", "Responsive", 4600, "Per-breakpoint companions."], ["Exploration", "Exploration", 5900, "Drafts and rejected directions. Never build from this region."], ["Archive", "Archive", 7200, "Superseded designs, kept for reference."]]
-for (const [key, label, y, note] of regions) {
-  anchor=Insert(pageId, { type: "frame", name: "_Section_" + key, x: 0, y, width: 400, height: 60, layout: "horizontal", alignItems: "center", padding: [0, 16], fill: "$surfaceMuted", context: "Visual anchor for the " + label + " region. " + note })
+cover="ID_OF_COVER"
+Update(cover, { placeholder: false })
+const regions = [["SourceOfTruth", "Source of Truth", "Build-ready, approved frames live here. Code generation reads from this region only."], ["BuildReady", "Build Ready", "Current iteration in flight; about to be promoted to Source of Truth."], ["UXStates", "UX States", "State matrices and fault-state screens."], ["Responsive", "Responsive", "Per-breakpoint companions."], ["Exploration", "Exploration", "Drafts and rejected directions. Never build from this region."], ["Archive", "Archive", "Superseded designs, kept for reference."]]
+let anchor = cover
+for (const [key, label, note] of regions) {
+  const pos = FindEmptySpace(anchor, { width: 400, height: 1000, direction: "bottom", padding: 200 })
+  anchor = Insert(pos.parentId, { type: "frame", name: "_Section_" + key, x: pos.x, y: pos.y, width: 400, height: 1000, layout: "vertical", padding: 24, fill: "$surfaceMuted", context: "Header of the " + label + " region. " + note + " The region's frames sit in this row, to the right of the header.", placeholder: true })
   Insert(anchor, { type: "text", name: "RegionLabel", content: label, fontFamily: "$fontDisplay", fontWeight: "600", fill: "$textPrimary" })
+  Print(key, anchor)
 }
 TakeScreenshot([pageId])
 ```
 
-The agent uses `FindEmptySpace` between regions to honour the layout. Never place an Exploration frame in the Source of Truth region.
+When the screenshot shows six labelled headers stacked below the Cover, clear their markers:
+
+```js
+pageId="page"
+const headers = Get(pageId, n => (n.name || "").startsWith("_Section_") ? n.id : undefined)
+for (const id of headers) Update(id, { placeholder: false })
+```
+
+Every later frame is placed with `FindEmptySpace` against its region's header, or against the previous frame of that region, with `direction: "right"`. Never place an Exploration frame in the Source of Truth row.
 
 ## Step 5: Add the first Source of Truth frame
 
 Now the agent adds the first design under Source of Truth. For a multi-screen flow, use hierarchical naming per `references/file-architecture.md` § Hierarchical naming patterns: `[Area] / [Flow] / [Step] / [Screen] / [State] / [Breakpoint]`.
 
 ```js
-anchor="ID_OF_ANCHOR"
-pos=FindEmptySpace(anchor, { width: 1440, height: 900, direction: "bottom", padding: 40 })
-```
-
-```js
-pageId="page"
-customerDashboardDefaultDesktop=Insert(pageId, { type: "frame", name: "Customer / Dashboard / Default / Desktop", width: 1440, height: 900, x: 0, y: 800, context: "Customer dashboard, default state, desktop breakpoint. Source of Truth.", placeholder: true, clip: true })
-Update(customerDashboardDefaultDesktop, { placeholder: false })
+sourceOfTruth="ID_OF_SECTION_SOURCEOFTRUTH"
+pos=FindEmptySpace(sourceOfTruth, { width: 1440, height: 900, direction: "right", padding: 80 })
+customerDashboardDefaultDesktop=Insert(pos.parentId, { type: "frame", name: "Customer / Dashboard / Default / Desktop", width: 1440, height: 900, x: pos.x, y: pos.y, context: "Customer dashboard, default state, desktop breakpoint. Source of Truth.", placeholder: true, clip: true })
 TakeScreenshot([customerDashboardDefaultDesktop])
 ```
 
-The slash-delimited name is allowed in the `name` field. Slashes are forbidden in `id` (the schema rejects them).
+The slash-delimited name is allowed in the `name` field. Slashes are forbidden in `id` (the schema rejects them). The frame keeps `placeholder: true` while the dashboard is built inside it, and is cleared once its own checks pass, before the next screen starts.
 
 ## Step 6: Add a multi-screen flow with hierarchical naming
 
-For a flow that crosses multiple screens, each screen is a sibling top-level frame:
+For a flow that crosses multiple screens, each screen is a sibling top-level frame. The flow is in flight, so it goes in the Build Ready row: the first screen to the right of that header, each next one to the right of the previous screen, the validation-error state last:
 
 ```js
-pageId="page"
-customerBilling01SelectPlanDefaultDesktop=Insert(pageId, { type: "frame", name: "Customer / Billing / 01 / SelectPlan / Default / Desktop", width: 1440, height: 900, x: 0, y: 1750, placeholder: true, clip: true })
-customerBilling02EnterPaymentDefaultDesktop=Insert(pageId, { type: "frame", name: "Customer / Billing / 02 / EnterPayment / Default / Desktop", width: 1440, height: 900, x: 1500, y: 1750, placeholder: true, clip: true })
-customerBilling03ConfirmDefaultDesktop=Insert(pageId, { type: "frame", name: "Customer / Billing / 03 / Confirm / Default / Desktop", width: 1440, height: 900, x: 3000, y: 1750, placeholder: true, clip: true })
-customerBilling03ConfirmValidationErrorDesktop=Insert(pageId, { type: "frame", name: "Customer / Billing / 03 / Confirm / ValidationError / Desktop", width: 1440, height: 900, x: 3000, y: 2700, placeholder: true, clip: true })
-Update(customerBilling01SelectPlanDefaultDesktop, { placeholder: false })
-TakeScreenshot([customerBilling01SelectPlanDefaultDesktop])
-Update(customerBilling02EnterPaymentDefaultDesktop, { placeholder: false })
-TakeScreenshot([customerBilling02EnterPaymentDefaultDesktop])
-Update(customerBilling03ConfirmDefaultDesktop, { placeholder: false })
-TakeScreenshot([customerBilling03ConfirmDefaultDesktop])
-Update(customerBilling03ConfirmValidationErrorDesktop, { placeholder: false })
-TakeScreenshot([customerBilling03ConfirmValidationErrorDesktop])
+buildReady="ID_OF_SECTION_BUILDREADY"
+const screens = [["01 / SelectPlan / Default", "Step 1 of 3: plan choice."], ["02 / EnterPayment / Default", "Step 2 of 3: payment details."], ["03 / Confirm / Default", "Step 3 of 3: review and confirm."], ["03 / Confirm / ValidationError", "Step 3, server validation failed: error summary above the form."]]
+let anchor = buildReady
+for (const [step, note] of screens) {
+  const pos = FindEmptySpace(anchor, { width: 1440, height: 900, direction: "right", padding: 80 })
+  anchor = Insert(pos.parentId, { type: "frame", name: "Customer / Billing / " + step + " / Desktop", width: 1440, height: 900, x: pos.x, y: pos.y, context: "Billing flow, desktop. " + note, placeholder: true, clip: true })
+  Print(step, anchor)
+}
+```
+
+Each screen is then built inside its frame. When a screen's build is done, its own checks run, and its marker is cleared before the next screen starts; the other screens keep theirs:
+
+```js
+selectPlan="ID_OF_SELECT_PLAN"
+Get(selectPlan, (n, c) => c.problems && Print(n.name, c.problems))
+TakeScreenshot([selectPlan])
+```
+
+```js
+selectPlan="ID_OF_SELECT_PLAN"
+Update(selectPlan, { placeholder: false })
 ```
 
 The naming carries: Area (Customer), Flow (Billing), Step (01, 02, 03), Screen (SelectPlan, EnterPayment, Confirm), State (Default, ValidationError), Breakpoint (Desktop).
 
 ## Step 7: Add an Exploration frame
 
-When the agent (or designer) wants to try an alternative approach, the work goes in the Exploration region, far from Source of Truth.
+When the agent (or designer) wants to try an alternative approach, the work goes in the Exploration row, placed against that row's header:
 
 ```js
-pageId="page"
-customerBilling01SelectPlanExplorationBentov1=Insert(pageId, { type: "frame", name: "Customer / Billing / 01 / SelectPlan / Exploration_Bento_v1", width: 1440, height: 900, x: 8000, y: 1750, context: "Exploration: Bento-style plan selector instead of the three-card layout. Status: draft, do not generate code from this frame.", placeholder: true, clip: true })
-Update(customerBilling01SelectPlanExplorationBentov1, { placeholder: false })
+exploration="ID_OF_SECTION_EXPLORATION"
+pos=FindEmptySpace(exploration, { width: 1440, height: 900, direction: "right", padding: 80 })
+customerBilling01SelectPlanExplorationBentov1=Insert(pos.parentId, { type: "frame", name: "Customer / Billing / 01 / SelectPlan / Exploration_Bento_v1", width: 1440, height: 900, x: pos.x, y: pos.y, context: "Exploration: Bento-style plan selector instead of the three-card layout. Status: draft, do not generate code from this frame.", placeholder: true, clip: true })
 TakeScreenshot([customerBilling01SelectPlanExplorationBentov1])
 ```
 
-If the exploration gets promoted, the agent moves the frame into the Source of Truth region (reposition; rename to drop the `Exploration_` suffix). Don't dual-track once promoted.
+As with every screen, its marker is cleared after its own checks. If the exploration gets promoted, the agent moves it into the Source of Truth row in one call: `FindEmptySpace` against the last frame of that row with `direction: "right"`, then `Move` and `Update` it to the returned position, renaming it to drop the `Exploration_` suffix. Don't dual-track once promoted.
 
 ## Step 8: Add a UX State matrix
 
 Per the section convention, state matrices for each surface live in the UX States region.
 
 ```js
-pageId="page"
-customerDashboardStates=Insert(pageId, { type: "frame", name: "Customer / Dashboard / States", layout: "horizontal", gap: 32, x: 0, y: 3000, context: "State matrix for the Customer Dashboard: Default, Loading, Empty, Error, NoPermission.", placeholder: true, clip: true })
-Update(customerDashboardStates, { placeholder: false })
+uxStates="ID_OF_SECTION_UXSTATES"
+pos=FindEmptySpace(uxStates, { width: 1440, height: 900, direction: "right", padding: 80 })
+customerDashboardStates=Insert(pos.parentId, { type: "frame", name: "Customer / Dashboard / States", layout: "horizontal", gap: 32, x: pos.x, y: pos.y, context: "State matrix for the Customer Dashboard: Default, Loading, Empty, Error, NoPermission.", placeholder: true, clip: true })
 TakeScreenshot([customerDashboardStates])
 ```
+
+The matrix starts empty and grows to the right as its five 1440 × 900 state frames go in; nothing else sits to the right in the UX States row, so it has room. It keeps its marker until those states are built and checked.
 
 ## Step 9: Component status workflow
 
@@ -167,24 +188,27 @@ For any reusable component the agent creates while working on this `.pen`, docum
 Walk through the file:
 
 1. Cover frame at (0, 0) with all required fields populated.
-2. Section regions present and used (Source of Truth, Build Ready, etc.).
+2. Section regions present and used (Source of Truth, Build Ready, etc.), each frame in its region's row, right of the header.
 3. Hierarchical naming applied to multi-screen flows.
 4. `design-system.lib.pen` attached to the document (Libraries tab in the app), if the project uses one.
 5. No Exploration frames in the Source of Truth region.
 6. Components carry status in `context`.
+7. Placeholders cleared on the Cover, the headers, and every screen whose checks passed; frames still being built keep theirs.
+
+The screens here are still empty skeletons, so the mode gate (one screenshot per `mode` value of each screen) stays open in this walkthrough: it runs on each screen once that screen is built, as in [`example-settings-page.md`](example-settings-page.md).
 
 ```js
 pageId="page"
 TakeScreenshot([pageId])
 ```
 
-The full canvas screenshot shows the regions visually. Cover top-left, Source of Truth in row 1, Build Ready in row 2, etc.
+The full canvas screenshot shows the regions visually: Cover top-left, then one row per region below it, each header on the left with its frames to its right.
 
 ## See also
 
 - `references/file-architecture.md`: the canonical reference for Cover frames, sections, naming, multi-`.pen` decisions.
 - `references/composition-patterns.md` § Component status workflow.
-- `assets/design-system/file-architecture.md`: project's file-architecture commitments.
+- The project's `design-system/file-architecture.md`: its file-architecture commitments.
 - The project's `design-system/visual-style.md`: its chosen style.
 - `assets/examples/example-component-deep-dive.md`: deeper example of working with components within a `.pen`.
 - `SKILL.md` § Discipline rules § File architecture.

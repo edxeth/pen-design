@@ -8,7 +8,8 @@
 //      Unbound ids are enforced for examples and SKILL.md; reference recipes may
 //      use symbolic ids. It also catches (c) the API of before desktop 2.0.0:
 //      a node other than a page inserted into `document`, and FindEmptySpace
-//      without a page or node id as its first argument.
+//      without a page or node id as its first argument, and (d) justifyContent
+//      or alignItems values outside the schema's enums.
 //   3. evals/evals.json is valid, has unique ids, and obsolete tool names appear
 //      only in the one eval that deliberately feeds a legacy snippet to the agent.
 'use strict';
@@ -63,10 +64,19 @@ function allowedSetFor(strictType, type) {
   return strictType && ALLOWED[type] ? new Set(ALLOWED[type]) : UNION;
 }
 
+// Schema 2.26 Layout enums (these properties take no variables).
+const ENUMS = {
+  justifyContent: ['start', 'center', 'end', 'space_between', 'space_around'],
+  alignItems: ['start', 'center', 'end'],
+};
+
 function checkNode(rel, line, fn, node, strictType) {
   if (!isNodeObject(node)) return;
   const type = node.type;
   if (type === 'ref') return; // refs accept arbitrary overrides by schema
+  for (const [k, values] of Object.entries(ENUMS)) {
+    if (node[k] !== undefined && !values.includes(node[k])) report(`${rel}:${line} ${fn} sets ${k} "${node[k]}" which the pen schema does not allow (${values.join(', ')})`);
+  }
   const allowed = allowedSetFor(strictType, type);
   for (const k of Object.keys(node)) {
     if (!allowed.has(k)) report(`${rel}:${line} ${fn} uses property "${k}" which the pen schema does not define${type ? ' for type ' + type : ''}`);

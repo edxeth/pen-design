@@ -2,7 +2,7 @@
 
 How `.pen` files are organised, at the single-file level (frame regions, naming, status) and at the project level (one `.pen` vs many, what each file owns, when to split). The discipline is what keeps a project navigable as it grows from a one-page sketch to a multi-team product surface.
 
-**What this file owns:** the Cover frame template, the section-region layout (SourceOfTruth / BuildReady / UXStates / Responsive / Exploration / Archive), hierarchical naming patterns for multi-screen flows, file-level and component-level status taxonomies, single-`.pen` vs multi-`.pen` decision tree, what NOT to put in a `.pen`, completeness checklists per project type (SaaS / Website / Mobile), the `metadata` keys and annotation `note` nodes that feed hand-off, AI-readiness as a meta-principle.
+**What this file owns:** the Cover frame template, the section-region layout (SourceOfTruth / BuildReady / UXStates / Responsive / Exploration / Archive), hierarchical naming patterns for multi-screen flows, file-level and component-level status taxonomies, single-`.pen` vs multi-`.pen` decision tree, what NOT to put in a `.pen`, completeness checklists per project type (SaaS / Website / Mobile), the `metadata` keys and annotation `note` nodes that feed hand-off.
 
 **What this file does NOT own:** the discipline rules themselves (Cover frame, section frames, hierarchical naming). Those live in SKILL.md § Discipline rules § File architecture and apply unconditionally. The schema for `.lib.pen` libraries and imports lives in the runtime docs (`read_skill({ path: "pen-schema.md" })`). When to load each reference file lives in SKILL.md § Load when.
 
@@ -109,7 +109,7 @@ Onboarding / FirstLaunch / 03 / TourStart / Default / Mobile
 
 **Rules:**
 
-- **Slashes are forbidden in `id` (the schema rejects them) but allowed and recommended in `name`.**
+- **Slashes go in `name`, never in `id`.**
 - **Step numbers are zero-padded to two digits** (`01`, `02`, `12`) so alphabetical sort matches step order even for flows with > 9 steps.
 - **State is a state from [`states.md`](states.md)**: `Default`, `Hover`, `Focus`, `Loading`, `Empty`, `Error`, `Success`, `ValidationError`, `Sent`, `VerifyExpired`, `PermissionDenied`, etc.
 - **Breakpoint is one of the canonical labels**: `Mobile`, `Tablet`, `Desktop` (or `iOS` / `Android` for native designs that diverge by platform).
@@ -152,21 +152,11 @@ Place them as siblings of the design frame, to its right at a consistent gutter 
 6. **i18n notes**: string-length tolerance (German runs 30% longer and more), RTL, locale-specific copy.
 7. **Flow context**: what comes before and after this surface, back-stack behaviour, deep links.
 
-`note` nodes (schema 2.22 onward) take `content` and an optional `color` (default `#FEE484`); they have no text styling, `fill`, `stroke`, or `effect`, and the `prompt` and `context` node types no longer exist (`context` stays a string property on every node). Notes do not render in `TakeScreenshot`; they serve whoever reads the file in the editor or through the tools.
+Notes do not render in `TakeScreenshot`; they serve whoever reads the file in the editor or through the tools.
 
-## Component status (re-stated)
+## Component status
 
-Per `composition-patterns.md` § Component status workflow, every reusable component carries a status in its `context`:
-
-| Status | Meaning |
-|--------|---------|
-| `draft` | Work in progress. Don't use in canonical designs. |
-| `ready` | New, functional, limited adoption. Safe to use; report bugs. |
-| `stable` | Battle-tested. Default choice. |
-| `needs-review` | Tech-debt accumulated. Avoid new uses. |
-| `deprecated` | Replaced. Migrate. |
-
-This is component-level status, distinct from the file-level status on the Cover.
+Component-level status (`draft`, `ready`, `stable`, `needs-review`, `deprecated`) lives in each component's `context`; the taxonomy is in [`composition-patterns.md`](composition-patterns.md) § Component status workflow. It is distinct from the file-level status on the Cover.
 
 ## Single `.pen` vs multi-`.pen`: the decision tree
 
@@ -295,20 +285,6 @@ Shared mobile patterns
 ```
 
 Or separate by region within the same file.
-
-## AI-readiness as a meta-principle
-
-Every discipline rule in this skill (naming, context, components-first, themes, responsive, accessibility, file architecture) exists *partly* because the design will be read by AI tools downstream. The next agent that opens the `.pen`, the code-generation step, the design review, the handoff to engineering: all of these consume the design as data, not as visual art.
-
-Practically, this means:
-
-- **Layer names should describe role, not appearance.** A node named `BlueButton` reads as "a blue button" to a human and "no useful semantic information" to an AI. A node named `PrimaryAction` reads as "a primary action" to both, and the AI can map it to `<button>` with an appropriate ARIA role.
-- **`context` should describe behaviour, not visual specs.** `Get` reads colours, sizes, and spacing from the design's structure. `context` is for the things that *can't* be inferred: data dependencies, interaction patterns, accessibility roles, conditional logic.
-- **Components are first-class, not decorative.** A button drawn from primitives in three different places becomes three different buttons to an AI. A `ref` to a `Button` component becomes one button instantiated three times, far more useful for downstream code generation.
-- **The Cover and SourceOfTruth section answer "what's canonical?"** without the AI having to guess. Code generators should only generate from SourceOfTruth.
-- **Status (file and component) tells the AI what's safe to use.** A `deprecated` component should be flagged when an AI is about to use it.
-
-You're designing for AI-assisted handoff as a first-class consumer. Every discipline rule you follow makes the next AI's job easier, and reduces the cost of generating, reviewing, or shipping the design.
 
 ## Pen expression: putting it together
 

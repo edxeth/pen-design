@@ -122,27 +122,15 @@ Most projects use one icon library (Lucide, Material Symbols, Phosphor). Use `ic
 
 ## Pen-specific
 
-### `reusable: true` and `ref` mechanics
-A node marked `reusable: true` becomes a component. Other nodes can reference it via `ref: "<componentId>"` and override properties via `descendants: { "<childId>": { ...overrides } }`.
-
-```js
-pageId="page"
-btnId=Insert(pageId, { type: "frame", name: "PrimaryButton", reusable: true, placeholder: true })
-btnLabelId=Insert(btnId, { type: "text", name: "Label", content: "Button", fill: "$on-accent" })
-Update(btnId, { placeholder: false })
-
-screenId="ID_OF_SCREEN"
-instanceId=Insert(screenId, { type: "ref", ref: btnId, descendants: { [btnLabelId]: { content: "Sign in" } } })
-```
-
-Build the full spec (all states as variants) inside the component frame before you instantiate it. The sketch above shows only the reference mechanics.
+### Building the component
+The `reusable`, `ref`, and `descendants` mechanics are in `execute.md` and `guide/components.md`. Build the full spec (all states as variants, per step 4) inside the component before you instantiate it, and place it where the document keeps its components.
 
 ### Library lifecycle
 A `.lib.pen` is a regular `.pen` file marked as a library. Once marked, it can't be unmarked. To use:
 
 1. Author the library file with `reusable: true` components and shared variables.
 2. Have the user import it into the consuming document in the app (Libraries tab). `execute` documents no way to edit `imports`, and the file cannot be hand-edited.
-3. Instantiate components in the consumer via `ref` nodes pointing at library node IDs.
+3. Instantiate components in the consumer via `ref` nodes pointing at library node IDs, after the probe in [`runtime-tools.md`](runtime-tools.md#component-refs-across-files): Pen's component guide says a `ref` cannot cross files.
 
 ### When to create a `.lib.pen`
 - The project has more than one `.pen` file AND you're recreating the same component.
@@ -155,13 +143,7 @@ Don't create one for a single-file project. Don't create one for a throwaway pro
 The components-first rule in SKILL.md requires inventorying existing components before building new ones. Extraction is the flip side: if you're building, also notice what *should* exist as a component but doesn't. Often the extraction catches itself: the agent is about to copy a card pattern for the third time, realises the pattern, extracts mid-flow rather than copy-pasting again.
 
 ### Track tokens via `GetVariables`
-To audit what tokens exist in the current document or an imported library:
-
-```js
-Print(GetVariables())
-```
-
-The returned set is what consumers can reference via `$variableName`. To read a library file's own variables, target that library with its `uri` only if the user has opened it and `get_app_state` reports it as the active document. If the library is missing a semantic role you need, ask the user before adding it with `SetVariables` against the library, because every consumer inherits the change.
+`Print(GetVariables())` lists the tokens consumers can reference via `$variableName`. To read a library file's own variables, target that library with its `uri` only if the user has opened it and `get_app_state` reports it as the active document. If the library is missing a semantic role you need, ask the user before adding it with `SetVariables` against the library, because every consumer inherits the change.
 
 ### Verify after extraction with the screenshot loop
 The screenshot loop catches whether the extracted component matches the visual of the originals. Replace instances in small batches (3–5 at a time), screenshot the affected region, confirm the visual is unchanged. Bulk-replacing all instances at once and screenshotting only the final result hides the case where one instance was subtly different and the extraction lost it.

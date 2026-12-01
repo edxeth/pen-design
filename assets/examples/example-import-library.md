@@ -10,7 +10,7 @@ The code blocks are `execute` snippets; every call also carries the document's `
 
 ---
 
-> **Rebinding between calls.** Variables do not reliably survive from one `execute` call to the next (observed on desktop 1.2.15 through a normal MCP client). A snippet that continues earlier work therefore starts with a preamble that rebinds what it needs as literals, for example `home="ID_OF_HOME"` or `pos={ x: 0, y: 0 }`. Replace each placeholder with the id (from the previous response's name-to-id mapping, or found with a `Get` visitor on a unique name) or the coordinates the earlier call actually produced. Bindings made inside one snippet work normally.
+> Snippets that continue earlier work rebind ids and coordinates at their top (`home="ID_OF_HOME"`, `pos={ x: 0, y: 0 }`); replace each placeholder with the real value ([why](../../SKILL.md#writing-execute-code)).
 
 ## Step 1: Discover the runtime
 
@@ -71,10 +71,9 @@ pageId="page"
 pos=FindEmptySpace(pageId, { width: 360, height: 420, padding: 80 })
 form=Insert(pos.parentId, { type: "frame", name: "LoginForm", x: pos.x, y: pos.y, layout: "vertical", gap: "$space-4", padding: "$space-6", width: 360, cornerRadius: 12, fill: "$surface", stroke: "$border", strokeWidth: 1, placeholder: true })
 title=Insert(form, { type: "text", name: "Title", content: "Sign in", fontSize: "$text2xl", fontWeight: "700", fill: "$text" })
-email=Insert(form, { type: "ref", ref: "Input", name: "EmailField", descendants: { label: { content: "Email" } } })
-pwd=Insert(form, { type: "ref", ref: "Input", name: "PasswordField", descendants: { label: { content: "Password" } } })
-submit=Insert(form, { type: "ref", ref: "ButtonPrimary", name: "SubmitButton", descendants: { label: { content: "Sign in" } } })
-Update(form, { placeholder: false })
+email=Insert(form, { type: "ref", ref: "Input", name: "EmailField", descendants: { label: { content: "Email" } }, metadata: { type: "interactive", testId: "signin-email-input", validation: { required: true, errorCopy: { required: "Enter your email." } } } })
+pwd=Insert(form, { type: "ref", ref: "Input", name: "PasswordField", descendants: { label: { content: "Password" } }, metadata: { type: "interactive", testId: "signin-password-input", validation: { required: true, errorCopy: { required: "Enter your password." } } } })
+submit=Insert(form, { type: "ref", ref: "ButtonPrimary", name: "SubmitButton", descendants: { label: { content: "Sign in" } }, metadata: { type: "interactive", testId: "signin-submit-button", analytics: { event: "auth.signin_attempt" } } })
 TakeScreenshot([form])
 ```
 
@@ -98,6 +97,22 @@ Get(form, (n, c) => Print(c.depth, n.id, n.name, n.type, n.ref || "", c.problems
 If a `ref` shows no resolved children, or the component id is wrong, the library is not attached or the id was misread. Fix and retry before judging the picture.
 
 If the refs resolved, look at the screenshot from step 6: verify fonts, the primary colour from the library's variables, and overall rhythm. Confirm the form has the hairline border and no shadow. Do not screenshot the whole page when the form subtree is what changed.
+
+That screenshot shows the default `light` mode. The form gets one per `mode` value, so switch it to `dark`:
+
+```js
+form="ID_OF_FORM"
+Update(form, { theme: { mode: "dark" } })
+TakeScreenshot([form])
+```
+
+When the library's dark values hold (title, labels, and the hairline border stay visible against `$surface`), restore `light`, screenshot it, and clear the marker, since the form's checks are done:
+
+```js
+form="ID_OF_FORM"
+Update(form, { theme: { mode: "light" }, placeholder: false })
+TakeScreenshot([form])
+```
 
 ## What this example demonstrates
 

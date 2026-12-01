@@ -75,7 +75,7 @@ Design implications:
 - **Tab to discover dropdowns.** Dropdown menus that open only on click but are styled identically to ones that open on hover are confusing. Pick one, and make focus open the menu in the same way.
 - **Don't intercept native shortcuts.** Browsers reserve certain shortcuts (Cmd+Tab, Cmd+W, etc.). A custom `Cmd+W` handler is hostile.
 
-**Visible focus outline.** Mentioned in SKILL.md and `components.md`; restating: every interactive element gets a 2px `$focusRing` outline with 2px offset on `:focus-visible`. Visible against any surface in both modes. Don't ship `outline: none` without a replacement — that's a keyboard accessibility regression.
+**Visible focus outline.** The state recipe is in [`states.md`](states.md): every interactive element gets a 2px `$focusRing` outline with 2px offset on `:focus-visible`. Visible against any surface in both modes. Don't ship `outline: none` without a replacement — that's a keyboard accessibility regression.
 
 ### App-level keyboard shortcuts
 
@@ -153,7 +153,7 @@ Don't skip levels visually (a `<h1>` followed by an `<h4>` is a screen-reader ju
 
 The SKILL.md baseline (4.5:1 body, 3:1 large/UI components) and `tokens.md`'s per-pair check cover the common case. Three cases need extra care:
 
-**Gradient backgrounds.** A button with a gradient fill must hit contrast against its *darkest* point — not the average. Test by sampling the gradient's darkest visible region under the label position. This is why neon gradients with white text often fail: the bright gradient stops are fine, but white on the dark stop fails.
+**Gradient backgrounds.** Text on a gradient must hit contrast at its lowest point anywhere under the text, including the colours between stops, not at the average and not only at the stops: #767676 text passes against both a black and a white stop yet vanishes where the gradient passes through #767676. Check it by sampling the stops and the points between them under the text's bounds, or put a solid scrim behind the text and check against the scrim.
 
 **Text on photos.** Always pair with a scrim — a `linear_gradient` overlay from `rgba(0,0,0,0.6)` at the text edge to `transparent` at the opposite edge — or a fully opaque backdrop behind the text region. Translucency over a photo is unpredictable: the text's contrast depends on the photo content, which is variable.
 
@@ -272,7 +272,7 @@ For chart palettes specifically (sequential, diverging, categorical):
 
 For web:
 
-- **Hit targets ≥ 44×44.** Already in SKILL.md. Restate for web: even on desktop, a 24×24 close-button is hostile to users with motor impairment.
+- **Hit targets ≥ 44×44 (SKILL.md) on desktop too:** a 24×24 close-button is hostile to users with motor impairment.
 - **Spacing between adjacent targets ≥ 8.** Two buttons one pixel apart force precise targeting. Always pad.
 - **Drag interactions need keyboard alternatives.** Drag-to-reorder needs `↑`/`↓` keyboard shortcuts. Drag-to-resize needs `←`/`→`. Drag-only is a motor-accessibility regression.
 - **Hover-only context** (a tooltip that appears on hover and disappears as soon as you mouse away) is hostile to users with tremor. Tooltips should be dismissible only by `Escape` or click-outside, not by mouse-movement.

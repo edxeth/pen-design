@@ -108,9 +108,9 @@ The compound version has zero ambiguity about what renders. The boolean version 
   "type": "ref",
   "ref": "Composer",
   "descendants": {
-    "Header/Title": { "text": "Reply to thread" },
-    "Input": { "placeholder": "Type a message…" },
-    "Submit": { "text": "Send" }
+    "Title": { "content": "Reply to thread" },
+    "InputHint": { "content": "Type a message…" },
+    "SubmitLabel": { "content": "Send" }
   }
 }
 ```
@@ -205,10 +205,10 @@ When you instantiate a component via `ref` and want to customise a child, you us
   "type": "ref",
   "ref": "PricingCard",
   "descendants": {
-    "Title": { "text": "Pro" },
-    "Price/Amount": { "text": "$29" },
-    "Price/Period": { "text": "/month" },
-    "CTA/Label": { "text": "Start trial" }
+    "Title": { "content": "Pro" },
+    "Amount": { "content": "$29" },
+    "Period": { "content": "/month" },
+    "CTA/Label": { "content": "Start trial" }
   }
 }
 ```
@@ -218,7 +218,7 @@ Discipline:
 - **Override at instance, edit the component for shared change.** A one-off price for one card → `descendants`. A change to every pricing card's CTA colour → edit the `PricingCard` component itself.
 - **Don't `descendants`-override the component's identity.** Overriding the CTA's `fill` colour on every instance to make it look different defeats the component. If you find yourself overriding the same property on every instance, the component has the wrong default; fix the component.
 - **Document override expectations in the slot's `context`.** *"CTA label is overridable per instance. Colour and size are component-controlled; do not override."*
-- **Path syntax matches the component's child names.** A child at path `Header → Title` is addressable as `"Header/Title"` in `descendants`. Slashes are forbidden in `id` but used as path separators in descendants. See [`component-anatomy.md`](component-anatomy.md) § Building descendants paths.
+- **Keys are ids or unique names.** A child is addressed by its id, or its name when unique in the component, however deep it sits; a slash only reaches into a nested instance (`CTA/Label` above, where `CTA` is a button instance). See [`component-anatomy.md`](component-anatomy.md#descendant-keys).
 
 ## Component status workflow
 
