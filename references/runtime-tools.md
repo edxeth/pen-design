@@ -58,7 +58,7 @@ Older Pen releases and older versions of this skill used a larger tool set (sepa
 
 ## Pages
 
-From desktop 2.0.0 (schema 2.26) a document holds pages, and each page is a separate canvas. The `execute` behaviour below was run on a scratch document in desktop 2.0.0; the `get_app_state` page list was read from the app's code, not seen in a response ([tested versions](../README.md#tested-versions)).
+From desktop 2.0.0 (schema 2.26) a document holds pages, and each page is a separate canvas. The behaviour below was run on a scratch document in desktop 2.0.0 ([tested versions](../README.md#tested-versions)).
 
 - `document` holds only pages. A page is a node with `type: "page"`, a `name`, and `children`. Every frame, component, note, and `browser` node sits on a page. A new document has one page, "Page 1" (the name follows the app's language), with the id `"page"`. A document from before 2.0.0 gets all its top-level nodes moved onto one such page when 2.0.0 opens it, and is saved as schema 2.26, which CLI 0.3.19 cannot read ([`pen-cli.md`](pen-cli.md)). `Insert(document, <a frame>)` fails with `Only pages can be children of the document. Put it inside one of its pages.`
 - `get_app_state` lists the pages under Canvas Editor and marks the active one, the page the user sees, with `[active]`. Work on the active page unless the user names another page or asks for a new one. When what they name is only on another page, work there. When it is on several pages, ask which. "A pricing page" or "a landing page" is a screen frame, not a document page, unless the user treats it as one (renaming or reordering it).
