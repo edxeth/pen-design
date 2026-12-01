@@ -4,6 +4,8 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-01
+
 ### Added
 
 - `references/runtime-tools.md` § Pages: from desktop 2.0.0 (schema 2.26) a document holds pages, which Pen's `execute.md` documents. The section adds what was seen on 2.0.0: a new document's first page is named "Page 1"; a document from before 2.0.0 gets its top-level nodes moved onto one page and is saved as schema 2.26; `get_app_state` marks the active page with `[active]`; a frame inserted into `document`, the one-object `FindEmptySpace`, and `TakeScreenshot(["document"])` fail, with the errors quoted; a property a page does not have is ignored with a warning. Add, rename, reorder, or delete a page only when the user asks.
@@ -171,7 +173,8 @@ All notable changes to this skill are documented here. It was published as `penc
 
 - Initial release of the `pencil-design` skill for designing and editing `.pen` files through the Pencil MCP server.
 
-[Unreleased]: https://github.com/edxeth/pen-design/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/edxeth/pen-design/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/edxeth/pen-design/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/edxeth/pen-design/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/edxeth/pen-design/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/edxeth/pen-design/compare/v1.0.1...v2.0.0
