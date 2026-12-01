@@ -236,7 +236,7 @@ EOF
 run_checker
 expect_fail "an Update that gives a page a property it does not have is reported (schema 2.26)" 'Update uses property "x" which the pen schema does not define for type page'
 
-# Schema 2.26 dropped layoutIncludeStroke from Layout.
+# The published schema 2.26 no longer lists layoutIncludeStroke in Layout.
 new_case layout-include-stroke
 write_doc doc.md <<'EOF'
 ```js
@@ -244,7 +244,7 @@ Insert("ID", { type: "frame", name: "Card", layoutIncludeStroke: true });
 ```
 EOF
 run_checker
-expect_fail "layoutIncludeStroke is reported (removed in schema 2.26)" 'uses property "layoutIncludeStroke" which the pen schema does not define'
+expect_fail "layoutIncludeStroke is reported (not in the published schema 2.26)" 'uses property "layoutIncludeStroke" which the pen schema does not define'
 
 # Desktop 2.0.0: FindEmptySpace(nodeId, input); the one-argument form is the older API.
 new_case find-empty-space-without-node

@@ -34,7 +34,7 @@ function walk(dir, out) {
 const COMMON = ['type', 'name', 'x', 'y', 'width', 'height', 'context', 'theme', 'enabled', 'opacity', 'flipX', 'flipY', 'layoutPosition', 'metadata', 'rotation', 'children'];
 const GRAPHICS = ['fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin', 'strokeAlignment', 'strokeDash', 'effect'];
 const TEXTSTYLE = ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'fontStyle', 'underline', 'lineHeight', 'textAlign', 'textAlignVertical', 'strikethrough', 'href'];
-// Schema 2.26 dropped layoutIncludeStroke from Layout.
+// The published schema 2.26 no longer lists layoutIncludeStroke in Layout (the 2.0.0 app accepts it without effect).
 const LAYOUT = ['layout', 'gap', 'padding', 'justifyContent', 'alignItems'];
 // Schema 2.25: `reusable` comes from the Reusable interface, which every type
 // here extends except note; a variants node declares its axes in `reusable`.

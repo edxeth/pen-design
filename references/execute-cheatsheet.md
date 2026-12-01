@@ -48,7 +48,7 @@ Older Pen documentation, older versions of this skill, and many pasted snippets 
 | Position | `x`/`y` relative to parent top-left; ignored inside a layout parent unless `layoutPosition: "absolute"` | |
 | Corner radius | one value or `[tl, tr, br, bl]` | per-corner `cornerRadiusTopLeft` and similar |
 | Slots | `slot: [recommendedComponentIds]` on a frame inside a reusable component | children inside the slot in the origin |
-| Pages | From schema 2.26 (desktop 2.0.0) `document` holds only `page` nodes (`name` and `children`); every other node sits on a page | a frame inserted into `document`; `x`, `y`, `fill`, or `context` on a page |
+| Pages | From schema 2.26 (desktop 2.0.0) `document` holds only `page` nodes (`name` and `children`); every other node sits on a page | a frame inserted into `document` (an error); `x`, `y`, `fill`, or `context` on a page (ignored with a warning) |
 | Components | `reusable: true` on a frame, group, shape, path, text, icon, script, or `ref` (schema 2.25; earlier schemas declared it on every node type) | |
 | Component instances | `type: "ref"`, `ref: <id>`, `descendants: { "<childId or unique name>": { ...overrides } }`. An entry with `type` replaces that subtree. Prefer the id returned by `Insert` | setting `id` yourself |
 | Variants (sizes, states, tones) | A `variants` node whose `reusable` declares the axes, holding components whose `reusable` is an axis-to-value object; instances pick one with `variant` on the `ref` and switch with `Update(id, { variant })`. See [Variants](#variants) | sibling components picked by hand, a `variant` prop faked with booleans |
