@@ -4,6 +4,11 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ## [Unreleased]
 
+### Changed
+
+- The agent opens and creates documents itself instead of asking the user. A `uri` naming an existing `.pen` file opens it in the running desktop app, also next to other open documents; an empty file created in the project becomes a document on the first `execute` and `save`; a `uri` with no file on disk is never written although `save` reports success. Seen on the installed desktop on 2026-12-07. `SKILL.md` entry protocol step 5 and failures 2 and 3, `references/runtime-tools.md` § Targeting a file and § No document open.
+- New `references/runtime-tools.md` § App not reachable: a second launch of the desktop app while it runs deletes `~/.pencil/socket/pencil-desktop.sock`; connected servers keep working and every later server fails with `transport not connected to app: desktop` until the app restarts. Reproduced on Linux on 2026-12-07. The agent starts or restarts the app instead of asking the user (failure 1).
+
 ## [2.3.0] - 2026-12-01
 
 ### Added

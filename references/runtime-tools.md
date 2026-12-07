@@ -24,7 +24,7 @@ The tool descriptions are always visible; these are the policies and observation
 | `browser` | Imports a live page or checks a served build; for code builds see [`code-handoff.md`](code-handoff.md). |
 | `save` | It writes the user's file: save when the user asks or agrees. |
 
-**Opt-in tools.** `start_task`, `spawn_agents`, and `open_canvas` are absent from the default list; the server lists each only when started with its flag (`-enable_start_task`, `-enable_spawn_agents`, `-enable_open_canvas`). Do not enable one on your own. `start_task` is entry protocol step 2. `open_canvas` is no way out of failure 2: on desktop 2.0.0 with no document open it answered, like `start_task`, that a document needs to be open in the editor. The app's tool schema also defines `import_website` for hosts without the in-app browser; the 2.0.0 desktop server does not contain it, so use it only when the live list shows it.
+**Opt-in tools.** `start_task`, `spawn_agents`, and `open_canvas` are absent from the default list; the server lists each only when started with its flag (`-enable_start_task`, `-enable_spawn_agents`, `-enable_open_canvas`). Do not enable one on your own. `start_task` is entry protocol step 2. `open_canvas` is no way out of failure 2: on desktop 2.0.0 with no document open it answered, like `start_task`, that a document needs to be open in the editor, and with one open it answers "This chat already has a canvas". The app's tool schema also defines `import_website` for hosts without the in-app browser; the 2.0.0 desktop server does not contain it, so use it only when the live list shows it.
 
 Older Pen releases exposed a larger tool set; their jobs moved inside `execute` ([`legacy-tool-migration.md`](legacy-tool-migration.md)).
 
@@ -49,18 +49,24 @@ In this skill's snippets `pageId` is the id of the page you work on, and `screen
 
 - Never point a write at a file the user did not name or that is not the active document. A wrong path can edit or create the wrong file.
 - State the target in one sentence before the first write: *"Editing /abs/path/app.pen (the active document)."*
-- What the app does with a path that is not the active document is not specified in the runtime docs. Treat it as unverified. Do not test it on a user's file.
+- A call with the `uri` of an existing `.pen` file that is not open opens it in the running app, also while other documents are open; later calls and `save` act on that file (seen on desktop, 2026-12-07). A `uri` with no file on disk opens an in-memory document that `save` reports as saved but never writes.
 
 ## No document open
 
 `get_app_state` returns an error when the app has no document, and the other tools fail with `Failed to access document "". A document needs to be open in the editor to perform this action.` `read_skill` is unavailable in that state on some builds.
 
-1. Do not fall back to the CLI, and do not edit a `.pen` file with file tools. `.pen` files are encrypted; only the tools can read them.
-2. Ask the user to open an existing `.pen` file or create one in the app (New > New File on the home screen), then to tell you when it is open. Exception: an agent that has desktop-control tools and the user's permission may do this itself (New > New File, Ctrl+Shift+N).
-3. After they confirm, run the entry protocol again.
-4. If the user names a new file path they want created, say that creating a file by passing a new `uri` is not documented, and ask them to create it in the app.
+1. Do not fall back to the CLI, and do not edit a `.pen` file with file tools.
+2. When the user named a file, pass its `file://` URI to `execute`: the app opens it (see [Targeting a file](#targeting-a-file-uri)).
+3. When the user named none, create an empty file in the project, for example `: > docs/design/<topic>.pen`, and pass its URI. An empty file becomes a valid document on the first `execute` and `save`.
+4. Run the entry protocol again.
 
-An error naming a missing connection (for example `transport not connected to app: desktop`) is a different case: the app is not running or the server was started for another app. Tell the user to open the pen.dev desktop app. See [`clients.md`](clients.md) for wiring.
+## App not reachable
+
+`transport not connected to app: desktop` means the server cannot reach the app's socket (`~/.pencil/socket/pencil-desktop.sock` on Linux).
+
+- **App not running.** Start it with the file: `pen-dev <absolute path>` on Linux, detached from your shell, then poll `get_app_state` for up to a minute.
+- **App running, socket file gone.** A second launch (`pen-dev <file>` while the app runs) deletes the socket file. Servers already connected keep working; every server started afterwards fails until the app restarts. Never launch the app while it runs; open files by `uri` instead. To recover, `save` the documents you edited if a call still works, quit the app, and start it again.
+- **Socket present.** Check the server wiring in [`clients.md`](clients.md).
 
 ## Recipes (all are `execute` snippets)
 
@@ -89,7 +95,7 @@ A known documentation conflict. The runtime's component guide says a `ref` canno
 | Symptom | Likely cause | Fix |
 |---------|--------------|-----|
 | Tool name not found | Calling a legacy name, or a client-prefixed name you guessed | Re-list tools; see [`legacy-tool-migration.md`](legacy-tool-migration.md) and [`clients.md`](clients.md) |
-| `get_app_state` errors, no connection | App not running, or wrong server for the app | Ask the user to open the desktop app |
+| `get_app_state` errors, no connection | App not running, a second launch deleted its socket, or wrong server for the app | See [App not reachable](#app-not-reachable) |
 | `get_app_state` errors, no document | No document open | See [No document open](#no-document-open) |
 | `ReferenceError` for a name from an earlier call | It was declared with `const` or `let`, or its call failed and was reverted | Rebind the id from the previous response, or re-find the node with `Get` |
 | `Get` bounds disagree with the screenshot | A diagnostic error (seen on desktop 1.2.15) | Re-read once, compare with the picture, and report the discrepancy. Do not subtract an offset or rewrite a layout that renders correctly to satisfy a number |

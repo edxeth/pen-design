@@ -24,7 +24,7 @@ Run it before any design work. Tool notes, opt-in tools, and the no-document cas
 2. If `start_task` is listed, call it first with `skills` (`pen-schema.md`, `execute.md`, and the guides the task needs) and `type: "existing"` with `canvasUri`, the `file://` URI of the file the user named (`type: "new"` only when the user asked for a new document). When the user named no file, read the active document's URI with `get_app_state` first: a deliberate exception to the tool's "call before any other tool", because `canvasUri` must name the document. If `start_task` then refuses, tell the user.
 3. Call `get_app_state()`. A connection error is failure 1; a missing-document error is failure 2.
 4. Unless `start_task` returned them, load `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`.
-5. Pick the target. Pass the document you mean as `uri`, normally the active one, and name it to the user before the first write. Never invent a path. Pick the page as Pen's `SKILL.md` says; when it is not the active page, tell the user which page to open.
+5. Pick the target. Pass the document you mean as `uri`: the file the user named, which Pen opens on that call when it is not open yet, else the active one. Name it to the user before the first write. Never invent a path. Pick the page as Pen's `SKILL.md` says; when it is not the active page, tell the user which page to open.
 
 If any step errors, stop and tell the user what failed and what to do.
 
@@ -75,9 +75,9 @@ Scan each screenshot for layout integrity, spacing rhythm, type rhythm, contrast
 
 | # | Case | Signal | Response |
 |---|------|--------|----------|
-| 1 | Server or app not reachable | No Pen tools, or `transport not connected to app: desktop` | Stop. Ask the user to open the pen.dev desktop app and check the server wiring ([`references/clients.md`](references/clients.md)). No CLI fallback. |
-| 2 | No document open | `Failed to access document "". A document needs to be open…`, or `read_skill` refuses | Ask the user to open a `.pen` or create one (New > New File on the home screen) and tell you; then rerun the entry protocol. The default tools cannot open or create a document; the opt-in `open_canvas` gave the same error with none open. An agent with desktop-control tools and the user's permission may create it itself (Ctrl+Shift+N). No file tools. |
-| 3 | Wrong target | The active document is not the file the user named | Name both files; write nothing until the user confirms or switches. Never guess a `uri`. |
+| 1 | Server or app not reachable | No Pen tools, or `transport not connected to app: desktop` | Start the app when it is not running; restart it when its socket file is gone ([`references/runtime-tools.md`](references/runtime-tools.md#app-not-reachable)). Otherwise check the server wiring ([`references/clients.md`](references/clients.md)). No CLI fallback. |
+| 2 | No document open | `Failed to access document "". A document needs to be open…`, or `read_skill` refuses | Pass the `uri` of the file the user named: Pen opens it. With no file named, create an empty one in the project and pass its `uri` ([`references/runtime-tools.md`](references/runtime-tools.md#no-document-open)). No other file tools. |
+| 3 | Wrong target | The active document is not the file the user named | Pass the named file's `uri`; Pen opens it next to the active one. Never guess a `uri`. |
 | 4 | Empty design system | No variables, no components, no library mentioned | Ask once: establish tokens and a style now, or formalise as patterns emerge. Point to `assets/design-system/` only if the user wants markdown docs ([`assets/examples/example-scaffold-system.md`](assets/examples/example-scaffold-system.md)). |
 | 5 | `design-system/` holds code | The folder has `.tsx`, `.ts`, `package.json`, or similar | Do not overwrite. Ask where docs go: `design-system/docs/`, `docs/design-system/`, `.pen-design/design-system/`, or another path. |
 | 6 | Library not attached | A named library's components are absent | Ask the user to import it in the app, then inventory again. If its path does not exist, say the doc is stale and ask whether to fix the doc or create the library. |
