@@ -10,7 +10,7 @@ The protocol itself is in `SKILL.md`. Around it:
 
 - Tool names may carry a client prefix such as `mcp__pen__execute` or `pen_execute`; see [`clients.md`](clients.md).
 - The document parameter is `uri`, a `file://` URI; builds before 1.2.22 called it `filePath` ([`legacy-tool-migration.md`](legacy-tool-migration.md)). Pass the name the live schema shows.
-- If `read_skill` itself refuses without an open document, resolve `get_app_state` first (see [No document open](#no-document-open)).
+- `read_skill` refuses (`Failed to access document ""`) while the app has no active document, also after `execute` opened one by `uri` in the background. It accepts a `uri` argument that its schema does not list: `read_skill({ uri, path })` with the target's URI works (seen on desktop 2.0.1).
 - Pen's chat-link rule (`[Title](#nodeId)` for a shared name) works only in Pen's own chat. In any other client, name frames and components in backticks exactly as the document names them.
 - Cache nothing across app updates. Re-run the entry protocol when the app version changes or a call fails in a way the docs did not predict.
 
@@ -57,15 +57,15 @@ In this skill's snippets `pageId` is the id of the page you work on, and `screen
 
 1. Do not fall back to the CLI, and do not edit a `.pen` file with file tools.
 2. When the user named a file, pass its `file://` URI to `execute`: the app opens it (see [Targeting a file](#targeting-a-file-uri)).
-3. When the user named none, create an empty file in the project, for example `: > docs/design/<topic>.pen`, and pass its URI. An empty file becomes a valid document on the first `execute` and `save`.
+3. When the user named none, use the project's `.pen` file (`git ls-files '*.pen'`, or `find` outside Git); with several, the one that fits the task. When none fits, create an empty file next to them, else `docs/design/<topic>.pen`, and pass its URI. An empty file (`: > <path>`) becomes a valid document on the first `execute` and `save`.
 4. Run the entry protocol again.
 
 ## App not reachable
 
 `transport not connected to app: desktop` means the server cannot reach the app's socket (`~/.pencil/socket/pencil-desktop.sock` on Linux).
 
-- **App not running.** Start it with the file: `pen-dev <absolute path>` on Linux, detached from your shell, then poll `get_app_state` for up to a minute.
-- **App running, socket file gone.** A second launch (`pen-dev <file>` while the app runs) deletes the socket file. Servers already connected keep working; every server started afterwards fails until the app restarts. Never launch the app while it runs; open files by `uri` instead. To recover, `save` the documents you edited if a call still works, quit the app, and start it again.
+- **App not running.** Start it, detached from your shell (`pen-dev` on Linux), and poll `get_app_state` for up to a minute. Then open documents by `uri`; a file argument at start did not open the file on desktop 2.0.1.
+- **App running, socket file gone.** A second launch (`pen-dev <file>` while the app runs) deletes the socket file. Servers already connected keep working; every server started afterwards fails until the app restarts. Never launch the app while it runs; open files by `uri` instead. To recover, stop the app hard (`pkill -9 -x pen` on Linux) and start it again: a normal quit with unsaved changes opens a save dialog on the user's screen, while after a hard stop the app restores its tabs and unsaved changes from its backup (seen on desktop 2.0.1, 2026-12-07).
 - **Socket present.** Check the server wiring in [`clients.md`](clients.md).
 
 ## Recipes (all are `execute` snippets)

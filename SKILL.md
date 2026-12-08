@@ -23,10 +23,10 @@ Run it before any design work. Tool notes, opt-in tools, and the no-document cas
 1. List the tools the server exposes. With no Pen server or no `execute`, stop (failure 1). Call nothing the list does not show.
 2. If `start_task` is listed, call it first with `skills` (`pen-schema.md`, `execute.md`, and the guides the task needs) and `type: "existing"` with `canvasUri`, the `file://` URI of the file the user named (`type: "new"` only when the user asked for a new document). When the user named no file, read the active document's URI with `get_app_state` first: a deliberate exception to the tool's "call before any other tool", because `canvasUri` must name the document. If `start_task` then refuses, tell the user.
 3. Call `get_app_state()`. A connection error is failure 1; a missing-document error is failure 2.
-4. Unless `start_task` returned them, load `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`.
-5. Pick the target. Pass the document you mean as `uri`: the file the user named, which Pen opens on that call when it is not open yet, else the active one. Name it to the user before the first write. Never invent a path. Pick the page as Pen's `SKILL.md` says; when it is not the active page, tell the user which page to open.
+4. Unless `start_task` returned them, load `read_skill()`, `read_skill({ path: "pen-schema.md" })`, and `read_skill({ path: "execute.md" })`, each with the target's `uri` when the app has no active document. Load each in its own call and read it whole: `execute.md` alone is about 10,300 tokens, over the output cap of some clients, which cuts out its middle; raise the cap for that call (in a Pi codemode script, first line `// @options: {"max_output_tokens": 20000}`).
+5. Pick the target. Pass the document you mean as `uri`: the file the user named, which Pen opens on that call when it is not open yet; else the active document when it lies in the project; else the project's `.pen` file that fits the task; else a new file ([failure 2](#failure-modes)). Name it to the user before the first write. Never invent a path. Pick the page as Pen's `SKILL.md` says; when it is not the active page, tell the user which page to open.
 
-If any step errors, stop and tell the user what failed and what to do.
+If a step errors, follow its [failure mode](#failure-modes); stop and tell the user only when that does not resolve it.
 
 ## Discipline rules
 
@@ -76,7 +76,7 @@ Scan each screenshot for layout integrity, spacing rhythm, type rhythm, contrast
 | # | Case | Signal | Response |
 |---|------|--------|----------|
 | 1 | Server or app not reachable | No Pen tools, or `transport not connected to app: desktop` | Start the app when it is not running; restart it when its socket file is gone ([`references/runtime-tools.md`](references/runtime-tools.md#app-not-reachable)). Otherwise check the server wiring ([`references/clients.md`](references/clients.md)). No CLI fallback. |
-| 2 | No document open | `Failed to access document "". A document needs to be open…`, or `read_skill` refuses | Pass the `uri` of the file the user named: Pen opens it. With no file named, create an empty one in the project and pass its `uri` ([`references/runtime-tools.md`](references/runtime-tools.md#no-document-open)). No other file tools. |
+| 2 | No document open | `Failed to access document "". A document needs to be open…`, or `read_skill` refuses | Pass the `uri` of the file the user named: Pen opens it. With no file named, use the project's `.pen` file that fits the task, else create an empty one next to its `.pen` files, and pass its `uri` ([`references/runtime-tools.md`](references/runtime-tools.md#no-document-open)). No other file tools. |
 | 3 | Wrong target | The active document is not the file the user named | Pass the named file's `uri`; Pen opens it next to the active one. Never guess a `uri`. |
 | 4 | Empty design system | No variables, no components, no library mentioned | Ask once: establish tokens and a style now, or formalise as patterns emerge. Point to `assets/design-system/` only if the user wants markdown docs ([`assets/examples/example-scaffold-system.md`](assets/examples/example-scaffold-system.md)). |
 | 5 | `design-system/` holds code | The folder has `.tsx`, `.ts`, `package.json`, or similar | Do not overwrite. Ask where docs go: `design-system/docs/`, `docs/design-system/`, `.pen-design/design-system/`, or another path. |
