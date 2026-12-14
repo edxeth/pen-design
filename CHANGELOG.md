@@ -4,6 +4,8 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-15
+
 ### Changed
 
 - Changed the skill description from 529 to 154 characters, so it costs less in every session that lists the skill. It now says what Pen is (a Figma alternative) and when to load the skill, and no longer lists file formats, error cases or the older Pencil name; the body still covers them.
@@ -201,7 +203,8 @@ All notable changes to this skill are documented here. It was published as `penc
 
 - Initial release of the `pencil-design` skill for designing and editing `.pen` files through the Pencil MCP server.
 
-[Unreleased]: https://github.com/edxeth/pen-design/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/edxeth/pen-design/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/edxeth/pen-design/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/edxeth/pen-design/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/edxeth/pen-design/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/edxeth/pen-design/compare/v2.0.0...v2.1.0
