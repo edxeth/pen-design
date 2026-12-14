@@ -2,7 +2,7 @@
 name: pen-design
 metadata:
   version: "2.3.0"
-description: Designs and edits UI on the pen.dev canvas (formerly pencil.dev) through the Pen or Pencil MCP, including .pen and .lib.pen files, components, tokens, `execute` errors, and connection and no-document failures, and builds or hands off a .pen design as code. Use on any mention of pen.dev, pencil.dev, .pen, .lib.pen, a Pen file, frame, or design, the Pen or Pencil MCP, the Pen canvas, or a design-system/ folder in a Pen context, even when phrased casually or without naming the tool, before any general design or frontend skill.
+description: Designs UI on the pen.dev canvas, a Figma alternative, and builds a Pen design as code. Use for any Pen work, before any general design or frontend skill.
 ---
 
 # Pen design

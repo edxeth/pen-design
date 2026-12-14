@@ -6,6 +6,7 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ### Changed
 
+- Changed the skill description from 529 to 154 characters, so it costs less in every session that lists the skill. It now says what Pen is (a Figma alternative) and when to load the skill, and no longer lists file formats, error cases or the older Pencil name; the body still covers them.
 - Changed what the agent targets when the user names no file: the project's `.pen` file that fits the task, else a new empty file next to the project's `.pen` files or in `docs/design/`. The active document is used only when it lies in the project, so a document from another project stays untouched (entry protocol step 5, failure 2, `references/runtime-tools.md` § No document open).
 - Changed how the agent recovers a broken connection: it stops the app hard and starts it again (`pkill -9 -x pen`, then `pen-dev`, on Linux) instead of asking the user. A normal quit with unsaved changes opens a save dialog on the user's screen; after a hard stop the app restores its tabs and unsaved changes from its backup (failure 1, `references/runtime-tools.md` § App not reachable).
 
