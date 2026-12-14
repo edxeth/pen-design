@@ -65,7 +65,7 @@ The snippet ends with a screenshot of the page:
 
 ```js
 screen="ID_OF_SCREEN"
-TakeScreenshot([screen])
+TakeScreenshot([screen], "detail")
 ```
 
 Narrate:
@@ -87,7 +87,7 @@ title=Insert(form, { type: "text", name: "Title", content: "Sign in", fontSize: 
 sub=Insert(form, { type: "text", name: "Subtitle", content: "Welcome back. Enter your details below.", fontSize: "$textBase", fill: "$textMuted" })
 ```
 
-Screenshot the form with `TakeScreenshot([form])`. Narrate:
+Screenshot the form with `TakeScreenshot([form], "detail")`. Narrate:
 
 > *"Title and subtitle landed. Non-obvious decision: `$text2xl` / 700, not a display or hero scale. At `$text3xl`, the heading would outweigh the form fields and make the page read as a marketing surface. `$text2xl` is compact enough to feel functional. `$space-4` gap reads right at 16px."*
 
@@ -121,7 +121,7 @@ Screenshot the form. Narrate:
 form="ID_OF_FORM"
 forgot="ID_OF_FORGOT"
 Update(forgot, { width: "fill_container", justifyContent: "center" })
-TakeScreenshot([form])
+TakeScreenshot([form], "detail")
 ```
 
 Narrate:
@@ -138,7 +138,7 @@ Five accessibility checks:
   screen="ID_OF_SCREEN"
   Get(screen, (n, c) => c.problems && Print(n.name, c.problems), { resolveInstances: true })
   Update(screen, { theme: { mode: "dark" } })
-  TakeScreenshot([screen])
+  TakeScreenshot([screen], "detail")
   ```
 
   Narrate: *"Dark mode: title and subtitle legible, card surface picks up `$surfaceMuted` dark value, button keeps its hue, focus styles from the library hold. Every colour is a `$variable` with both values, so no raw-hex values need updating."*
@@ -153,7 +153,7 @@ Pass. Switch back to light mode, the default, screenshot it, and clear the place
 ```js
 screen="ID_OF_SCREEN"
 Update(screen, { theme: { mode: "light" }, placeholder: false })
-TakeScreenshot([screen])
+TakeScreenshot([screen], "detail")
 ```
 
 ## Final report to user

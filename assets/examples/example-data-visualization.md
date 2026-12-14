@@ -100,7 +100,7 @@ dashboard=Insert(pos.parentId, { type: "frame", name: "Dashboard_Analytics", x: 
 rowKpis=Insert(dashboard, { type: "frame", name: "Row_KPIs", layout: "horizontal", gap: 16, width: "fill_container" })
 rowCharts=Insert(dashboard, { type: "frame", name: "Row_Charts", layout: "horizontal", gap: 16, width: "fill_container" })
 rowHeatmapTable=Insert(dashboard, { type: "frame", name: "Row_HeatmapAndTable", layout: "horizontal", gap: 16, width: "fill_container" })
-TakeScreenshot([dashboard])
+TakeScreenshot([dashboard], "detail")
 ```
 
 ## Step 5: Build the line chart (revenue by month)
@@ -110,7 +110,7 @@ rowCharts="ID_OF_ROW_CHARTS"
 lineTile=Insert(rowCharts, { type: "frame", name: "ChartTile_RevenueByMonth", layout: "vertical", gap: 16, padding: 24, width: "fill_container", height: 320, fill: "$surface", stroke: "$border", strokeWidth: 1, cornerRadius: 8, context: "Line chart, monthly revenue, 12-month rolling window. Single series (current period in $chart6 / Blue). Y-axis starts at zero; gridlines on the value axis only. Direct label at the line endpoint. Skeleton with axis hints during load." })
 Insert(lineTile, { type: "text", name: "ChartTitle", content: "Revenue by month", fontWeight: "600", fontSize: 16, fill: "$textPrimary" })
 Insert(lineTile, { type: "path", name: "RevenueLine", width: "fill_container", height: 220, geometry: "M0 34 L9 31 L18 32 L27 27 L36 24 L45 25 L54 20 L63 17 L72 14 L81 10 L90 8 L100 4", viewBox: [0, 0, 100, 40], stroke: "$chart6", strokeWidth: 2, strokeLinejoin: "round", context: "Revenue series. Path geometry is a placeholder for real data." })
-TakeScreenshot([lineTile])
+TakeScreenshot([lineTile], "detail")
 ```
 
 ## Step 6: Build the horizontal bar chart (conversion by channel)
@@ -126,7 +126,7 @@ for (const [channel, pct] of [["Organic search", 92], ["Direct", 78], ["Email", 
   Insert(track, { type: "frame", name: "Bar", width: pct * 2, height: 14, fill: "$chart2", cornerRadius: 2 })
   Insert(barRow, { type: "text", name: "ValueLabel", content: pct + "%", fontSize: 13, fill: "$textPrimary" })
 }
-TakeScreenshot([barTile])
+TakeScreenshot([barTile], "detail")
 ```
 
 ## Step 7: Build the heatmap (churn cohort)
@@ -143,7 +143,7 @@ for (const cohort of ["Jan", "Feb", "Mar", "Apr", "May"]) {
     Insert(cell, { type: "text", name: "CellValue", content: String(100 - i * 14) + "%", fontSize: 11, fill: i < 3 ? "$heatLabelOnLight" : "$heatLabelOnDark" })
   }
 }
-TakeScreenshot([heatTile])
+TakeScreenshot([heatTile], "detail")
 ```
 
 ## Step 8: Build the top customers table
@@ -153,7 +153,7 @@ dashboard="ID_OF_DASHBOARD"
 rowHeatmapTable="ID_OF_ROW_HEATMAP_TABLE"
 tableTile=Insert(rowHeatmapTable, { type: "ref", ref: "TableTile", name: "TableTile_TopCustomers", width: "fill_container", context: "Top 10 customers by MRR. Columns: Customer, MRR, Tenure, Status. Sort by MRR descending by default. Tabular numerics on MRR column. Status pairs colour with a text label. Virtualised after 50 rows.", metadata: { type: "interactive", testId: "top-customers-table", aria: { role: "grid" }, analytics: { event: "dashboard.table_sort" } } })
 Get(dashboard, (n, c) => c.problems && Print(n.name, c.problems), { resolveInstances: true })
-TakeScreenshot([dashboard])
+TakeScreenshot([dashboard], "detail")
 ```
 
 ## Step 9: Default chart styling
@@ -190,7 +190,7 @@ Step 8 screenshotted the finished dashboard in `light`, the default `mode`, and 
 ```js
 dashboard="ID_OF_DASHBOARD"
 Update(dashboard, { theme: { mode: "dark" } })
-TakeScreenshot([dashboard])
+TakeScreenshot([dashboard], "detail")
 ```
 
 When the dark screenshot holds (the Viridis cells and their labels look the same as in light, and `$chart1` black still reads as a series against the dark `$surface`; if it does not, swap that series to another Okabe-Ito hue), restore `light`, screenshot it, and clear the marker, since the frame's checks are now done:
@@ -198,7 +198,7 @@ When the dark screenshot holds (the Viridis cells and their labels look the same
 ```js
 dashboard="ID_OF_DASHBOARD"
 Update(dashboard, { theme: { mode: "light" }, placeholder: false })
-TakeScreenshot([dashboard])
+TakeScreenshot([dashboard], "detail")
 ```
 
 Confirm:

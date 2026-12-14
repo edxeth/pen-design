@@ -11,7 +11,7 @@ For a website or web app, `read_skill({ path: "code-website.md" })`. For anythin
 ## 1. Read the design at its source
 
 - A code build never edits the design. The only nodes it may add are the `browser` previews of step 4.
-- Fix the scope first: the frames the user named, or the selection that `get_app_state` reports. With neither, take the top-level screen frames of the active page, as `code-website.md` does: in a file with regions, those in `SourceOfTruth`; never the `Cover`, a reusable component, or a frame in `Exploration` or `Archive`. Name each frame in scope in the report.
+- Fix the scope first: the frames the user named, or the user's selection (`Selection()` inside `execute`). With neither, take the top-level screen frames of the active page, as `code-website.md` does: in a file with regions, those in `SourceOfTruth`; never the `Cover`, a reusable component, or a frame in `Exploration` or `Archive`. Name each frame in scope in the report.
 - For each frame in scope, read:
   - its structure and resolved bounds with a `Get` visitor (`c.bounds`), including its width, and per element its size, padding, gap, radius, type, and raw fills;
   - its copy, its icons (`library` and name), and its image fills;

@@ -118,7 +118,7 @@ card1=Insert(listings, {
     "cta/label": { content: "Shop now" }
   }
 })
-TakeScreenshot([card1])
+TakeScreenshot([card1], "detail")
 ```
 
 No image in this instance — the slot stays empty. The card carries a `cta` button, so the instance gets `metadata` in the call that creates it, like every interactive node.
@@ -141,7 +141,7 @@ card2=Insert(listings, {
 })
 thumbFill=Replace(card2 + "/thumbnail", { type: "frame", name: "Thumbnail", width: 320, height: 200 })
 Insert(thumbFill, { type: "ref", ref: "ImageBlock", name: "FrenchPressImage" })
-TakeScreenshot([card2])
+TakeScreenshot([card2], "detail")
 ```
 
 `Replace` on the instance path swaps the slot node for a new container; the `ImageBlock` ref then goes inside it with a plain `Insert`. Set the image on the `ImageBlock`'s own image-bearing child (a fill of `type: "image"`, never a `src` property). If a descendant key such as `thumbnail` is a name that is not unique in the component, use the node's id instead.
@@ -163,7 +163,7 @@ card3=Insert(listings, {
     "cta/label": { content: "Add to cart" }
   }
 })
-TakeScreenshot([card3])
+TakeScreenshot([card3], "detail")
 ```
 
 `"cta/label"` works because `cta` is a component instance. Ordinary frames such as `footer` never appear in a key. **Correction:** earlier versions of this example used `"body/title"` and `"footer/cta"`; slashes are only for nested instances.
@@ -177,7 +177,7 @@ When the product data is loading, the card needs a `loading` state. `CardPrimary
 ```js
 listings="ID_OF_LISTINGS"
 cardLoading=Insert(listings, { type: "ref", ref: "CardPrimary", name: "LoadingCard", variant: { state: "loading" } })
-TakeScreenshot([cardLoading])
+TakeScreenshot([cardLoading], "detail")
 ```
 
 ---

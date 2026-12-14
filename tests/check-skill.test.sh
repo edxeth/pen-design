@@ -111,6 +111,18 @@ EOF
 run_checker
 expect_fail "an unbound id in an example is reported with the rebind hint" "uses an unbound name (someCardId is not defined)"
 
+# execute.md of CLI 0.3.23: Selection, ReadAsset, WriteAsset and EditAsset are execute functions, not unbound names.
+new_case selection-and-asset-functions-in-example
+write_doc assets/examples/sample.md <<'EOF'
+```js
+for (const { id } of Selection()) Print(id)
+WriteAsset("shaders/paper.glsl", ReadAsset("pencil://shaders/paper.glsl"))
+EditAsset("shaders/paper.glsl", [{ find: "0.5", replace: "0.8" }])
+```
+EOF
+run_checker
+expect_ok "Selection, ReadAsset, WriteAsset and EditAsset are known execute functions in an example"
+
 new_case symbolic-id-in-reference
 write_doc references/recipes.md <<'EOF'
 ```js

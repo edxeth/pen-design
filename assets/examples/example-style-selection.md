@@ -195,7 +195,7 @@ pos=FindEmptySpace(pageId, { width: 240, height: 120, padding: 80 })
 btn=Insert(pos.parentId, { type: "frame", name: "Button_Primary", reusable: true, x: pos.x, y: pos.y, layout: "horizontal", alignItems: "center", justifyContent: "center", gap: 8, height: 44, padding: [0, 16], cornerRadius: 8, fill: "$accent", placeholder: true, context: "Primary CTA button. Uses $accent, $accentHover. 44px height, 16px horizontal padding. Hover increases contrast (lighter accent in dark; darker accent in light). Focus ring uses $focusRing at 2px.", metadata: { type: "interactive", testId: "button-primary", aria: { role: "button" } } })
 Insert(btn, { type: "text", name: "Label", content: "Button", fontFamily: "$fontBody", fontWeight: "$fontWeightMedium", fill: "$bg" })
 Get(btn, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([btn])
+TakeScreenshot([btn], "detail")
 ```
 
 The label color `$bg` is chosen for contrast against `$accent`. Build Button_Secondary, Button_Ghost, and Button_Destructive in the same way, one chunk each, with a screenshot after each and `metadata` in each creating call. Each component keeps `placeholder: true` until its own problem read and screenshot are clean; the next chunk's call clears it first (`Update(btn, { placeholder: false })` after rebinding `btn`). `$fontWeightMedium` is a string variable (`"500"`) declared with the other weights in step 7.
@@ -214,7 +214,7 @@ review=Insert(pos.parentId, { type: "frame", name: "StarterComponents_Review", x
 for (const [name, ref, type] of starters) Insert(review, { type: "ref", ref, name: "Review_" + name, metadata: { type, testId: "review-" + name.toLowerCase() } })
 Get(review, (n, c) => c.problems && Print(n.name, c.problems), { resolveInstances: true })
 Update(review, { theme: { mode: "dark" } })
-TakeScreenshot([review])
+TakeScreenshot([review], "detail")
 ```
 
 When no problems are printed and the dark screenshot holds, restore `light`, the default, screenshot again, and clear the marker:
@@ -222,7 +222,7 @@ When no problems are printed and the dark screenshot holds, restore `light`, the
 ```js
 review="ID_OF_REVIEW"
 Update(review, { theme: { mode: "light" }, placeholder: false })
-TakeScreenshot([review])
+TakeScreenshot([review], "detail")
 ```
 
 Confirm, in both modes:

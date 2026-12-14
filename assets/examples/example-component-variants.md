@@ -123,7 +123,7 @@ btnPrimary=Insert(family, { type: "frame", name: "Button_Primary", reusable: { t
 iconLeading=Insert(btnPrimary, { type: "frame", name: "Slot_IconLeading", slot: [], context: "Optional leading icon. Fill by passing an icon node through descendants. Leave empty when unused." })
 label=Insert(btnPrimary, { type: "text", name: "Label", content: "Button", enabled: "$btn-label-on", fontSize: "$textBase", fontWeight: "$fontMedium", fill: "$onAccent", context: "Required label. Override with descendants.Label.content." })
 iconTrailing=Insert(btnPrimary, { type: "frame", name: "Slot_IconTrailing", slot: [], context: "Optional trailing icon. Fill by passing an icon node through descendants. Leave empty when unused." })
-TakeScreenshot([btnPrimary])
+TakeScreenshot([btnPrimary], "detail")
 ```
 
 Narrate what landed (padding, label contrast on the accent fill) before building the next variant.
@@ -134,7 +134,7 @@ Narrate what landed (padding, label contrast on the accent fill) before building
 family="ID_OF_FAMILY"
 btnGhost=Insert(family, { type: "frame", name: "Button_Ghost", reusable: { tone: "ghost" }, layout: "horizontal", alignItems: "center", justifyContent: "center", gap: "$space-2", padding: ["$space-3", "$space-5"], cornerRadius: "$radiusMd", fill: "$btn-ghost-fill", opacity: "$btn-opacity", stroke: "$btn-ring-color", strokeWidth: "$btn-ring-width", strokeAlignment: "outer", context: "Tertiary action button. status: ready. Use for low-emphasis actions inside dense UI. Same slots as Button_Primary.", metadata: { type: "interactive", testId: "button-ghost", aria: { role: "button" } } })
 ghostLabel=Insert(btnGhost, { type: "text", name: "Label", content: "Button", enabled: "$btn-label-on", fontSize: "$textBase", fontWeight: "$fontMedium", fill: "$textPrimary" })
-TakeScreenshot([btnGhost])
+TakeScreenshot([btnGhost], "detail")
 ```
 
 `Button_Secondary` (outline `$border`, transparent fill, label `$textPrimary`), `Button_Destructive` (fill `$danger`, label `$onDanger`), and `Button_IconOnly` (square aspect, single icon slot, no label) follow the same shape, each with its `tone` value in `reusable`. Each gets its own state-aware fill token, the same padding ramp, a `context` string naming its role and status, and `metadata` with `type: "interactive"` and a default `testId` that each instance overrides with its own.
@@ -154,7 +154,7 @@ btnPrimary="ID_OF_BTN_PRIMARY"
 loadingGroup=Insert(btnPrimary, { type: "frame", name: "Slot_Loading", layout: "horizontal", gap: "$space-2", alignItems: "center", enabled: "$btn-loading-on" })
 spinner=Insert(loadingGroup, { type: "icon", name: "Spinner", library: "lucide", icon: "loader-circle", width: 16, height: 16, fill: "$onAccent" })
 loadingLabel=Insert(loadingGroup, { type: "text", name: "LoadingLabel", content: "Saving...", fontSize: "$textBase", fontWeight: "$fontMedium", fill: "$onAccent" })
-TakeScreenshot([btnPrimary])
+TakeScreenshot([btnPrimary], "detail")
 ```
 
 The schema has no animation property, so the spin is a handoff note: record it in the spinner's `context` (`"Rotates continuously, 800ms linear."`). A button that hugs its content grows when `Saving...` is longer than its label, so give the variant a fixed `width`, the default variant's width read with a `Get` visitor's `c.bounds`, before the loading group switches on.
@@ -167,7 +167,7 @@ Per `references/iconography.md` § Icon-only versus paired with text: an icon-on
 family="ID_OF_FAMILY"
 btnIconOnly=Insert(family, { type: "frame", name: "Button_IconOnly", reusable: { tone: "icon-only" }, layout: "horizontal", width: 44, height: 44, cornerRadius: "$radiusMd", alignItems: "center", justifyContent: "center", fill: "$btn-ghost-fill", opacity: "$btn-opacity", stroke: "$btn-ring-color", strokeWidth: "$btn-ring-width", strokeAlignment: "outer", context: "Icon-only button. status: ready. Square 44x44. aria-label is the action verb (e.g. 'Edit', 'Delete', 'Send'). Tooltip uses the same label on hover. Never ship without both.", metadata: { type: "interactive", testId: "button-icon-only", aria: { role: "button", label: "Override per instance with the action verb" } } })
 iconSlot=Insert(btnIconOnly, { type: "frame", name: "Slot_Icon", slot: [], context: "Required icon. Pass an icon node from the project's icon library." })
-TakeScreenshot([family])
+TakeScreenshot([family], "detail")
 ```
 
 The variant's `context` documents the `aria-label` shape so the engineer reading the design knows what to wire up.
@@ -197,7 +197,7 @@ Get(family, (n, c) => Print(c.depth, n.name, c.bounds.width, c.bounds.height, c.
 review=Insert(pos.parentId, { type: "frame", name: "ButtonStates_Review", x: pos.x, y: pos.y, layout: "horizontal", gap: "$space-4", padding: "$space-6", fill: "$surface", placeholder: true, context: "Review row: Button_Primary in each state. For verification, not for consumers." })
 for (const st of ["default", "hover", "focus", "pressed", "disabled", "loading"]) Insert(review, { type: "ref", ref: family, variant: { tone: "primary" }, name: "Primary_" + st, theme: { state: st }, metadata: { type: "interactive", testId: "review-button-primary-" + st } })
 for (const tone of ["secondary", "destructive", "ghost", "icon-only"]) Insert(review, { type: "ref", ref: family, variant: { tone }, name: "Default_" + tone, metadata: { type: "interactive", testId: "review-button-" + tone } })
-TakeScreenshot([family, review])
+TakeScreenshot([family, review], "detail")
 ```
 
 The review row holds every state of the primary tone and the default state of the other four, so it covers all five variants. It gets one screenshot per `mode` value; the family itself gets no `theme`, because a `theme` on the component could carry into every instance of it. Switch the row to `dark`:
@@ -205,7 +205,7 @@ The review row holds every state of the primary tone and the default state of th
 ```js
 review="ID_OF_REVIEW"
 Update(review, { theme: { mode: "dark" } })
-TakeScreenshot([review])
+TakeScreenshot([review], "detail")
 ```
 
 When no problems were printed and both modes look right, restore `light`, the default, screenshot again, and clear both markers, since the family's and the review row's checks are done:
@@ -215,7 +215,7 @@ family="ID_OF_FAMILY"
 review="ID_OF_REVIEW"
 Update(review, { theme: { mode: "light" }, placeholder: false })
 Update(family, { placeholder: false })
-TakeScreenshot([review])
+TakeScreenshot([review], "detail")
 ```
 
 Per `references/states.md` § Verification, look at the worst-state cases first (focus, disabled, loading). Confirm:

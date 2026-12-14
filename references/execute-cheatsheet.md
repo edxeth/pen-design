@@ -17,6 +17,9 @@ Older Pen documentation, older versions of this skill, and many pasted snippets 
 | `icon_font`, `iconFontName`, `iconFontFamily`, `iconName`, `fontSize` on icons | `type: "icon"` with `library`, `icon`, `width`, `height` |
 | an `image` node | an image fill on a frame or rectangle, written by `Generate` |
 | the target-first `Generate` argument order, the older stock-photo mode name | type first, as `generate.md` shows |
+| `Generate("stock", ...)` as the first choice for a photo | `"ai"` first; `"stock"` only as its fallback, under the conditions in `generate.md` (a second, revised `"ai"` attempt failed too; a deferred generation has not failed; a research board about real, named places or things may start with stock) |
+| a hand-written glass shader for liquid glass | `effect: { type: "glass", refraction, depth, blur, tint }` on a node without an opaque fill (`execute.md` § Glass effect of desktop 2.0.3, schema 2.28); CLI 0.3.23 rejects the type |
+| `scripts-and-shaders.md`; shader and script files written with your own file tools | `execute.md` § Scripts and shaders and `goodies.md`; `ReadAsset`, `WriteAsset`, and `EditAsset` inside `execute` |
 | `paddingTop` and other single sides, `{ top, left }` objects, padding on text | `padding` on a frame: one value, `[vertical, horizontal]`, or `[top, right, bottom, left]` |
 | `flex`, `row`, `column`, `grid`, `flex_end`, `stretch`, `wrap` | `layout`, `justifyContent`, `alignItems` with the schema's values; single axis, no wrapping |
 | `"100%"`, `{ sizing: ... }`, `calc(...)`, `vh` | a number, `"fit_content"`, `"fill_container"`, with a fallback such as `"fill_container(320)"` |
@@ -40,7 +43,7 @@ mdId=Insert(buttonId, { type: "frame", name: "Button_Md", reusable: { size: "md"
 Insert(mdId, { type: "text", name: "Label", content: "Continue", fontSize: 14, fill: "$text-on-accent" })
 lgId=Insert(buttonId, { type: "frame", name: "Button_Lg", reusable: { size: "lg" }, padding: [14, 24], cornerRadius: 8, fill: "$accent" })
 Insert(lgId, { type: "text", name: "Label", content: "Continue", fontSize: 16, fill: "$text-on-accent" })
-TakeScreenshot([buttonId])
+TakeScreenshot([buttonId], "detail")
 ```
 
 ## Layout traps beyond Pen's rules
@@ -57,6 +60,6 @@ Use numbers when a screenshot shows something off that you cannot measure (*"the
 2. **Fix** in one call, for example `Update(buttonId, { fill: "$brand-green" })` and `Update(linkRowId, { padding: [8, 0, 0, 0] })`. Read the current padding first when other sides must stay.
 3. **Verify structure.** Run the same visitor and confirm only the intended bounds changed.
 4. **Verify properties.** `Print(Get(buttonId, { depth: 0 }))` and confirm `fill` is still `$brand-green`, not a raw hex.
-5. **Sign off.** `TakeScreenshot([cardId])`, scoped to the changed subtree, once.
+5. **Sign off.** `TakeScreenshot([cardId], "detail")`, scoped to the changed subtree, once.
 
 When a property error names a property, check it against `pen-schema.md` from the connected server before guessing.

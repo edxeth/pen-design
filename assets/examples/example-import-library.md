@@ -74,7 +74,7 @@ title=Insert(form, { type: "text", name: "Title", content: "Sign in", fontSize: 
 email=Insert(form, { type: "ref", ref: "Input", name: "EmailField", descendants: { label: { content: "Email" } }, metadata: { type: "interactive", testId: "signin-email-input", validation: { required: true, errorCopy: { required: "Enter your email." } } } })
 pwd=Insert(form, { type: "ref", ref: "Input", name: "PasswordField", descendants: { label: { content: "Password" } }, metadata: { type: "interactive", testId: "signin-password-input", validation: { required: true, errorCopy: { required: "Enter your password." } } } })
 submit=Insert(form, { type: "ref", ref: "ButtonPrimary", name: "SubmitButton", descendants: { label: { content: "Sign in" } }, metadata: { type: "interactive", testId: "signin-submit-button", analytics: { event: "auth.signin_attempt" } } })
-TakeScreenshot([form])
+TakeScreenshot([form], "detail")
 ```
 
 Three non-obvious decisions in this form spec:
@@ -103,7 +103,7 @@ That screenshot shows the default `light` mode. The form gets one per `mode` val
 ```js
 form="ID_OF_FORM"
 Update(form, { theme: { mode: "dark" } })
-TakeScreenshot([form])
+TakeScreenshot([form], "detail")
 ```
 
 When the library's dark values hold (title, labels, and the hairline border stay visible against `$surface`), restore `light`, screenshot it, and clear the marker, since the form's checks are done:
@@ -111,7 +111,7 @@ When the library's dark values hold (title, labels, and the hairline border stay
 ```js
 form="ID_OF_FORM"
 Update(form, { theme: { mode: "light" }, placeholder: false })
-TakeScreenshot([form])
+TakeScreenshot([form], "detail")
 ```
 
 ## What this example demonstrates

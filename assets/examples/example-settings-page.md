@@ -47,7 +47,7 @@ mainNav=Insert(screen, { type: "ref", ref: "MainNav", theme: { state: "collapsed
 settingsNav=Insert(screen, { type: "frame", name: "SettingsNav", layout: "vertical", gap: "$space-1", padding: "$space-4", width: 240, fill: "$surface", context: "Settings section list. Active section is highlighted with $accent background; others use $textSecondary." })
 settingsContent=Insert(screen, { type: "frame", name: "SettingsContent", layout: "vertical", gap: "$space-6", padding: "$space-8", width: "fill_container", height: "fill_container", context: "Slot for the active section's body. Profile section renders here by default." })
 Get(screen, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([screen])
+TakeScreenshot([screen], "detail")
 ```
 
 The settings sidebar's section list is built next as four `LinkText` rows (`Profile`, `Notifications`, `Billing`, `Integrations`), with the active one highlighted; each row's creating call gives it `metadata` such as `{ type: "interactive", testId: "settings-nav-profile", aria: { role: "link" } }`. When the shell's screenshot and problem read are clean, the shell is done; the next call clears its marker before it builds a section.
@@ -78,7 +78,7 @@ displayName=Insert(profile, { type: "ref", ref: "Field", descendants: { label: {
 email=Insert(profile, { type: "ref", ref: "Field", descendants: { label: { content: "Email" }, input: { content: "alex@startup.io" }, action: { content: "Change email" } }, context: "Read-only; the action link opens a secure flow with re-auth and verification, that flow lives in Auth / ChangeEmail.", metadata: { type: "interactive", testId: "profile-change-email", analytics: { event: "settings.change_email_start" } } })
 tz=Insert(profile, { type: "ref", ref: "Select", descendants: { label: { content: "Timezone" }, value: { content: "Australia/Sydney (AEDT)" } }, context: "Autosaves on selection. Used for scheduled digests, due-date calculations, and displayed timestamps.", metadata: { type: "interactive", testId: "profile-timezone-select" } })
 Get(profile, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([profile])
+TakeScreenshot([profile], "detail")
 ```
 
 That's one section done. The other three follow the same shape: a frame, a heading, a stack of refs, every interactive node carrying a `context` that names the behaviour and `metadata` with its `testId`. Each section keeps `placeholder: true` until its own problem read and screenshot are clean; the next section's call clears it first, without waiting for the rest.
@@ -104,7 +104,7 @@ sysGroup=Insert(notifs, { type: "frame", name: "SystemGroup", layout: "vertical"
 systemTitle=Insert(sysGroup, { type: "text", content: "System", fontSize: "$textSm", fontWeight: "600", fill: "$textSecondary" })
 sBilling=Insert(sysGroup, { type: "ref", ref: "Toggle", descendants: { label: { content: "Billing receipts" } }, theme: { state: "on" }, context: "Cannot be disabled in some jurisdictions; legal compliance.", metadata: { type: "interactive", testId: "notif-billing-receipts", aria: { role: "switch" } } })
 Get(notifs, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([notifs])
+TakeScreenshot([notifs], "detail")
 ```
 
 ## Step 7. Billing section (explicit Save)
@@ -127,7 +127,7 @@ addrCity=Insert(formBody, { type: "ref", ref: "Field", descendants: { label: { c
 addrPost=Insert(formBody, { type: "ref", ref: "Field", descendants: { label: { content: "Postcode" }, input: { content: "2000" } }, metadata: { type: "interactive", testId: "billing-postcode", validation: { required: true, pattern: "^[0-9]{4}$", errorCopy: { format: "Use a 4-digit postcode." } } } })
 cancelBlock=Insert(billing, { type: "ref", ref: "DangerZone", descendants: { title: { content: "Cancel subscription" }, body: { content: "You'll keep access until the end of the current billing period." }, action: { content: "Cancel subscription" } }, context: "Confirmation modal before destructive action: type the workspace name to confirm. Per voice.md: irreversible actions name the consequence first.", metadata: { type: "interactive", testId: "billing-cancel-subscription", analytics: { event: "billing.cancel_start" } } })
 Get(billing, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([billing])
+TakeScreenshot([billing], "detail")
 ```
 
 ## Step 8. Integrations section
@@ -145,7 +145,7 @@ slack=Insert(grid, { type: "ref", ref: "IntegrationCard", descendants: { title: 
 linear=Insert(grid, { type: "ref", ref: "IntegrationCard", descendants: { title: { content: "Linear" }, body: { content: "Connected to acme-design." }, action: { content: "Disconnect" } }, metadata: { type: "interactive", testId: "integration-linear-disconnect", analytics: { event: "integration.disconnect", props: { provider: "linear" } } } })
 github=Insert(grid, { type: "ref", ref: "IntegrationCard", descendants: { title: { content: "GitHub" }, body: { content: "Mirror PR comments into threads." }, action: { content: "Connect" } }, metadata: { type: "interactive", testId: "integration-github-connect", analytics: { event: "integration.connect", props: { provider: "github" } } } })
 Get(integ, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([integ])
+TakeScreenshot([integ], "detail")
 ```
 
 With a clean read and screenshot, Integrations is done:

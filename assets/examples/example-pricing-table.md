@@ -63,7 +63,7 @@ row="ID_OF_ROW"
 free=Insert(row, { type: "ref", ref: "Card_Pricing", name: "Tier_Free", descendants: { Tier: { content: "Free" }, Price: { content: "$0" }, Period: { content: "forever" }, Description: { content: "For trying things out." }, CtaLabel: { content: "Start free" } }, metadata: { type: "interactive", testId: "pricing-free-cta", analytics: { event: "pricing.cta_click", props: { tier: "free" } } } })
 freeFeatures=Replace(free + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
 for (const f of ["Up to 3 projects", "Unlimited members", "Community support", "1 GB storage"]) Insert(freeFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
-TakeScreenshot([free])
+TakeScreenshot([free], "detail")
 ```
 
 ## Step 5: Build the Pro tier (highlighted)
@@ -76,7 +76,7 @@ cardHL="ID_OF_CARD_PRICING_HIGHLIGHTED"
 pro=Insert(row, { type: "ref", ref: cardHL, name: "Tier_Pro", metadata: { type: "interactive", testId: "pricing-pro-cta", analytics: { event: "pricing.cta_click", props: { tier: "pro" } } } })
 proFeatures=Replace(pro + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
 for (const f of ["Everything in Free", "Unlimited projects", "Priority support", "100 GB storage", "Custom roles & permissions", "Audit log"]) Insert(proFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
-TakeScreenshot([pro])
+TakeScreenshot([pro], "detail")
 ```
 
 The Pro instance needs `Card_Pricing_Highlighted` to exist first (`cardHL` above is its id). If the library does not have it, define it before running the Pro call, in the library document:
@@ -89,7 +89,7 @@ badge=Insert(cardHL, { type: "frame", name: "PopularBadge", layout: "horizontal"
 Insert(badge, { type: "text", name: "BadgeLabel", content: "Most popular", fontSize: 12, fontWeight: "500", fill: "$bg" })
 Insert(cardHL, { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container", slot: [] })
 Get(cardHL, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([cardHL])
+TakeScreenshot([cardHL], "detail")
 ```
 
 With no problems printed and the screenshot showing the border and badge, the component is done; clear its marker before the Pro call uses it:
@@ -111,7 +111,7 @@ row="ID_OF_ROW"
 team=Insert(row, { type: "ref", ref: "Card_Pricing", name: "Tier_Team", descendants: { Tier: { content: "Team" }, Price: { content: "$24" }, Period: { content: "per user / month" }, Description: { content: "For teams that need scale." }, CtaLabel: { content: "Contact sales" } }, metadata: { type: "interactive", testId: "pricing-team-cta", analytics: { event: "pricing.cta_click", props: { tier: "team" } } } })
 teamFeatures=Replace(team + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
 for (const f of ["Everything in Pro", "SSO + SCIM", "SLA 99.9%", "Dedicated CSM", "Custom contract", "1 TB storage"]) Insert(teamFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
-TakeScreenshot([screen])
+TakeScreenshot([screen], "detail")
 ```
 
 ## Step 7: Microcopy pass
@@ -159,7 +159,7 @@ The pricing frame gets one screenshot per `mode` value. First the problem read a
 screen="ID_OF_SCREEN"
 Get(screen, (n, c) => c.problems && Print(n.name, c.problems), { resolveInstances: true })
 Update(screen, { theme: { mode: "dark" } })
-TakeScreenshot([screen])
+TakeScreenshot([screen], "detail")
 ```
 
 With no problems printed and the dark screenshot clean, restore `light`, the default, screenshot it, and clear the marker, since the frame's checks are done:
@@ -167,7 +167,7 @@ With no problems printed and the dark screenshot clean, restore `light`, the def
 ```js
 screen="ID_OF_SCREEN"
 Update(screen, { theme: { mode: "light" }, placeholder: false })
-TakeScreenshot([screen])
+TakeScreenshot([screen], "detail")
 ```
 
 Confirm, in both modes:

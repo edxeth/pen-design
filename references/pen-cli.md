@@ -1,6 +1,6 @@
 # `@pen.dev/cli` reference (headless use)
 
-The CLI runs the Pen editor engine without a GUI. Use it only when the user asks for headless work or the context is unambiguously headless (CI, scripted batch, bulk export). The installed `pen --help` and `pen interactive --help` are authoritative for commands, flags, and environment variables; this file records what they do not say, as of CLI 0.3.19 ([tested versions](../README.md#tested-versions)). Online docs: <https://docs.pen.dev/for-developers/pen-cli>.
+The CLI runs the Pen editor engine without a GUI. Use it only when the user asks for headless work or the context is unambiguously headless (CI, scripted batch, bulk export). The installed `pen --help` and `pen interactive --help` are authoritative for commands, flags, and environment variables; this file records what they do not say, as of CLI 0.3.23 ([tested versions](../README.md#tested-versions)). Online docs: <https://docs.pen.dev/for-developers/pen-cli>.
 
 Canonical names are the package `@pen.dev/cli` and the command `pen`. The older `@pencil.dev/cli` package and `pencil` command are legacy aliases.
 
@@ -21,7 +21,7 @@ If the user explicitly directs you to the CLI ("run pen with --in and --out"), f
 | The user is editing live in the desktop app | Desktop server (`execute`) | Live sync and screenshots after each chunk |
 | Interactive design session | Desktop server | The CLI is invisible and one-shot |
 | CI job, no desktop app | CLI | No GUI available |
-| Batch of files | CLI, one `pen` command per file | `--tasks` currently stops after the first successful task |
+| Batch of files | CLI, one `pen` command per file | `--tasks` stopped after the first successful task on an earlier CLI (not rechecked on 0.3.23) |
 | Bulk export to PNG, JPEG, WEBP, PDF, SVG | CLI `--export` | Writes files directly |
 | "Design this without opening the editor" | CLI | Explicit headless intent |
 | Human in the loop but wants headless | Ask first | The CLI needs credentials and writes elsewhere |
@@ -39,8 +39,8 @@ If the user explicitly directs you to the CLI ("run pen with --in and --out"), f
 
 One-shot AI generation: `pen --in input.pen --out output.pen --prompt "..."`. Flags are in `pen --help`. What it does not say:
 
-- `--tasks` currently exits after the first successful task, so run one command per task.
-- `--prompt-file` attaches an image or a text file to the prompt; it is not the prompt text. `--export` takes a file path, not a format name.
+- `--tasks` exited after the first successful task on an earlier CLI (not rechecked on 0.3.23), so run one command per task.
+- `--prompt-file` attaches an image or a text file to the prompt; it is not the prompt text. `--export` takes a file path, not a format name: the format comes from `--export-type` (`png` by default), not from the file's extension, so `--export hero.jpg` alone writes a PNG. `--export-node <id>` picks the node or page to export (default: the first page with content). A failed export prints `Failed to export: ...` and ends the command with exit status 1 (seen with an unknown node id).
 - `pen --in design.pen --export design.png --export-scale 2` exports without a prompt.
 - The parser can silently ignore flags it does not know, so confirm every flag against `pen --help` before relying on it. `--export-dir`, `--temperature`, `--parallel`, and `--debug` are not supported.
 
@@ -48,12 +48,15 @@ One-shot AI generation: `pen --in input.pen --out output.pen --prompt "..."`. Fl
 
 ```bash
 pen interactive --app <name> [--in <file.pen>]      # connect to a running pen.dev app, for example "desktop"
-pen interactive --out <file.pen> [--in <file.pen>]  # headless: edit a file with no app
+pen interactive --in <file.pen> [--out <file.pen>]  # headless: edit a file with no app
+pen interactive --out <file.pen>                    # headless, on an empty canvas
 ```
+
+Without `--out`, `save()` writes to the `--in` file itself. Pass `--out` when the input must stay as it is.
 
 `pen interactive --help` documents the shell, its helpers, and its tool calls. `pen interactive --app desktop --in <file>` does not switch the document the desktop app has open; trust `get_app_state` for the true active document.
 
-**CLI 0.3.19 runs the API of before desktop 2.0.0.** Its bundled docs are schema 2.25 and its engine has no pages: `Pages` is not defined, `FindEmptySpace` takes one object (`FindEmptySpace({ width, height, nodeId })`) and rejects the 2.0.0 form with `FindEmptySpace expects an object with width and height properties!`, and a top-level frame is inserted into `document`, or into the `parentId` that `FindEmptySpace` returns when it returns one (the first three run headless on a scratch file). The snippets in this skill use the desktop 2.0.0 forms, so translate them for a headless run, and read `execute.md` from the CLI itself first. CLI 0.3.19 cannot read a document saved by desktop 2.0.0: it reports `Document is not valid: /version - expected "2.25", got "2.26"` and `Unsupported file format: 2.26`, then opens an empty document instead (run on a scratch copy). Desktop 2.0.0 saves every document it opens as 2.26, so do not run CLI 0.3.19 on a file the 2.0.0 app has saved: it would work on an empty document, and a save over the original would lose the design.
+**CLI 0.3.23 runs the page API, on an older schema than the desktop.** `Pages()`, `Selection()`, `FindEmptySpace(pageId, { width, height })`, a frame inserted into a page, `TakeScreenshot` with `"detail"`, and `ReadAsset`, `WriteAsset`, and `EditAsset` work headless as `execute.md` describes, and the forms of before desktop 2.0.0 fail with the desktop's errors (run on a scratch file). CLI 0.3.19 and older still run the earlier API: one-object `FindEmptySpace`, no pages, frames inserted into `document`. The CLI's schema is 2.26, while the docs bundled with desktop 2.0.3 give 2.28: CLI 0.3.23 rejects `effect: { type: "glass" }`, and it refuses to open a 2.28 document with `Document is not valid: /version - expected "2.26", got "2.28"`, `Unsupported file format: 2.28`, and `Failed to open document` (run on a scratch file whose version field was changed by hand, not on a file the 2.0.3 app saved). Whether the 2.0.3 app saves its files as 2.28 was not checked. When a headless run stops at start with this error, tell the user that the CLI is older than the file's schema, and do not work around it. CLI 0.3.19 was worse: on a 2.26 file it opened an empty document instead, and a save over the original would have lost the design.
 
 The CLI's own packaged `SKILL.md` recommends the CLI as the first choice for agents. This skill's default is different on purpose: when the user is working in the desktop app, edit live there. Use the CLI's guidance only inside an explicitly headless task.
 

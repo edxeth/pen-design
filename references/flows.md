@@ -262,7 +262,7 @@ What plausible looks like, by surface:
 
 **Anti-pattern reminder:** the AI tells in [distinctiveness-checklist.md](distinctiveness-checklist.md#ai-tells) ban fabricated numbers, fake metrics, and placeholder names like John Doe / Acme. This file extends that with positive guidance — plausible content has *texture*: variation in length, in shape, in distribution. AI defaults are smooth; real data is bumpy.
 
-For images, use `Generate("ai", nodeId, "<prompt>")` or `Generate("stock", nodeId, "<query>")` (read `generate.md` from the runtime docs first). Don't leave gray rectangles labeled "Image".
+For images, use `Generate("ai", nodeId, "<prompt>")`; `Generate("stock", nodeId, "<query>")` is only its fallback, under the conditions `generate.md` gives (read it from the runtime docs first). Don't leave gray rectangles labeled "Image".
 
 ## Deep links & shareable URLs
 

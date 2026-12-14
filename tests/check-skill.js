@@ -111,7 +111,9 @@ function runSnippet(rel, line, code, enforceBindings) {
     },
     Move() {}, Delete() {}, Generate() {}, SetVariables() {}, Print() {}, TakeScreenshot() {}, Export() {},
     Get: () => [], GetVariables: () => ({ variables: {}, themes: {} }),
-    Pages: () => [{ id: 'page', name: 'Page 1' }],
+    Pages: () => [{ id: 'page', name: 'Page 1', isActive: true }],
+    // execute.md of CLI 0.3.23: the selection, and the text files next to the document.
+    Selection: () => [], ReadAsset: () => '', WriteAsset() {}, EditAsset() {},
     // Desktop 2.0.0: FindEmptySpace(nodeId, input) returns the page to insert into as parentId.
     FindEmptySpace: (nodeId) => {
       if (typeof nodeId !== 'string') report(`${rel}:${line} calls FindEmptySpace without a page or node id as its first argument (the form of before desktop 2.0.0)`);

@@ -54,7 +54,7 @@ Insert(scope, { type: "text", name: "InCustomerfacingDashboard", content: "In: c
 links=Insert(cover, { type: "frame", name: "Links" })
 Insert(links, { type: "text", name: "Links", content: "Links", fill: "$textSecondary" })
 Insert(links, { type: "text", name: "BriefLinkLinear", content: "Brief: <link>. Linear: <link>. Prototype: <link>. Design system: design-system.lib.pen.", textGrowth: "fixed-width", width: "fill_container", fill: "$textPrimary" })
-TakeScreenshot([cover])
+TakeScreenshot([cover], "detail")
 ```
 
 The Cover keeps `placeholder: true` until its screenshot shows every field; the next call clears it before anything else is built.
@@ -112,7 +112,7 @@ Now the agent adds the first design under Source of Truth. For a multi-screen fl
 sourceOfTruth="ID_OF_SECTION_SOURCEOFTRUTH"
 pos=FindEmptySpace(sourceOfTruth, { width: 1440, height: 900, direction: "right", padding: 80 })
 customerDashboardDefaultDesktop=Insert(pos.parentId, { type: "frame", name: "Customer / Dashboard / Default / Desktop", width: 1440, height: 900, x: pos.x, y: pos.y, context: "Customer dashboard, default state, desktop breakpoint. Source of Truth.", placeholder: true, clip: true })
-TakeScreenshot([customerDashboardDefaultDesktop])
+TakeScreenshot([customerDashboardDefaultDesktop], "detail")
 ```
 
 The slash-delimited name is allowed in the `name` field. Slashes are forbidden in `id` (the schema rejects them). The frame keeps `placeholder: true` while the dashboard is built inside it, and is cleared once its own checks pass, before the next screen starts.
@@ -137,7 +137,7 @@ Each screen is then built inside its frame. When a screen's build is done, its o
 ```js
 selectPlan="ID_OF_SELECT_PLAN"
 Get(selectPlan, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([selectPlan])
+TakeScreenshot([selectPlan], "detail")
 ```
 
 ```js
@@ -155,7 +155,7 @@ When the agent (or designer) wants to try an alternative approach, the work goes
 exploration="ID_OF_SECTION_EXPLORATION"
 pos=FindEmptySpace(exploration, { width: 1440, height: 900, direction: "right", padding: 80 })
 customerBilling01SelectPlanExplorationBentov1=Insert(pos.parentId, { type: "frame", name: "Customer / Billing / 01 / SelectPlan / Exploration_Bento_v1", width: 1440, height: 900, x: pos.x, y: pos.y, context: "Exploration: Bento-style plan selector instead of the three-card layout. Status: draft, do not generate code from this frame.", placeholder: true, clip: true })
-TakeScreenshot([customerBilling01SelectPlanExplorationBentov1])
+TakeScreenshot([customerBilling01SelectPlanExplorationBentov1], "detail")
 ```
 
 As with every screen, its marker is cleared after its own checks. If the exploration gets promoted, the agent moves it into the Source of Truth row in one call: `FindEmptySpace` against the last frame of that row with `direction: "right"`, then `Move` and `Update` it to the returned position, renaming it to drop the `Exploration_` suffix. Don't dual-track once promoted.
@@ -168,7 +168,7 @@ Per the section convention, state matrices for each surface live in the UX State
 uxStates="ID_OF_SECTION_UXSTATES"
 pos=FindEmptySpace(uxStates, { width: 1440, height: 900, direction: "right", padding: 80 })
 customerDashboardStates=Insert(pos.parentId, { type: "frame", name: "Customer / Dashboard / States", layout: "horizontal", gap: 32, x: pos.x, y: pos.y, context: "State matrix for the Customer Dashboard: Default, Loading, Empty, Error, NoPermission.", placeholder: true, clip: true })
-TakeScreenshot([customerDashboardStates])
+TakeScreenshot([customerDashboardStates], "detail")
 ```
 
 The matrix starts empty and grows to the right as its five 1440 × 900 state frames go in; nothing else sits to the right in the UX States row, so it has room. It keeps its marker until those states are built and checked.

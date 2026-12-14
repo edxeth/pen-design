@@ -8,7 +8,7 @@ Older Pen releases exposed a set of separate tools; current builds moved their j
 
 | Older tool | Now |
 |------------|-----|
-| `get_editor_state` | `get_app_state()` for the document, selection, and essentials. `read_skill()` replaces the old "load the schema once" step |
+| `get_editor_state` | `get_app_state()` for the document and essentials, `Selection()` and `Pages()` inside `execute` for the selection and the pages. `read_skill()` replaces the old "load the schema once" step |
 | `get_guidelines` (guides) | `read_skill({ path: "guide/<name>.md" })`, for example `guide/web-app.md`, `guide/design-system.md` |
 | `get_guidelines` (styles) | `get_style()`, `get_style({ name })`, `get_style({ name, params })` |
 | `batch_design` | `execute` with a JavaScript snippet (the document parameter was `filePath` before 1.2.22, `uri` since). Same function names (`Insert`, `Copy`, `Update`, `Replace`, `Move`, `Delete`). Single-letter aliases never existed |
@@ -17,7 +17,7 @@ Older Pen releases exposed a set of separate tools; current builds moved their j
 | `set_variables` | `SetVariables({ name: { type, value } })`, merge by default |
 | `snapshot_layout` | `Get(id, (n, c) => Print(n.name, c.bounds.width, c.bounds.height, c.problems || ""))` |
 | `get_screenshot` | `TakeScreenshot([id])`, at the end of the same `execute` call |
-| `find_empty_space_on_canvas` | `FindEmptySpace` inside `execute`; its one-object form `FindEmptySpace({ width, height, nodeId })` is that of builds before desktop 2.0.0 and of CLI 0.3.19 |
+| `find_empty_space_on_canvas` | `FindEmptySpace` inside `execute`; its one-object form `FindEmptySpace({ width, height, nodeId })` is that of builds before desktop 2.0.0 and of CLI 0.3.19; CLI 0.3.23 takes the page or node id first, like the desktop |
 | `search_all_unique_properties` | A `Get` visitor that collects values, for example every raw hex fill |
 | `replace_all_matching_properties` | A `Get` visitor that calls `Update` on matches |
 | `export_nodes`, `export_html` | `Export` inside `execute`, with image and HTML formats |

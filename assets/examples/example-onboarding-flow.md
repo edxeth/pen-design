@@ -73,7 +73,7 @@ step2Content=s2.content
 s3=shell("Onboarding_03_SampleData", 3, "Onboarding step 3 of 3. Sample data or blank workspace. Skippable. Stepper 3/3 active.")
 step3Frame=s3.frame
 step3Content=s3.content
-TakeScreenshot([step1Frame])
+TakeScreenshot([step1Frame], "detail")
 ```
 
 ## Step 4: Pick the progress indicator
@@ -98,7 +98,7 @@ Insert(step1Form, { type: "text", name: "StepTitle", content: "What's your works
 Insert(step1Form, { type: "text", name: "StepSubtitle", content: "This is the name your team will see.", textGrowth: "fixed-width", width: "fill_container", fill: "$textSecondary" })
 workspaceName=Insert(step1Form, { type: "ref", ref: "Field", name: "WorkspaceNameField", descendants: { label: { content: "Workspace name" }, helper: { content: "You can change this later in settings." } }, context: "Auto-focused on screen entry. Autosaves on blur to local storage. Required to continue unless skipped.", metadata: { type: "interactive", testId: "onboarding-workspace-name", validation: { required: true, pattern: "^.{1,50}$", errorCopy: { required: "Name your workspace, or skip this step.", format: "Use 50 characters or fewer." } } } })
 Get(step1Frame, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([step1Frame])
+TakeScreenshot([step1Frame], "detail")
 ```
 
 Validation per `references/forms.md` § Validation timing: on-blur for sync constraints (length ≥ 1, max 50 chars). On Continue: validate, focus first error if any, advance if clean.
@@ -121,7 +121,7 @@ for (const [icon, label, description] of [["shield-check", "Admin", "Full access
   Insert(step2RoleGrid, { type: "ref", ref: "RoleTile", name: "Role_" + label, width: "fill_container", descendants: { icon: { icon }, label: { content: label }, description: { content: description } }, context: "Single select. Selected state uses $accent border and $accentMuted background.", metadata: { type: "interactive", testId: "onboarding-role-" + label.toLowerCase(), aria: { role: "radio" }, analytics: { event: "onboarding.role_select", props: { role: label } } } })
 }
 Get(step2Frame, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([step2Frame])
+TakeScreenshot([step2Frame], "detail")
 ```
 
 Selection state on `RoleTile`: `$accent` border + `$accentMuted` background.
@@ -139,7 +139,7 @@ step3Choice=Insert(step3Content, { type: "frame", name: "Step3_SampleDataChoice"
 Insert(step3Choice, { type: "ref", ref: "OptionCard", name: "Option_SampleData", width: "fill_container", descendants: { icon: { icon: "sparkles" }, label: { content: "Start with sample data" }, description: { content: "Pre-populated workspace with realistic example projects. Replace anytime." }, badge: { content: "Recommended for first-time users" } }, metadata: { type: "interactive", testId: "onboarding-option-sample", aria: { role: "radio" }, analytics: { event: "onboarding.data_choice", props: { choice: "sample" } } } })
 Insert(step3Choice, { type: "ref", ref: "OptionCard", name: "Option_Blank", width: "fill_container", descendants: { icon: { icon: "layout-grid" }, label: { content: "Start blank" }, description: { content: "Empty workspace. Create your first project right away." } }, metadata: { type: "interactive", testId: "onboarding-option-blank", aria: { role: "radio" }, analytics: { event: "onboarding.data_choice", props: { choice: "blank" } } } })
 Get(step3Frame, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([step3Frame])
+TakeScreenshot([step3Frame], "detail")
 ```
 
 Per `references/onboard.md` § Sample data and seeded content: most products benefit from offering both. Sample data leans toward Recommended for first-time users.
@@ -173,7 +173,7 @@ Insert(welcome, { type: "text", name: "WelcomeSubtitle", content: "Three quick s
 Insert(welcome, { type: "ref", ref: "ButtonPrimary", name: "GetStarted", descendants: { label: { content: "Get started" } }, metadata: { type: "interactive", testId: "onboarding-get-started", analytics: { event: "onboarding.start" } } })
 Insert(welcome, { type: "ref", ref: "LinkText", name: "DoThisLater", descendants: { label: { content: "I'll do this later" } }, metadata: { type: "interactive", testId: "onboarding-later", analytics: { event: "onboarding.defer" } } })
 Get(welcome, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([welcome])
+TakeScreenshot([welcome], "detail")
 ```
 
 The call first clears step 3's marker, whose checks passed. With a clean read and screenshot here, Welcome is done too:

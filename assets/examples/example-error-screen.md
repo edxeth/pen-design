@@ -84,7 +84,7 @@ Seven nodes. `Page_404` keeps `placeholder: true` until its own checks pass.
 ```js
 page404="ID_OF_PAGE404"
 Get(page404, (n, c) => Print(n.name, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 2 })
-TakeScreenshot([page404])
+TakeScreenshot([page404], "detail")
 ```
 
 Narrate:
@@ -125,7 +125,7 @@ The error code is switched off with `enabled: false` rather than set to an empty
 ```js
 pageOffline="ID_OF_PAGE_OFFLINE"
 Get(pageOffline, (n, c) => Print(n.name, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 2 })
-TakeScreenshot([pageOffline])
+TakeScreenshot([pageOffline], "detail")
 ```
 
 Narrate:

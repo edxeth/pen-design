@@ -34,7 +34,7 @@ Result: succeeds. The active document is empty; say which file you are editing.
 
 Read `design-system/README.md`, then `design-system/mobile.md` (the project's mobile commitments: iOS first, Dynamic Type respected, native gestures preserved), `design-system/navigation.md` (commits a 4-tab bottom bar with Home, Search, Notifications, Profile), `design-system/visual-style.md`, and `design-system/tokens.md`. The skill's [`references/mobile-patterns.md`](../../references/mobile-patterns.md) is the playbook for safe areas, sheet detents, keyboard handling, and haptic conventions.
 
-Read `read_skill({ path: "guide/mobile-app.md" })` for native iOS conventions.
+Read `read_skill({ path: "guide/mobile-app.md" })` for Pen's mobile screen structure (status bar, content wrapper, tab bar, screen height).
 
 Inventory components and tokens:
 
@@ -93,7 +93,7 @@ tabProfile=Insert(tabBar, { type: "ref", ref: "TabBarItem", descendants: { icon:
 ```js
 home="ID_OF_HOME"
 Get(home, (n, c) => Print(c.depth, n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 3 })
-TakeScreenshot([home])
+TakeScreenshot([home], "detail")
 ```
 
 Check: status spacer at top (47px), header centered with title left and search right, feed fills the middle, tab bar pinned to the bottom with 34px clearance below the icons. No content rendering under the home indicator. Tab labels visible. Per `references/mobile-patterns.md` § Tab bars, that's the contract. With no problems printed, Home is done: the next call clears its marker before it builds anything else.
@@ -136,7 +136,7 @@ done=Insert(accessory, { type: "ref", ref: "LinkText", descendants: { label: { c
 ```js
 compose="ID_OF_COMPOSE"
 Get(compose, (n, c) => Print(c.depth, n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 3 })
-TakeScreenshot([compose])
+TakeScreenshot([compose], "detail")
 ```
 
 Check: sheet height 422 (half of 844), keyboard height 336, backdrop fills the gap (844 - 422 - 336 = 86 ≈ status area). The text area sits above the keyboard with no overlap. Submit button is reachable in the header row. Grabber centered horizontally.
@@ -170,7 +170,7 @@ A copy plus one insert. The toast lands just below the status bar, full-bleed mi
 ```js
 confirm="ID_OF_CONFIRM"
 Get(confirm, (n, c) => Print(c.depth, n.name, c.bounds.x, c.bounds.y, c.bounds.width, c.bounds.height, c.problems || ""), { depth: 2 })
-TakeScreenshot([confirm])
+TakeScreenshot([confirm], "detail")
 ```
 
 Check: home content underneath, toast at `y: 60` (clears the 47px status spacer with 13px breathing room). Toast width 358 (390 - 32 gutters). With no problems printed, clear Confirm's marker:

@@ -206,7 +206,7 @@ grid=Insert(barsArea, {
 })
 for (let i = 0; i < 4; i++) Insert(grid, { type: "frame", name: "GridLine", width: "fill_container", height: 1, fill: "$borderMuted" })
 Move(grid, barsArea, 0)
-TakeScreenshot([chartCard])
+TakeScreenshot([chartCard], "detail")
 ```
 
 Bar heights are pixels proportional to the data value: `(value / max) × plot height`.
@@ -338,7 +338,7 @@ Insert(plot, {
   width: b.width, height: b.height, geometry: d, viewBox: [0, 0, (values.length - 1) * 10, 100],
   stroke: "$chart-1", strokeWidth: 2, strokeLinejoin: "round"
 })
-TakeScreenshot([chartCard])
+TakeScreenshot([chartCard], "detail")
 ```
 
 The viewBox's y runs down, so the path uses `100 - value`. Keep the y-axis range, the viewBox height, and the y-axis labels on the same scale.

@@ -57,7 +57,7 @@ startyourfreetrial=Insert(heroActions, { type: "ref", ref: "Button_Primary", des
 seehowitworks=Insert(heroActions, { type: "ref", ref: "Link_Text", descendants: { label: { content: "See how it works" } }, name: "See how it works", metadata: { type: "interactive", testId: "hero-how-it-works", analytics: { event: "marketing.how_it_works" } } })
 heroIllustration=Insert(marketingHero, { type: "frame", name: "HeroIllustration", width: 560, height: 480, fill: "$surfaceElevated", cornerRadius: 16 })
 Get(marketingHero, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([marketingHero])
+TakeScreenshot([marketingHero], "detail")
 ```
 
 **In Pen:** the hero is one flex row, copy left, illustration right. The off-centre feel comes from the 560-pixel copy column not being centred in the 1440-pixel frame; it sits left of the optical midline, which reads as intentional.
@@ -87,7 +87,7 @@ bentoBottom=Insert(bentoGrid, { type: "frame", name: "BentoBottom", layout: "hor
 Insert(bentoBottom, { type: "frame", name: "Tile_Insights", width: 588, height: 240, padding: 32, fill: "$surface", cornerRadius: 20, stroke: "$border", strokeWidth: 1 })
 Insert(bentoBottom, { type: "frame", name: "Tile_Selfhost", width: 588, height: 240, padding: 32, fill: "$surface", cornerRadius: 20, stroke: "$border", strokeWidth: 1 })
 Get(marketingFeatures, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([marketingFeatures])
+TakeScreenshot([marketingFeatures], "detail")
 ```
 
 **In Pen:** the bento grid is asymmetric on purpose. The large tile anchors the eye; smaller tiles compose around it. Apple's iPhone product pages popularised the pattern, and Linear's feature pages adopted it.
@@ -109,7 +109,7 @@ popularBadge=Insert(tierPro, { type: "frame", name: "PopularBadge", layout: "hor
 Insert(popularBadge, { type: "text", fontSize: 12, fontWeight: "$fontWeightMedium", name: "MostPopular", content: "Most popular", fill: "$bg" })
 tierTeam=Insert(pricingRow, { type: "frame", name: "Tier_Team", width: 360, padding: 32, fill: "$bg", cornerRadius: 16, stroke: "$border", strokeWidth: 1 })
 Get(marketingPricing, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([marketingPricing])
+TakeScreenshot([marketingPricing], "detail")
 ```
 
 **In Pen:** the highlighted Pro tier reads as the recommended pick without screaming. Stripe and Linear both use the same restraint on their pricing pages; the brief's *'don't look like every other SaaS'* is satisfied by skipping the pile-on.
@@ -130,7 +130,7 @@ for (const row of [[1, 2], [3, 4]]) {
   for (const i of row) Insert(quoteRow, { type: "frame", name: "Quote_" + i, width: 588, padding: 32, fill: "$surface", cornerRadius: 16, stroke: "$border", strokeWidth: 1 })
 }
 Get(marketingTestimonials, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([marketingTestimonials])
+TakeScreenshot([marketingTestimonials], "detail")
 ```
 
 **In Pen:** four static tiles in a 2x2 grid. Keyboard-accessible by default, no JavaScript timer, every quote visible at once.
@@ -149,7 +149,7 @@ closingActions=Insert(marketingCTAClosing, { type: "frame", name: "ClosingAction
 tryForgefreefor14days=Insert(closingActions, { type: "ref", ref: "Button_Primary", descendants: { label: { content: "Try Forge free for 14 days" } }, name: "Try Forge free for 14 days", metadata: { type: "interactive", testId: "closing-start-trial", analytics: { event: "marketing.cta_click", props: { location: "closing" } } } })
 contactsales=Insert(closingActions, { type: "ref", ref: "Link_Text", descendants: { label: { content: "Contact sales" } }, name: "Contact sales", metadata: { type: "interactive", testId: "closing-contact-sales", analytics: { event: "marketing.contact_sales" } } })
 Get(marketingCTAClosing, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([marketingCTAClosing])
+TakeScreenshot([marketingCTAClosing], "detail")
 ```
 
 ## Step 9: build the footer
@@ -169,7 +169,7 @@ colLegal=Insert(sitemap, { type: "frame", name: "Col_Legal", layout: "vertical",
 footerDivider=Insert(marketingFooter, { type: "rectangle", name: "FooterDivider", width: 1200, height: 1, fill: "$border" })
 Insert(marketingFooter, { type: "text", fontSize: 14, name: "2026ForgeLabs", content: "© 2026 Forge Labs. All rights reserved.", textGrowth: "fixed-width", width: "fill_container", fill: "$textMuted" })
 Get(marketingFooter, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([marketingFooter])
+TakeScreenshot([marketingFooter], "detail")
 ```
 
 Each column gets 4-6 links populated through children of `Col_Product`, `Col_Company`, etc. Skipped here for brevity; the pattern is one column heading text node plus link text nodes, each link created with `metadata` such as `{ type: "interactive", testId: "footer-link-changelog" }`. With a clean read and screenshot, the footer is done:

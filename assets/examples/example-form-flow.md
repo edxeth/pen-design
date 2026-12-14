@@ -77,7 +77,7 @@ signinLink=Insert(card, { type: "ref", ref: "LinkText", descendants: { label: { 
 ```js
 screen1="ID_OF_SCREEN1"
 Get(screen1, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([screen1])
+TakeScreenshot([screen1], "detail")
 ```
 
 The visitor prints only clipped nodes; no output means no layout problems. Step 1 keeps its marker until this check is clean; the next call clears it first.
@@ -120,7 +120,7 @@ resend=Insert(card2, { type: "ref", ref: "LinkText", descendants: { label: { con
 ```js
 screen2="ID_OF_SCREEN2"
 Get(screen2, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([screen2])
+TakeScreenshot([screen2], "detail")
 ```
 
 Narrate:
@@ -150,7 +150,7 @@ goCta=Insert(welcomeBlock, { type: "ref", ref: "ButtonPrimary", descendants: { l
 ```js
 screen3="ID_OF_SCREEN3"
 Get(screen3, (n, c) => c.problems && Print(n.name, c.problems))
-TakeScreenshot([screen3])
+TakeScreenshot([screen3], "detail")
 ```
 
 Narrate:
