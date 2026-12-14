@@ -18,11 +18,12 @@ Older Pen documentation, older versions of this skill, and many pasted snippets 
 | an `image` node | an image fill on a frame or rectangle, written by `Generate` |
 | the target-first `Generate` argument order, the older stock-photo mode name | type first, as `generate.md` shows |
 | `Generate("stock", ...)` as the first choice for a photo | `"ai"` first; `"stock"` only as its fallback, under the conditions in `generate.md` (a second, revised `"ai"` attempt failed too; a deferred generation has not failed; a research board about real, named places or things may start with stock) |
-| a hand-written glass shader for liquid glass | `effect: { type: "glass", refraction, depth, blur, tint }` on a node without an opaque fill (`execute.md` § Glass effect of desktop 2.0.3, schema 2.28); CLI 0.3.23 rejects the type |
+| a hand-written glass shader for liquid glass | `effect: { type: "glass", refraction, depth, blur, tint }` on a node without an opaque fill (`execute.md` § Glass effect of desktop 2.0.3, schema 2.28; accepted on a scratch document there); CLI 0.3.23 rejects the type |
 | `scripts-and-shaders.md`; shader and script files written with your own file tools | `execute.md` § Scripts and shaders and `goodies.md`; `ReadAsset`, `WriteAsset`, and `EditAsset` inside `execute` |
 | `paddingTop` and other single sides, `{ top, left }` objects, padding on text | `padding` on a frame: one value, `[vertical, horizontal]`, or `[top, right, bottom, left]` |
 | `flex`, `row`, `column`, `grid`, `flex_end`, `stretch`, `wrap` | `layout`, `justifyContent`, `alignItems` with the schema's values; single axis, no wrapping |
 | `"100%"`, `{ sizing: ... }`, `calc(...)`, `vh` | a number, `"fit_content"`, `"fill_container"`, with a fallback such as `"fill_container(320)"` |
+| `width: "$token"`, `height: "$token"`; a `$name` in text `content` | the number itself, or a sizing behaviour: desktop 2.0.3 rejects a variable there (`/width expected either number or sizing behavior`). `content` is plain text: a node with `"$label"` kept its bounds when the variable changed and reads back as `"$label"`. Padding, gap, radius, font size, and fills still bind variables |
 | `cornerRadiusTopLeft` and other per-corner names | `cornerRadius: [tl, tr, br, bl]` |
 | `prompt` and `context` node types, text styling on a `note` | a `note` with `content` and `color` only; `context` is a string property on every node |
 | sibling components picked by hand, a `variant` faked with booleans | a `variants` node, and `variant` on the `ref` ([Variants](#variants)) |

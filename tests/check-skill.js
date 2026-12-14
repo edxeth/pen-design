@@ -70,6 +70,18 @@ const ENUMS = {
   alignItems: ['start', 'center', 'end'],
 };
 
+// Schema 2.28 (desktop 2.0.3 rejects it): the size of a node is a number or a sizing
+// behaviour, never a variable. Children written inline are nodes too. Overrides on a
+// ref and its descendants are left alone: the schema allows any key there and the
+// app's answer for them was not observed.
+function checkSizes(rel, line, fn, node) {
+  if (!isNodeObject(node) || node.type === 'ref') return;
+  for (const k of ['width', 'height']) {
+    if (typeof node[k] === 'string' && node[k].startsWith('$')) report(`${rel}:${line} ${fn} binds ${k} to the variable "${node[k]}", which schema 2.28 does not allow; use a number or a sizing behaviour`);
+  }
+  if (Array.isArray(node.children)) for (const child of node.children) checkSizes(rel, line, fn, child);
+}
+
 function checkNode(rel, line, fn, node, strictType) {
   if (!isNodeObject(node)) return;
   const type = node.type;
@@ -77,6 +89,7 @@ function checkNode(rel, line, fn, node, strictType) {
   for (const [k, values] of Object.entries(ENUMS)) {
     if (node[k] !== undefined && !values.includes(node[k])) report(`${rel}:${line} ${fn} sets ${k} "${node[k]}" which the pen schema does not allow (${values.join(', ')})`);
   }
+  checkSizes(rel, line, fn, node);
   const allowed = allowedSetFor(strictType, type);
   for (const k of Object.keys(node)) {
     if (!allowed.has(k)) report(`${rel}:${line} ${fn} uses property "${k}" which the pen schema does not define${type ? ' for type ' + type : ''}`);

@@ -39,7 +39,7 @@ The discipline: a *responsive* design that's just a single column with `display:
 
 ### Breakpoint behaviour
 
-Pen's responsive model is one frame per breakpoint, sharing components and variables. Percentages are not supported. Declare breakpoint widths as `number` variables so frames and notes reference one source. The standard four work for most products:
+Pen's responsive model is one frame per breakpoint, sharing components and variables. Percentages are not supported. Declare breakpoint widths as `number` variables so the values are recorded in one place. The standard four work for most products:
 
 ```js
 SetVariables({
@@ -50,7 +50,7 @@ SetVariables({
 })
 ```
 
-Read `Print(GetVariables())` first and skip names that already exist. Then give each breakpoint frame `width: "$bpMd"` and so on.
+Read `Print(GetVariables())` first and skip names that already exist. Then give each breakpoint frame the variable's value as a number (`width: 768`): `width` and `height` take a number or a sizing behaviour, not a variable (desktop 2.0.3 rejects `width: "$name"`).
 
 Design at the smallest breakpoint first and expand. Mobile-first sizing avoids the common failure of *"designed at desktop, broken at mobile"*. The reverse is rarer: designs that work at mobile tend to expand cleanly to desktop.
 

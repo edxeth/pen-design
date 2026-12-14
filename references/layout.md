@@ -148,7 +148,7 @@ Pick one pattern per project and stay with it:
 - **Per-breakpoint frames**, for marketing pages, dashboards, and anywhere the layout shifts sharply: one sibling frame per breakpoint (`LoginPage_Desktop`, `LoginPage_Tablet`, `LoginPage_Mobile`) sharing components and variables.
 - **One fluid frame**, for app surfaces that scale predictably: `width: "fill_container"` and auto-layout that holds as the parent resizes. Test it by resizing the canvas frame.
 
-Bind content max-width to `$maxContent` (default 1200) so a project can override it in one place. Prose takes the tighter of `$maxContent` and about 65ch at its font size.
+Keep content max-width in a `maxContent` number variable (default 1200) so a project records it in one place, and write the content width as a number on the frame, the smaller of that value and the viewport width less its gutters: `width` and `height` take a number or a sizing behaviour, not a variable (desktop 2.0.3 rejects `width: "$name"`). Prose takes the tighter of `$maxContent` and about 65ch at its font size.
 
 Layout decisions per breakpoint:
 

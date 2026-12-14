@@ -22,7 +22,7 @@ The tool descriptions are always visible; these are the policies and observation
 |------|-------------------------------|
 | `get_style` | For a greenfield design with no stated direction. Load an archetype only when it matches the direction you announced, treat its fonts and colours as reference values to commit through `SetVariables` (after `GetVariables`), and drop any default that conflicts with the user's direction. |
 | `browser` | Imports a live page or checks a served build; for code builds see [`code-handoff.md`](code-handoff.md). |
-| `save` | It writes the user's file: save when the user asks or agrees. |
+| `save` | Desktop 2.0.3 wrote a scratch file within half a minute of `execute` calls, without any `save` (auto-save; the pen.dev changelog of Dec 10 names a setting that turns it off), so treat every edit as an edit to the user's file and be as sure of the target before `execute` as before `save`. With auto-save off, or before it has run, the edit is only in the app. Call `save` when the user asks or agrees. |
 
 **Opt-in tools.** `start_task`, `spawn_agents`, and `open_canvas` are absent from the default list; the server lists each only when started with its flag (`-enable_start_task`, `-enable_spawn_agents`, `-enable_open_canvas`). Do not enable one on your own. `start_task` is entry protocol step 2. `open_canvas` is no way out of failure 2: on desktop 2.0.0 with no document open it answered, like `start_task`, that a document needs to be open in the editor, and with one open it answers "This chat already has a canvas". Pen's `SKILL.md` names `import_website` for hosts without the in-app browser; the 2.0.3 desktop server does not list it, with or without the opt-in flags, so use it only when the live list shows it. On desktop 2.0.3 the schema of `start_task` requires `skills`, `direction`, `outline`, and `type`.
 
@@ -37,8 +37,8 @@ Older Pen releases exposed a larger tool set; their jobs moved inside `execute` 
 
 `execute.md` documents pages. Observed on desktop 2.0.0 beyond it ([tested versions](../README.md#tested-versions)):
 
-- A new document's first page is named "Page 1" in the app's language. A document from before 2.0.0 gets all its top-level nodes moved onto one page when 2.0.0 opens it, and is saved in the app's schema. The docs bundled with desktop 2.0.3 give schema 2.28, which CLI 0.3.23 (schema 2.26) refuses to open ([`pen-cli.md`](pen-cli.md)).
-- `get_app_state` lists the pages under Canvas Editor and marks the active one with `[active]`.
+- A new document's first page is named "Page 1" in the app's language. A document from before 2.0.0 gets all its top-level nodes moved onto one page when 2.0.0 opens it, and is saved in the app's schema. Desktop 2.0.3 saves schema 2.28, which CLI 0.3.23 (schema 2.26) refuses to open ([`pen-cli.md`](pen-cli.md)).
+- `get_app_state` lists the pages under Canvas Editor and marks the active one with `[active]`. On desktop 2.0.3, with a document that `execute` had opened by `uri` as the only one, it listed just the open document, so read pages with `Pages()`.
 - `Insert(document, <a frame>)` fails with `Only pages can be children of the document. Put it inside one of its pages.` The one-object `FindEmptySpace` of older builds fails with `First argument of FindEmptySpace must be the id of a page to search, or of a node to place next to`, and `TakeScreenshot(["document"])` fails; pass a page id.
 - A property a page does not have (`Update(pageId, { x: 0 })`) is ignored with a warning.
 - Add, rename, reorder, or delete a page only when the user asks.
@@ -57,7 +57,7 @@ In this skill's snippets `pageId` is the id of the page you work on, and `screen
 
 1. Do not fall back to the CLI, and do not edit a `.pen` file with file tools.
 2. When the user named a file, pass its `file://` URI to `execute`: the app opens it (see [Targeting a file](#targeting-a-file-uri)).
-3. When the user named none, use the project's `.pen` file (`git ls-files '*.pen'`, or `find` outside Git); with several, the one that fits the task. When none fits, create an empty file next to them, else `docs/design/<topic>.pen`, and pass its URI. An empty file (`: > <path>`) becomes a valid document on the first `execute` and `save`.
+3. When the user named none, use the project's `.pen` file (`git ls-files '*.pen'`, or `find` outside Git); with several, the one that fits the task. When none fits, create an empty file next to them, else `docs/design/<topic>.pen`, and pass its URI. An empty file (`: > <path>`) becomes a valid document once `execute` has edited it and the app has saved: on `save`, or on desktop 2.0.3 through auto-save, which wrote it within half a minute of the edits.
 4. Run the entry protocol again.
 
 ## App not reachable

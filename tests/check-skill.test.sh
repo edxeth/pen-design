@@ -287,6 +287,34 @@ EOF
 run_checker
 expect_fail "a justifyContent or alignItems value that is not a string is reported" 'sets alignItems "true" which the pen schema does not allow'
 
+# Desktop 2.0.3 (schema 2.28): width and height take a number or a sizing behaviour, not a variable.
+new_case size-bound-to-variable
+write_doc doc.md <<'EOF'
+```js
+Insert("ID", { type: "frame", name: "Tablet", width: "$bpMd", height: 1024 });
+```
+EOF
+run_checker
+expect_fail "a width bound to a variable is reported (schema 2.28)" 'binds width to the variable "$bpMd"'
+
+new_case nested-size-bound-to-variable
+write_doc doc.md <<'EOF'
+```js
+Insert("ID", { type: "frame", name: "Card", width: 320, children: [{ type: "rectangle", name: "Bar", width: 40, height: "$barHeight" }] });
+```
+EOF
+run_checker
+expect_fail "a height bound to a variable on a nested child is reported (schema 2.28)" 'binds height to the variable "$barHeight"'
+
+new_case size-number-and-sizing-behaviour
+write_doc doc.md <<'EOF'
+```js
+Insert("ID", { type: "frame", name: "Tablet", width: 768, height: "fit_content(1024)", padding: "$space" });
+```
+EOF
+run_checker
+expect_ok "a number, a sizing behaviour, and a variable on padding are accepted (schema 2.28)"
+
 # Desktop 2.0.0: FindEmptySpace(nodeId, input); the one-argument form is the older API.
 new_case find-empty-space-without-node
 write_doc doc.md <<'EOF'
