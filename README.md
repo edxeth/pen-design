@@ -20,7 +20,7 @@ The agent needs the pen.dev desktop app running and its MCP server registered as
 
 This is the one place that records which software versions this skill release was tested against. Other documents link here instead of repeating it.
 
-**Baseline after skill v2.4.0 (unreleased)**
+**Skill v2.5.0 baseline**
 
 | Component | Baseline version | What was verified |
 |-----------|----------------|-------------------|

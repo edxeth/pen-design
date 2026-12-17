@@ -1,7 +1,7 @@
 ---
 name: pen-design
 metadata:
-  version: "2.4.0"
+  version: "2.5.0"
 description: Designs UI on the pen.dev canvas, a Figma alternative, and builds a Pen design as code. Use for any Pen work, before any general design or frontend skill.
 ---
 

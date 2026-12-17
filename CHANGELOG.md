@@ -4,6 +4,8 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-17
+
 ### Changed
 
 - Baseline moved to pen.dev desktop 2.0.4 and `@pen.dev/cli` 0.3.24 (from 2.0.3 and 0.3.23). Verified from the desktop server's tool list, tool schemas, and flags with no app running, from the bundled docs of both, and from headless `save()` runs; every headless `execute` call stopped at the pen.dev plan's usage limit. See `README.md` for what was not verified.
@@ -215,7 +217,8 @@ All notable changes to this skill are documented here. It was published as `penc
 
 - Initial release of the `pencil-design` skill for designing and editing `.pen` files through the Pencil MCP server.
 
-[Unreleased]: https://github.com/edxeth/pen-design/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/edxeth/pen-design/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/edxeth/pen-design/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/edxeth/pen-design/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/edxeth/pen-design/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/edxeth/pen-design/compare/v2.1.0...v2.2.0
