@@ -1,6 +1,6 @@
 # Legacy tool migration (explanation only)
 
-**This file is a migration explanation. It deliberately names tools that the current desktop build does not expose. Nothing here is a call you should make.** Use it when you meet an older prompt, a saved snippet, a teammate's note, or a doc written for the earlier Pen/Pencil MCP surface, and need to translate it.
+**This file is a migration explanation. It deliberately names tools that the current desktop build does not expose. Nothing here is a call you should make, except where a row says the live list shows the tool again.** Use it when you meet an older prompt, a saved snippet, a teammate's note, or a doc written for the earlier Pen/Pencil MCP surface, and need to translate it.
 
 Older Pen releases exposed a set of separate tools; current builds moved their jobs into `execute` functions. The live tool list and `execute.md` give the current side of every row; see [`runtime-tools.md`](runtime-tools.md).
 
@@ -21,7 +21,7 @@ Older Pen releases exposed a set of separate tools; current builds moved their j
 | `search_all_unique_properties` | A `Get` visitor that collects values, for example every raw hex fill |
 | `replace_all_matching_properties` | A `Get` visitor that calls `Update` on matches |
 | `export_nodes`, `export_html` | `Export` inside `execute`, with image and HTML formats |
-| `open_document` | Never existed on the desktop server. The user opens or creates the file in the app |
+| `open_document` | Absent from the desktop server up to 2.0.3; desktop 2.0.4 lists it by default ([`runtime-tools.md`](runtime-tools.md), not run yet). Follow the entry protocol in `SKILL.md`: pass the target's `uri` to `execute` |
 
 ## Behavior differences worth knowing
 

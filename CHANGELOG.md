@@ -4,6 +4,16 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ## [Unreleased]
 
+### Changed
+
+- Baseline moved to pen.dev desktop 2.0.4 and `@pen.dev/cli` 0.3.24 (from 2.0.3 and 0.3.23). Verified from the desktop server's tool list, tool schemas, and flags with no app running, from the bundled docs of both, and from headless `save()` runs; every headless `execute` call stopped at the pen.dev plan's usage limit. See `README.md` for what was not verified.
+- `references/runtime-tools.md`: desktop 2.0.4 lists two new default tools, `open_document` (opens or creates a document and returns its uri) and `close_document` (refuses with unsaved changes), described from their schemas. Neither has been run, so the entry protocol still passes the target's `uri` to `execute` and creates an empty file first. The `start_task` and `import_website` notes hold for 2.0.4 too.
+- `references/legacy-tool-migration.md`: the `open_document` row no longer says the tool never existed; desktop 2.0.4 lists it, and the row points to the entry protocol.
+- `tests/check-skill.sh`, `tests/check-skill.js`: `open_document` is no longer reported as an obsolete tool name, because desktop 2.0.4 lists it.
+- **Breaking for old prompts and notes:** `references/clients.md`: the server flags of 2.0.4. `-disable_save_tool` is gone, and a registration that still passes it stops the server at start (`flag provided but not defined`, exit status 2); `-in_app` is new.
+- `references/pen-cli.md`: CLI 0.3.24 has schema 2.28, like the desktop. Its docs give the `glass` effect, it saves 2.28, and it opened a hand-written 2.28 file without an error; a file saved by the desktop app was not tried. The 0.3.23 notes stay for that version, and the page API is recorded as run on 0.3.23 only. `references/runtime-tools.md` and `references/execute-cheatsheet.md` point to it.
+- `references/pen-cli.md`: headless `execute` is subject to the user's pen.dev plan limits. On CLI 0.3.24 with a free plan past its MCP days, every `execute` failed with a usage-limit error while `save()` still wrote; the agent tells the user and stops.
+
 ## [2.4.0] - 2026-12-15
 
 ### Changed

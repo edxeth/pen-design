@@ -14,7 +14,7 @@ Register a stdio server under any key you like. This skill uses `pen` in its exa
 ```
 
 - Use the absolute path of the skill directory on the machine. Do not copy another machine's path.
-- `--app desktop` and any other arguments are forwarded to the app's server unchanged (`mcp-server -help` lists them; on 2.0.3, unchanged from 1.2.27: `-app`, `-agent`, `-conversation_id`, `-disable_save_tool`, `-enable_open_canvas`, `-enable_spawn_agents`, `-enable_start_task`). Leave the `-enable_*` flags off unless the user asks for them.
+- `--app desktop` and any other arguments are forwarded to the app's server unchanged (`mcp-server -help` lists them; on 2.0.4: `-app`, `-agent`, `-conversation_id`, `-enable_open_canvas`, `-enable_spawn_agents`, `-enable_start_task`, `-in_app`; 2.0.4 dropped `-disable_save_tool`, which 1.2.27 to 2.0.3 listed, and added `-in_app`). A registration that still passes `-disable_save_tool` stops the 2.0.4 server at start with `flag provided but not defined: -disable_save_tool` (exit status 2); remove the flag from it. Leave the `-enable_*` flags off unless the user asks for them.
 - The pen.dev desktop app must be running. The server connects to its editor socket.
 - Do not use the MCP binary that ships inside the `@pen.dev/cli` npm package for live editing. It is a different build for headless use.
 

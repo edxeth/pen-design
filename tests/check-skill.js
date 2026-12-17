@@ -177,7 +177,8 @@ function checkFile(rel, text) {
   }
 }
 
-const LEGACY_EVAL = /batch_design|batch_get|get_editor_state|get_screenshot|get_guidelines|snapshot_layout|export_nodes|export_html|find_empty_space_on_canvas|search_all_unique_properties|replace_all_matching_properties|open_document|get_variables|set_variables|icon_font|solid_color/;
+// open_document is not listed: desktop 2.0.4 offers it as a default tool.
+const LEGACY_EVAL = /batch_design|batch_get|get_editor_state|get_screenshot|get_guidelines|snapshot_layout|export_nodes|export_html|find_empty_space_on_canvas|search_all_unique_properties|replace_all_matching_properties|get_variables|set_variables|icon_font|solid_color/;
 
 function checkEvalShape(list) {
   const ids = new Set(list.map((e) => e.id));

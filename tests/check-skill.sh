@@ -101,7 +101,8 @@ if [ -z "$PHANTOMS" ]; then pass "assets/README.md lists only shipped templates"
 # 4. No obsolete tool names outside history and the labelled migration file
 # ---------------------------------------------------------------------------
 # Also catches the old Generate argument order and mode name in prose, not only in code blocks.
-LEGACY_TOOLS='Generate\([A-Za-z_]+, "(ai|unsplash|stock|svg)"|batch_design|batch_get|get_editor_state|get_screenshot|get_guidelines|snapshot_layout|export_nodes|export_html|find_empty_space_on_canvas|search_all_unique_properties|replace_all_matching_properties|open_document|get_variables|set_variables|mcp-tools\.md|batch-design-grammar\.md'
+# open_document is not listed: desktop 2.0.4 offers it as a default tool.
+LEGACY_TOOLS='Generate\([A-Za-z_]+, "(ai|unsplash|stock|svg)"|batch_design|batch_get|get_editor_state|get_screenshot|get_guidelines|snapshot_layout|export_nodes|export_html|find_empty_space_on_canvas|search_all_unique_properties|replace_all_matching_properties|get_variables|set_variables|mcp-tools\.md|batch-design-grammar\.md'
 HITS=$(for f in $(shipped_files); do
   is_legacy_allowed "$f" && continue
   [ "$f" = evals/evals.json ] && continue
