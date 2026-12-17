@@ -33,7 +33,7 @@ The CLI requires Node.js 22.19 or newer; the local checks used Node.js 26.12.1. 
 
 Platform coverage:
 
-- The MCP server resolver supports Linux and macOS. Linux x86_64 was run against a real install. Linux aarch64 and macOS (arm64, x86_64) are covered by filesystem fixtures only. No real macOS machine was used.
+- The MCP server resolver supports Linux and macOS. Linux x86_64 was run against a real install. Linux aarch64 and macOS (arm64, x86_64) are covered by filesystem fixtures only. No real macOS machine was used. The macOS launch and recovery steps in `references/runtime-tools.md` (`open -a Pen`, the process name `Pen`, the socket name) come from the official 2.0.4 macOS release (`Pen.app` and its bundled server), not from a run on a Mac.
 - The visual agent evals in `evals/` were not run for this release.
 
 This table is a tested baseline, not a promise about other versions. Other versions may work. The skill reads the live tool list and runtime docs on every task, so small differences should show up as discovery results rather than silent failures. The skill never installs, upgrades, or downgrades Pen or the CLI by itself.
