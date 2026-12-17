@@ -21,7 +21,7 @@ Older Pen releases exposed a set of separate tools; current builds moved their j
 | `search_all_unique_properties` | A `Get` visitor that collects values, for example every raw hex fill |
 | `replace_all_matching_properties` | A `Get` visitor that calls `Update` on matches |
 | `export_nodes`, `export_html` | `Export` inside `execute`, with image and HTML formats |
-| `open_document` | Absent from the desktop server up to 2.0.3; desktop 2.0.4 lists it by default ([`runtime-tools.md`](runtime-tools.md), not run yet). Follow the entry protocol in `SKILL.md`: pass the target's `uri` to `execute` |
+| `open_document` | Absent from the desktop server up to 2.0.3; desktop 2.0.4 lists it by default and created a new file with it in a smoke run ([`runtime-tools.md`](runtime-tools.md)). Follow the entry protocol in `SKILL.md`: pass the target's `uri` to `execute` |
 
 ## Behavior differences worth knowing
 

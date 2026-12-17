@@ -35,7 +35,7 @@ If the user explicitly directs you to the CLI ("run pen with --in and --out"), f
 
 `pen --help` lists the methods and their precedence. Beyond it: `pen login` stores its session in `~/.pencil/session-cli.json`, and provider keys such as `GEMINI_API_KEY` and `XAI_API_KEY` (from the package README) serve Pi providers. Keys belong in the environment or CI secrets, never in files in the repo.
 
-Headless `execute` is subject to the user's pen.dev plan limits. On CLI 0.3.24, with a free plan that had used its MCP days for the billing period, every `execute` call failed with `Error: STOP. Do not continue. The user's pen.dev plan usage limit has been reached...` while `save()` still wrote the file. Tell the user and stop the headless work; do not edit the `.pen` file another way.
+Headless Pen tools are subject to the user's pen.dev plan limits. On CLI 0.3.24, with a free plan that had used its MCP days for the billing period, every `execute` and `read_skill` call failed with `Error: STOP. Do not continue. The user's pen.dev plan usage limit has been reached...` while `save()` still wrote the file. Tell the user and stop the headless work; do not edit the `.pen` file another way.
 
 ## Agent mode
 
