@@ -6,7 +6,7 @@ These rules override three rules of Pen's code guides. In a project that already
 
 ## 0. Read Pen's runtime guide
 
-For a website or web app, `read_skill({ path: "code-website.md" })`. For anything else (a component, a native screen, another target), `read_skill({ path: "guide/code.md" })`, plus `guide/tailwind.md` in a Tailwind project.
+`read_skill({ path: "guide/code.md" })` for every build: from desktop 2.0.6 it holds the table that maps `.pen` properties to CSS. Add `code-website.md` for a website or web app, and `guide/tailwind.md` in a Tailwind project.
 
 ## 1. Read the design at its source
 
@@ -25,7 +25,7 @@ For a website or web app, `read_skill({ path: "code-website.md" })`. For anythin
 ## 2. Map every value to the project
 
 - Read the project's tokens (CSS custom properties, the Tailwind theme, a tokens file) and its component library before writing code.
-- A project with no token system follows `code-website.md` for its stack, components, icon package, and tokens (the design variables under the same names). The rules below then cover raw values.
+- A project with no token system follows Pen's code guides: `code-website.md` for its stack, `guide/code.md` for components, icon package, and tokens (the design variables under the same names). The rules below then cover raw values.
 - A design variable maps to the project token with the same role. When that token holds another value, use the token and report a `deviation` with both values.
 - A raw value with no token takes the nearest token and goes on the report as `rounded`, with the design value and the token used. On a tie, take the larger token. A size the project does not tokenise, such as a container width or a control height, keeps the design value.
 - These are questions. Collect them and ask them in one batch before writing code:

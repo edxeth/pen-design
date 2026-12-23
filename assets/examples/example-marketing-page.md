@@ -47,7 +47,7 @@ Title sits left of centre, supporting paragraph below. Primary CTA *'Start your 
 ```js
 pageId="page"
 pos=FindEmptySpace(pageId, { width: 1440, height: 720, padding: 80 })
-marketingHero=Insert(pos.parentId, { type: "frame", name: "Marketing_Hero", layout: "horizontal", justifyContent: "space_between", alignItems: "center", gap: 80, width: 1440, height: 720, padding: [96, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
+marketingHero=Insert(pos.parentId, { type: "frame", name: "Marketing_Hero", layout: "horizontal", justifyContent: "space_between", alignItems: "center", width: 1440, height: 720, padding: [96, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
 heroCopy=Insert(marketingHero, { type: "frame", name: "HeroCopy", layout: "vertical", gap: 24, width: 560 })
 Insert(heroCopy, { type: "text", name: "Eyebrow", fontFamily: "$fontMono", fontSize: 14, content: "For engineering teams", fill: "$accent" })
 Insert(heroCopy, { type: "text", name: "Title", fontFamily: "$fontDisplay", fontSize: 64, fontWeight: "$fontWeightBold", letterSpacing: -0.02, content: "Cut your build time by 40%.", fill: "$textPrimary" })
@@ -161,7 +161,7 @@ marketingCTAClosing="ID_OF_MARKETING_CTACLOSING"
 Update(marketingCTAClosing, { placeholder: false })
 pos=FindEmptySpace(marketingCTAClosing, { width: 1440, height: 800, direction: "bottom", padding: 120 })
 marketingFooter=Insert(pos.parentId, { type: "frame", name: "Marketing_Footer", layout: "vertical", gap: 48, width: 1440, padding: [80, 120], fill: "$bg", placeholder: true, clip: true, x: pos.x, y: pos.y })
-sitemap=Insert(marketingFooter, { type: "frame", name: "Sitemap", layout: "horizontal", justifyContent: "space_between", gap: 64 })
+sitemap=Insert(marketingFooter, { type: "frame", name: "Sitemap", layout: "horizontal", gap: 64 })
 colProduct=Insert(sitemap, { type: "frame", name: "Col_Product", layout: "vertical", gap: 12 })
 colCompany=Insert(sitemap, { type: "frame", name: "Col_Company", layout: "vertical", gap: 12 })
 colResources=Insert(sitemap, { type: "frame", name: "Col_Resources", layout: "vertical", gap: 12 })

@@ -130,7 +130,7 @@ A `.lib.pen` is a regular `.pen` file marked as a library. Once marked, it can't
 
 1. Author the library file with `reusable: true` components and shared variables.
 2. Have the user import it into the consuming document in the app (Libraries tab). `execute` documents no way to edit `imports`, and the file cannot be hand-edited.
-3. Instantiate components in the consumer via `ref` nodes pointing at library node IDs, after the probe in [`runtime-tools.md`](runtime-tools.md#component-refs-across-files): Pen's component guide says a `ref` cannot cross files.
+3. Instantiate components in the consumer via `ref` nodes pointing at the library's component ids, which carry the import's alias as a prefix; try one first ([`runtime-tools.md`](runtime-tools.md#component-refs-across-files)).
 
 ### When to create a `.lib.pen`
 - The project has more than one `.pen` file AND you're recreating the same component.

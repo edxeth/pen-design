@@ -79,7 +79,7 @@ From the response above:
 
 | What you see | What it means |
 |-------------|---------------|
-| `thumbnail` has `slot: ["ImageBlock"]` | This is a content hole — fill it by replacing the slot node in the instance |
+| `thumbnail` has `slot: ["ImageBlock"]` | This is a content hole — fill it by inserting into the slot through the instance path |
 | `title` is a `text` node | Override `content`; its key is `"title"`, although it sits inside `body` |
 | `subtitle` is a `text` node | Same — override `content` |
 | `cta` is a `ref` to `ButtonPrimary` | A nested instance: reach its label with `"cta/<label id in ButtonPrimary>"` |
@@ -88,7 +88,7 @@ From the response above:
 **Valid `descendants` keys for this component** (slashes only reach into the nested instance; `"body/title"` would be wrong):
 
 ```
-"thumbnail"       → the slot frame (replace it to fill the slot)
+"thumbnail"       → the slot frame (insert into it to fill the slot)
 "body"            → the body container
 "title"           → the title text
 "subtitle"        → the subtitle text
@@ -127,7 +127,7 @@ No image in this instance — the slot stays empty. The card carries a `cta` but
 
 ### Pattern 2 — filling a slot
 
-Put `ImageBlock` into the `thumbnail` slot. A slot is filled by replacing the slot node inside the instance with a container, then inserting into that container. Insert the instance first, then read the ids you need from the component:
+Put `ImageBlock` into the `thumbnail` slot. A slot is filled by inserting into it through the instance path. Insert the instance first, then read the ids you need from the component:
 
 ```js
 listings="ID_OF_LISTINGS"
@@ -139,12 +139,11 @@ card2=Insert(listings, {
     subtitle: { content: "$34.99" }
   }
 })
-thumbFill=Replace(card2 + "/thumbnail", { type: "frame", name: "Thumbnail", width: 320, height: 200 })
-Insert(thumbFill, { type: "ref", ref: "ImageBlock", name: "FrenchPressImage" })
+Insert(card2 + "/thumbnail", { type: "ref", ref: "ImageBlock", name: "FrenchPressImage", width: "fill_container", height: "fill_container" })
 TakeScreenshot([card2], "detail")
 ```
 
-`Replace` on the instance path swaps the slot node for a new container; the `ImageBlock` ref then goes inside it with a plain `Insert`. Set the image on the `ImageBlock`'s own image-bearing child (a fill of `type: "image"`, never a `src` property). If a descendant key such as `thumbnail` is a name that is not unique in the component, use the node's id instead.
+The slot keeps the size and layout the component gives it, and the image fills it. Set the image on the `ImageBlock`'s own image-bearing child (a fill of `type: "image"`, never a `src` property). If a descendant key such as `thumbnail` is a name that is not unique in the component, use the node's id instead.
 
 ---
 
@@ -190,6 +189,6 @@ TakeScreenshot([cardLoading], "detail")
 | Deep read with `Get(..., { depth: 4 })` | Step 2 |
 | Reading the tree to find slot, paths, states | Step 3 |
 | Content-only override | Pattern 1 |
-| Slot fill with `Replace` on the instance path, then `Insert` | Pattern 2 |
+| Slot fill with `Insert` on the instance path | Pattern 2 |
 | Nested-instance `/` path | Pattern 3 |
 | Checking for designed states before picking one | Step 5 |

@@ -7,15 +7,25 @@ All notable changes to this skill are documented here. It was published as `penc
 ### Added
 
 - `references/runtime-tools.md` § Parallel agents, `SKILL.md` step 5: several agents can use one app at the same time, each in its own file. While other agents use the app and the user names no file, an agent no longer takes the active document, because focus moves when any agent opens a file. Overlapping `execute` calls on one file fail now and then; the error and its fix are in the common failures.
+- `references/iconography.md`: `Generate("icons")`, Pen's new way to draw a matching set of custom icons.
+- `AGENTS.md`: rules for maintaining this skill. It has to work the same on the official Pen app and on modified builds.
+- `evals/evals.json`: three cases, for library ids with an alias prefix, for editing a component without losing data, and for a Pen build that runs under another app name.
 
 ### Changed
 
 - `references/runtime-tools.md`: `open_document` is now the way to create a file where it is listed; `execute` on the new file was run on desktop 2.0.4. `close_document` was run too: save first, because it once dropped an edit to a new file without refusing.
+- Baseline moved to pen.dev desktop 2.0.6 and `@pen.dev/cli` 0.3.26 (from 2.0.4 and 0.3.24). Tools, server flags, and schema version are unchanged; the bundled guides changed. See `README.md` for what was not verified.
+- `references/runtime-tools.md` § Component refs across files, `SKILL.md`, `references/extract.md`: the docs of 2.0.6 settle that a `ref` can point at a component of an imported library, with the import's alias as a prefix (`ui:button`). The agent still tries one first.
+- `references/component-anatomy.md`: fill a slot by inserting into it, not by replacing it, because a replacement drops the slot's size, padding, and layout. The component, settings, and pricing examples do the same.
+- `references/code-handoff.md`: every build reads `guide/code.md`, which now holds the table from `.pen` properties to CSS.
 - `SKILL.md`, `references/runtime-tools.md`: with no document open, desktop 2.0.4 answers `get_app_state` with `No document is open`, not an error.
 
 ### Fixed
 
 - **Correction to v2.5.0:** `SKILL.md`, `references/runtime-tools.md`, `references/legacy-tool-migration.md`: `execute` globals are not shared by every client of the app. On desktop 2.0.4 they are kept per document and client name. The rebind rule stays.
+- `assets/examples/example-import-library.md`, `references/legacy-tool-migration.md`: they named `guide/design-system.md`, which desktop 2.0.6 no longer ships; now `guide/components.md`, which older versions have too.
+- The dashboard and marketing examples and `references/chart-anatomy.md` combined `gap` with `space_between`, which ignores `gap`, so bars and footer columns could touch.
+- `references/typography.md`: Pen lists `underline`, `strikethrough`, and `href` on text but neither draws nor saves them.
 
 ## [2.5.0] - 2026-12-17
 

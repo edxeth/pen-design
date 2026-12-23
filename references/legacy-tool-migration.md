@@ -9,7 +9,7 @@ Older Pen releases exposed a set of separate tools; current builds moved their j
 | Older tool | Now |
 |------------|-----|
 | `get_editor_state` | `get_app_state()` for the document and essentials, `Selection()` and `Pages()` inside `execute` for the selection and the pages. `read_skill()` replaces the old "load the schema once" step |
-| `get_guidelines` (guides) | `read_skill({ path: "guide/<name>.md" })`, for example `guide/web-app.md`, `guide/design-system.md` |
+| `get_guidelines` (guides) | `read_skill({ path: "guide/<name>.md" })`, for example `guide/web-app.md`, `guide/components.md` |
 | `get_guidelines` (styles) | `get_style()`, `get_style({ name })`, `get_style({ name, params })` |
 | `batch_design` | `execute` with a JavaScript snippet (the document parameter was `filePath` before 1.2.22, `uri` since). Same function names (`Insert`, `Copy`, `Update`, `Replace`, `Move`, `Delete`). Single-letter aliases never existed |
 | `batch_get` | `Get(path, options)` or `Get(visitor)` inside `execute`, printed with `Print` |

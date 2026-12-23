@@ -243,7 +243,7 @@ Use when category labels are long or there are more than 8 categories.
 Same as vertical bar but rotated:
 
 ```
-BarsArea (layout: vertical, justifyContent: space_between, gap: 6)
+BarsArea (layout: vertical, gap: 6)
 └── BarRow × N (layout: horizontal, alignItems: center, gap: 8,
                 width: fill_container, height: 24)
     ├── RowLabel (text, textGrowth: fixed-width, width: 80, textAlign: right, $textXs, $textMuted)

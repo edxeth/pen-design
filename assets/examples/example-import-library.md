@@ -21,7 +21,7 @@ get_app_state()
 read_skill()
 read_skill({ path: "pen-schema.md" })
 read_skill({ path: "execute.md" })
-read_skill({ path: "guide/design-system.md" })
+read_skill({ path: "guide/components.md" })
 ```
 
 `get_app_state` succeeds and reports the active document. Say which file you will edit: *"Editing /work/app/login.pen (the active document)."*
@@ -47,7 +47,7 @@ Also check that `design/system.lib.pen` exists in the project (a directory listi
 
 Wait for the answer, then run the inventory again. Do not try to add an `imports` entry yourself and do not rebuild the library's components from primitives.
 
-If the inventory lists the library's components but an `Insert` of a `ref` to one of them fails, the runtime may not allow cross-file refs from `execute` on this build (its component guide says components cannot be referenced across files, while the product docs describe linked library instances). Do not work around it by rebuilding the component. Ask the user to place the component from the Components tab (or paste it and choose "Yes, import" to keep the link), then inventory again.
+Library ids carry the import's alias as a prefix (`ui:button`), in `ref` and in every path below the instance ([library refs](../../references/runtime-tools.md#component-refs-across-files)). If an `Insert` of a `ref` with the id exactly as the inventory printed it still fails, do not work around it by rebuilding the component. Ask the user to place the component from the Components tab (or paste it and choose "Yes, import" to keep the link), then inventory again.
 
 ## Step 4: Read what the library offers
 
@@ -58,7 +58,7 @@ Print(GetVariables())
 Print(Get("Input", { depth: 4 }))
 ```
 
-Note the descendant keys (`label`, `input`, and so on), any slots, and the theme axes. Use the ids you read, not the placeholder ids in the snippets below.
+Note the descendant keys (`label`, `input`, and so on), any slots, and the theme axes. The snippets below use placeholder names: replace them with the names you read, alias prefix included, for component ids (`ui:Input`), variables (`$ui:surface`), and the theme axis (`"ui:mode"`). A colour bound to a wrong variable name draws black without a warning.
 
 ## Step 5: Plan and tell the user
 

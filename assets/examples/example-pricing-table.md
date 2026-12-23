@@ -61,8 +61,7 @@ Plain card, no highlight. Use `Card_Pricing` with default treatment.
 ```js
 row="ID_OF_ROW"
 free=Insert(row, { type: "ref", ref: "Card_Pricing", name: "Tier_Free", descendants: { Tier: { content: "Free" }, Price: { content: "$0" }, Period: { content: "forever" }, Description: { content: "For trying things out." }, CtaLabel: { content: "Start free" } }, metadata: { type: "interactive", testId: "pricing-free-cta", analytics: { event: "pricing.cta_click", props: { tier: "free" } } } })
-freeFeatures=Replace(free + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
-for (const f of ["Up to 3 projects", "Unlimited members", "Community support", "1 GB storage"]) Insert(freeFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
+for (const f of ["Up to 3 projects", "Unlimited members", "Community support", "1 GB storage"]) Insert(free + "/Features", { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
 TakeScreenshot([free], "detail")
 ```
 
@@ -74,8 +73,7 @@ Per `references/layout-patterns.md` § Pricing tables: the highlighted tier carr
 row="ID_OF_ROW"
 cardHL="ID_OF_CARD_PRICING_HIGHLIGHTED"
 pro=Insert(row, { type: "ref", ref: cardHL, name: "Tier_Pro", metadata: { type: "interactive", testId: "pricing-pro-cta", analytics: { event: "pricing.cta_click", props: { tier: "pro" } } } })
-proFeatures=Replace(pro + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
-for (const f of ["Everything in Free", "Unlimited projects", "Priority support", "100 GB storage", "Custom roles & permissions", "Audit log"]) Insert(proFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
+for (const f of ["Everything in Free", "Unlimited projects", "Priority support", "100 GB storage", "Custom roles & permissions", "Audit log"]) Insert(pro + "/Features", { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
 TakeScreenshot([pro], "detail")
 ```
 
@@ -109,8 +107,7 @@ Plain card, similar to Free but with more features.
 screen="ID_OF_SCREEN"
 row="ID_OF_ROW"
 team=Insert(row, { type: "ref", ref: "Card_Pricing", name: "Tier_Team", descendants: { Tier: { content: "Team" }, Price: { content: "$24" }, Period: { content: "per user / month" }, Description: { content: "For teams that need scale." }, CtaLabel: { content: "Contact sales" } }, metadata: { type: "interactive", testId: "pricing-team-cta", analytics: { event: "pricing.cta_click", props: { tier: "team" } } } })
-teamFeatures=Replace(team + "/Features", { type: "frame", name: "Features", layout: "vertical", gap: 8, width: "fill_container" })
-for (const f of ["Everything in Pro", "SSO + SCIM", "SLA 99.9%", "Dedicated CSM", "Custom contract", "1 TB storage"]) Insert(teamFeatures, { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
+for (const f of ["Everything in Pro", "SSO + SCIM", "SLA 99.9%", "Dedicated CSM", "Custom contract", "1 TB storage"]) Insert(team + "/Features", { type: "text", name: "Feature", content: "✓ " + f, fontSize: 14, fill: "$textPrimary" })
 TakeScreenshot([screen], "detail")
 ```
 

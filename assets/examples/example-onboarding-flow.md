@@ -57,7 +57,7 @@ const shell = (name, step, ctx) => {
   const stepper=Insert(frame, { type: "frame", name: "Stepper", layout: "horizontal", gap: 8, alignItems: "center" })
   for (const i of [1, 2, 3]) Insert(stepper, { type: "ellipse", name: "Step" + i + "Dot", width: 10, height: 10, fill: i <= step ? "$accent" : "$border" })
   const content=Insert(frame, { type: "frame", name: "Content", layout: "vertical", gap: 24, width: 560 })
-  const footer=Insert(frame, { type: "frame", name: "Footer", layout: "horizontal", gap: 16, alignItems: "center", justifyContent: "space_between", width: 560 })
+  const footer=Insert(frame, { type: "frame", name: "Footer", layout: "horizontal", alignItems: "center", justifyContent: "space_between", width: 560 })
   Insert(footer, { type: "ref", ref: "ButtonGhost", name: "Back", enabled: step > 1, descendants: { label: { content: "Back" } }, metadata: { type: "interactive", testId: "onboarding-step" + step + "-back" } })
   Insert(footer, { type: "ref", ref: "LinkText", name: "Skip", descendants: { label: { content: "Skip" } }, metadata: { type: "interactive", testId: "onboarding-step" + step + "-skip", analytics: { event: "onboarding.skip", props: { step } } } })
   Insert(footer, { type: "ref", ref: "ButtonPrimary", name: "Continue", descendants: { label: { content: "Continue" } }, metadata: { type: "interactive", testId: "onboarding-step" + step + "-continue", analytics: { event: "onboarding.step_complete", props: { step } } } })

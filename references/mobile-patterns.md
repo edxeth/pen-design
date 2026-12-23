@@ -153,7 +153,7 @@ Rules:
 
 - **Five items maximum.** Four is better. Past five, users can't scan and the touch targets get cramped. If you have more than five sections, demote the rest to a *More* tab or a profile menu.
 - **Semantic order.** Most-used tab leftmost, profile / settings rightmost. Don't reorder dynamically; users build muscle memory.
-- **Current state visible.** The active tab uses the filled icon variant plus the brand colour for both icon and label. Inactive tabs use the outline icon and a muted label colour. Apple Mail, Apple Music, and Slack iOS all use this pattern.
+- **Current state visible.** The active tab uses the filled icon variant plus the brand colour for both icon and label. Inactive tabs use the outline icon and a muted label colour. Of Pen's icon libraries only `phosphor` has filled icons (`house-fill`); with another one, mark the active tab by colour and a highlight shape. Apple Mail, Apple Music, and Slack iOS all use this pattern.
 - **Don't hide labels at default text size.** Icon-only tab bars are unreadable for first-time users and a regression for accessibility. Labels appear on every tab; they shrink with Dynamic Type but never disappear.
 - **Respect the bottom safe-area inset.** The tab bar sits above the home indicator. The bar's background extends to the screen edge; the tap targets stop at the inset.
 

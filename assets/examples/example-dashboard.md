@@ -90,7 +90,7 @@ chartTile=Insert(main, { type: "frame", name: "ChartTile_Revenue", layout: "vert
 header=Insert(chartTile, { type: "frame", name: "Header", layout: "vertical", gap: 4, width: "fill_container" })
 Insert(header, { type: "text", name: "Title", content: "Revenue trend", fontFamily: "$fontDisplay", fontWeight: "600", fontSize: 16, fill: "$textPrimary" })
 Insert(header, { type: "text", name: "Subtitle", content: "Last 12 months", fontFamily: "$fontBody", fontSize: 13, fill: "$textSecondary" })
-bars=Insert(chartTile, { type: "frame", name: "Bars", layout: "horizontal", alignItems: "end", justifyContent: "space_between", gap: 8, width: "fill_container", height: "fill_container" })
+bars=Insert(chartTile, { type: "frame", name: "Bars", layout: "horizontal", alignItems: "end", gap: 8, width: "fill_container", height: "fill_container" })
 for (const h of [96, 104, 112, 108, 128, 140, 136, 152, 160, 172, 180, 196]) Insert(bars, { type: "frame", name: "Bar", width: "fill_container", height: h, cornerRadius: [2, 2, 0, 0], fill: "$accent" })
 TakeScreenshot([chartTile], "detail")
 ```

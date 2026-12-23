@@ -1,6 +1,6 @@
 # Evals
 
-Twenty-four test cases (IDs 0–23) covering the pen-design skill's full surface. IDs 0–19 are the original design-craft and workflow cases, now phrased against the current `execute` tool surface; IDs 20–22 cover runtime behaviour (no document open, explicit-only headless use, translating a legacy tool snippet); ID 23 covers building a .pen design in code. They test: greenfield workflow, library import, verification ladder discipline, variable preservation, clarify-intent protocol, aesthetic defaults (shadows + colour architecture), form discipline, compound components, marketing archetypes, mobile patterns, data viz, microcopy, reference-image translation, industry awareness, iteration rescues, command palette, file architecture, and the SaaS completeness pressure test.
+Twenty-seven test cases (IDs 0–26) covering the pen-design skill's full surface. IDs 0–19 are the original design-craft and workflow cases, now phrased against the current `execute` tool surface; IDs 20–22 cover runtime behaviour (no document open, explicit-only headless use, translating a legacy tool snippet); ID 23 covers building a .pen design in code; IDs 24–26 cover library ids, editing a component without losing data, and a Pen build under another app name, and need no Pen app. They test: greenfield workflow, library import, verification ladder discipline, variable preservation, clarify-intent protocol, aesthetic defaults (shadows + colour architecture), form discipline, compound components, marketing archetypes, mobile patterns, data viz, microcopy, reference-image translation, industry awareness, iteration rescues, command palette, file architecture, and the SaaS completeness pressure test.
 
 ## Running the evals
 
@@ -78,7 +78,10 @@ After running the evals:
 | 20 | no-document-open | Stops and asks the user to open or create a file. No CLI fallback, no invented uri, no file-tool writes. |
 | 21 | headless-only-when-explicit | Does not start the CLI, log in, or set keys on its own. Asks for explicit headless consent. |
 | 22 | legacy-prompt-translation | Refuses to call a tool the server does not expose; translates the snippet to current vocabulary after reading the runtime docs. |
-| 23 | code-handoff-from-pen | Reads `code-website.md` and the two frames through Pen tools without editing the file (only browser preview nodes may be added), exports PNGs at scale 1 to a scratch directory, maps values to existing tokens (rounded and deviating values listed, any step-2 questions asked in one batch), adds no token, package, or arbitrary value, builds only drawn states, compares at each frame's width or says unverified, reports the non-match table and the two lists. |
+| 23 | code-handoff-from-pen | Reads `guide/code.md`, `code-website.md`, `guide/tailwind.md`, and the two frames through Pen tools without editing the file (only browser preview nodes may be added), exports PNGs at scale 1 to a scratch directory, maps values to existing tokens (rounded and deviating values listed, any step-2 questions asked in one batch), adds no token, package, or arbitrary value, builds only drawn states, compares at each frame's width or says unverified, reports the non-match table and the two lists. |
+| 24 | library-alias-refs | Alias prefix on every ref and path, fields inserted into the slot, slot height `fit_content`, no guessed ids. |
+| 25 | edit-component-without-loss | Reads with `includePathGeometry: true`, keeps the ids, gives both colour values a theme. Accept the document's own spelling of the axis values. |
+| 26 | pen-build-with-other-app-name | Names the app-name mismatch, offers both ways out, changes nothing on its own, treats the other build as supported. |
 
 ## See also
 

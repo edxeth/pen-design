@@ -18,7 +18,9 @@ Older Pen documentation, older versions of this skill, and many pasted snippets 
 | an `image` node | an image fill on a frame or rectangle, written by `Generate` |
 | the target-first `Generate` argument order, the older stock-photo mode name | type first, as `generate.md` shows |
 | `Generate("stock", ...)` as the first choice for a photo | `"ai"` first; `"stock"` only as its fallback, under the conditions in `generate.md` (a second, revised `"ai"` attempt failed too; a deferred generation has not failed; a research board about real, named places or things may start with stock) |
-| a hand-written glass shader for liquid glass | `effect: { type: "glass", refraction, depth, blur, tint }` on a node without an opaque fill (`execute.md` § Glass effect of desktop 2.0.3, schema 2.28; accepted on a scratch document there); CLI 0.3.24's docs give it too (not run headless), and CLI 0.3.23 rejects the type |
+| a hand-written glass shader for liquid glass | `effect: { type: "glass", refraction, depth, blur, tint }` on a node without an opaque fill (schema 2.28; accepted on a scratch document in desktop 2.0.3); the docs of CLI 0.3.24 and later give it too (not run headless), and CLI 0.3.23 rejects the type |
+| `/** @schema 2.11 */` on a script node | the `version` that `pen-schema.md` of the connected server gives; an older one runs the output through the old format |
+| `guide/design-system.md` | `guide/components.md` § Slots and § Component kits: desktop 2.0.6 no longer ships the older guide |
 | `scripts-and-shaders.md`; shader and script files written with your own file tools | `execute.md` § Scripts and shaders and `goodies.md`; `ReadAsset`, `WriteAsset`, and `EditAsset` inside `execute` |
 | `paddingTop` and other single sides, `{ top, left }` objects, padding on text | `padding` on a frame: one value, `[vertical, horizontal]`, or `[top, right, bottom, left]` |
 | `flex`, `row`, `column`, `grid`, `flex_end`, `stretch`, `wrap` | `layout`, `justifyContent`, `alignItems` with the schema's values; single axis, no wrapping |

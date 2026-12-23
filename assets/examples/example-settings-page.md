@@ -109,7 +109,7 @@ TakeScreenshot([notifs], "detail")
 
 ## Step 7. Billing section (explicit Save)
 
-This is the one that's different. A `Form` ref wraps the fields so dirty-state and submit live at the form level, not field-by-field. A populated instance does not accept direct `Insert` children, so the fields go into a regular frame that replaces the Form's content slot. Read the real slot id first with `Print(Get(formComponentId, { depth: 3 }))` and bind it (`formSlotId="..."`) in the snippet; the id in this example is a placeholder.
+This is the one that's different. A `Form` ref wraps the fields so dirty-state and submit live at the form level, not field-by-field. The fields go into the Form's empty content slot through the instance path, and the slot then grows with them. Read the real slot id first with `Print(Get(formComponentId, { depth: 3 }))` and bind it (`formSlotId="..."`) in the snippet; the id in this example is a placeholder.
 
 ```js
 notifs="ID_OF_NOTIFS"
@@ -120,7 +120,8 @@ bhdr=Insert(billing, { type: "text", name: "SectionHeading", content: "Billing",
 planCard=Insert(billing, { type: "ref", ref: "Card", descendants: { title: { content: "Pro plan" }, body: { content: "$24 per seat per month, billed monthly." }, action: { content: "Change plan" } }, metadata: { type: "interactive", testId: "billing-change-plan", analytics: { event: "billing.change_plan_start" } } })
 formSlotId="ID_OF_FORM_SLOT"
 form=Insert(billing, { type: "ref", ref: "Form", descendants: { label: { content: "Payment and address" }, submitLabel: { content: "Save changes" } }, context: "Explicit save. Dirty state triggers beforeunload warning per forms.md § Unsaved-changes warning. Submit revalidates the card via the payment provider before persisting.", metadata: { type: "interactive", testId: "billing-form", analytics: { event: "billing.save" } } })
-formBody=Replace(form + "/" + formSlotId, { type: "frame", name: "FormFields", layout: "vertical", gap: "$space-4", width: "fill_container" })
+formBody=form + "/" + formSlotId
+Update(formBody, { layout: "vertical", gap: "$space-4", height: "fit_content" })
 payment=Insert(formBody, { type: "ref", ref: "Field", descendants: { label: { content: "Payment method" }, value: { content: "Visa ending 4242" }, action: { content: "Update card" } }, metadata: { type: "interactive", testId: "billing-update-card" } })
 addrLine1=Insert(formBody, { type: "ref", ref: "Field", descendants: { label: { content: "Billing address" }, input: { content: "123 George St" } }, metadata: { type: "interactive", testId: "billing-address-line1", validation: { required: true, errorCopy: { required: "Enter a billing address." } } } })
 addrCity=Insert(formBody, { type: "ref", ref: "Field", descendants: { label: { content: "City" }, input: { content: "Sydney" } }, metadata: { type: "interactive", testId: "billing-city", validation: { required: true, errorCopy: { required: "Enter a city." } } } })

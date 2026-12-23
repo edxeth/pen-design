@@ -97,10 +97,11 @@ Sometimes the chosen library doesn't have what you need: a brand-specific catego
 
 ## Pen expression
 
-Pen represents icons in two ways:
+Pen represents icons in three ways:
 
 - **`icon` node**: an icon from a built-in icon library. Prefer this for any standard-library icon. Properties: `library` (`lucide`, `feather`, `Material Symbols Outlined`, `Material Symbols Rounded`, `Material Symbols Sharp`, or `phosphor`), `icon` (the icon's identifier in its family, e.g. `chevron-right`), `weight` (variable weight 100 to 700, only for libraries that support it), `width` and `height` (the icon scales to fit; there is no `fontSize`), and `fill` for color. The chosen family is documented at the project level so every agent picks from the same set.
 - **Imported SVG or image**: an icon from a custom SVG or raster source, imported through the app (SVG becomes editable path layers). Reserve for brand marks, custom illustrations, and anything outside the chosen library.
+- **Generated set**: `Generate("icons", [{ nodeId, subject }], style)` draws up to nine matching icons into square frames, for subjects no library has (`generate.md` of desktop 2.0.6; not run here). Name the colour in `style`, and use the same `style` text for icons added later. It needs a signed-in user and counts as image generation.
 
 Icon names follow the current library build (Lucide uses shape-first names such as `circle-check`, `circle-alert`, `house`, `chart-bar`). If an `execute` call reports an unknown icon name, look it up in the library rather than guessing.
 

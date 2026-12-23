@@ -67,13 +67,16 @@ At the instance itself, pass properties of the component's root (`width`, `heigh
 
 ## Filling a slot
 
-Fill a slot with a `type`-bearing `descendants` entry that carries the complete tree, or replace the slot inside the instance and insert into the replacement:
+Insert into the empty slot through the instance path:
 
 ```js
 cardId=Insert(listingsId, { type: "ref", ref: "CardPrimary", name: "EspressoCard" })
-mediaId=Replace(cardId + "/thumbnail", { type: "frame", name: "Media", width: 320, height: 200 })
-Insert(mediaId, { type: "ref", ref: "ImageBlock", name: "EspressoImage" })
+Insert(cardId + "/thumbnail", { type: "ref", ref: "ImageBlock", name: "EspressoImage", width: "fill_container", height: "fill_container" })
 ```
+
+A slot often has a fixed size for its empty state. When its content can outgrow it, such as form fields, set the slot to `fit_content` along the side that grows; `fill_container` children do not count there, so give them a size of their own on that side.
+
+A frame that already has children in the component refuses an `Insert`: update or replace those children instead. Replace the slot itself only when an older build refuses the `Insert`, because a replacement drops the slot's own size, padding, and layout. Hide a slot you do not use with `enabled: false`. (`guide/components.md` of desktop 2.0.6; not run here.)
 
 Prefer the slot's recommended components. Leave the slot itself empty in the origin component.
 

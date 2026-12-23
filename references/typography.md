@@ -256,7 +256,7 @@ SetVariables({
 Then text nodes bind to `fontFamily: "$fontDisplay"` instead of literal font names. Switching the brand from Söhne to Geist becomes a single variable update.
 
 ### OpenType features
-The text schema has no OpenType feature property (the text style properties are `fontFamily`, `fontSize`, `fontWeight`, `letterSpacing`, `fontStyle`, `lineHeight`, `underline`, `strikethrough`, `textAlign`, `textAlignVertical`, `href`), and a property that is not in the schema is not supported. Do not set `fontFeatureSettings`. Record the intent for engineering in `context` instead, and choose a font whose default figures suit the content (a monospace or a family with tabular defaults for numeric columns):
+The text schema has no OpenType feature property (the text style properties are `fontFamily`, `fontSize`, `fontWeight`, `letterSpacing`, `fontStyle`, `lineHeight`, `textAlign`, `textAlignVertical`; `underline`, `strikethrough`, and `href` are listed too, but the 2.0.6 schema says they are neither drawn nor saved), and a property that is not in the schema is not supported. Do not set `fontFeatureSettings`. Record the intent for engineering in `context` instead, and choose a font whose default figures suit the content (a monospace or a family with tabular defaults for numeric columns):
 
 ```js
 Update(numberColumnId, { context: "Numeric column. Ship with font-variant-numeric: tabular-nums." })
