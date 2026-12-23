@@ -6,7 +6,7 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ### Added
 
-- `references/runtime-tools.md` § Parallel agents, `SKILL.md` step 5: several agents can use one app at the same time, each in its own file. When the user names no file, an agent no longer takes the active document, because focus moves when any agent opens a file. Overlapping `execute` calls on one file fail now and then; the error and its fix are in the common failures.
+- `references/runtime-tools.md` § Parallel agents, `SKILL.md` step 5: several agents can use one app at the same time, each in its own file. While other agents use the app and the user names no file, an agent no longer takes the active document, because focus moves when any agent opens a file. Overlapping `execute` calls on one file fail now and then; the error and its fix are in the common failures.
 
 ### Changed
 
