@@ -21,12 +21,12 @@ Older Pen releases exposed a set of separate tools; current builds moved their j
 | `search_all_unique_properties` | A `Get` visitor that collects values, for example every raw hex fill |
 | `replace_all_matching_properties` | A `Get` visitor that calls `Update` on matches |
 | `export_nodes`, `export_html` | `Export` inside `execute`, with image and HTML formats |
-| `open_document` | Absent from the desktop server up to 2.0.3; desktop 2.0.4 lists it by default and created a new file with it in a smoke run ([`runtime-tools.md`](runtime-tools.md)). Follow the entry protocol in `SKILL.md`: pass the target's `uri` to `execute` |
+| `open_document` | Absent from the desktop server up to 2.0.3; desktop 2.0.4 lists it by default ([`runtime-tools.md`](runtime-tools.md)). Follow the entry protocol in `SKILL.md`: pass the target's `uri` to `execute` |
 
 ## Behavior differences worth knowing
 
 - **The document parameter is required.** Older notes said it was ignored and that only one document could be active. Do not rely on either claim. See "Targeting a file" in [`runtime-tools.md`](runtime-tools.md).
-- **Globals.** Older notes said unkeyworded assignment keeps values between calls. On desktop 1.2.15 it did not; on 2.0.0 it does, but the scope is shared by every client of the app. Either way, rebind ids from the previous response in every call.
+- **Globals.** Older notes said unkeyworded assignment keeps values between calls. On desktop 1.2.15 it did not; on 2.0.0 and later it does, but agents in the same document can share the scope ([`runtime-tools.md`](runtime-tools.md#execute-contract)). Either way, rebind ids from the previous response in every call.
 - **Tokens:** the old `Update("document", { themes })` step never worked as a way to declare axes. Themed values passed to `SetVariables` register axes automatically.
 - **Imports:** the old advice to edit the document JSON by hand is wrong for this build: `.pen` files are encrypted and only the tools can read them. Attach libraries in the app.
 - **Property names changed.** Translate them with the table in [`execute-cheatsheet.md`](execute-cheatsheet.md#translating-older-snippets).

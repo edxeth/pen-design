@@ -4,6 +4,19 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ## [Unreleased]
 
+### Added
+
+- `references/runtime-tools.md` § Parallel agents, `SKILL.md` step 5: several agents can use one app at the same time, each in its own file. When the user names no file, an agent no longer takes the active document, because focus moves when any agent opens a file. Overlapping `execute` calls on one file fail now and then; the error and its fix are in the common failures.
+
+### Changed
+
+- `references/runtime-tools.md`: `open_document` is now the way to create a file where it is listed; `execute` on the new file was run on desktop 2.0.4. `close_document` was run too: save first, because it once dropped an edit to a new file without refusing.
+- `SKILL.md`, `references/runtime-tools.md`: with no document open, desktop 2.0.4 answers `get_app_state` with `No document is open`, not an error.
+
+### Fixed
+
+- **Correction to v2.5.0:** `SKILL.md`, `references/runtime-tools.md`, `references/legacy-tool-migration.md`: `execute` globals are not shared by every client of the app. On desktop 2.0.4 they are kept per document and client name. The rebind rule stays.
+
 ## [2.5.0] - 2026-12-17
 
 ### Changed
