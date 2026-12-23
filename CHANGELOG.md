@@ -4,6 +4,8 @@ All notable changes to this skill are documented here. It was published as `penc
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-23
+
 ### Added
 
 - `references/runtime-tools.md` § Parallel agents, `SKILL.md` step 5: several agents can use one app at the same time, each in its own file. While other agents use the app and the user names no file, an agent no longer takes the active document, because focus moves when any agent opens a file. Overlapping `execute` calls on one file fail now and then; the error and its fix are in the common failures.
@@ -19,12 +21,14 @@ All notable changes to this skill are documented here. It was published as `penc
 - `references/component-anatomy.md`: fill a slot by inserting into it, not by replacing it, because a replacement drops the slot's size, padding, and layout. The component, settings, and pricing examples do the same.
 - `references/code-handoff.md`: every build reads `guide/code.md`, which now holds the table from `.pen` properties to CSS.
 - `SKILL.md`, `references/runtime-tools.md`: with no document open, desktop 2.0.4 answers `get_app_state` with `No document is open`, not an error.
+- `references/mobile-patterns.md`: of Pen's icon libraries only `phosphor` has filled icons; with another one, the active tab is marked by colour and a highlight shape.
+- `references/execute-cheatsheet.md`: a script node takes the schema version that the connected server's `pen-schema.md` gives, not the old `@schema 2.11`.
 
 ### Fixed
 
 - **Correction to v2.5.0:** `SKILL.md`, `references/runtime-tools.md`, `references/legacy-tool-migration.md`: `execute` globals are not shared by every client of the app. On desktop 2.0.4 they are kept per document and client name. The rebind rule stays.
 - `assets/examples/example-import-library.md`, `references/legacy-tool-migration.md`: they named `guide/design-system.md`, which desktop 2.0.6 no longer ships; now `guide/components.md`, which older versions have too.
-- The dashboard and marketing examples and `references/chart-anatomy.md` combined `gap` with `space_between`, which ignores `gap`, so bars and footer columns could touch.
+- The dashboard, marketing, and onboarding examples and `references/chart-anatomy.md` combined `gap` with `space_between`, which ignores `gap`, so bars and footer columns could touch.
 - `references/typography.md`: Pen lists `underline`, `strikethrough`, and `href` on text but neither draws nor saves them.
 
 ## [2.5.0] - 2026-12-17
@@ -240,7 +244,8 @@ All notable changes to this skill are documented here. It was published as `penc
 
 - Initial release of the `pencil-design` skill for designing and editing `.pen` files through the Pencil MCP server.
 
-[Unreleased]: https://github.com/edxeth/pen-design/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/edxeth/pen-design/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/edxeth/pen-design/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/edxeth/pen-design/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/edxeth/pen-design/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/edxeth/pen-design/compare/v2.2.0...v2.3.0
